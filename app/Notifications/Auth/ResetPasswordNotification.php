@@ -9,6 +9,7 @@ use Filament\Facades\Filament;
 use Filament\Models\Contracts\HasName;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Config;
 use InvalidArgumentException;
@@ -41,10 +42,11 @@ final class ResetPasswordNotification extends ResetPassword implements NotTenant
         }
 
         $expire = config('auth.passwords.'.$this->broker.'.expire');
+        $name = $notifiable->getFilamentName();
 
         return new MailMessage()
             ->subject(__('mail.reset_password.subject'))
-            ->line(__('mail.reset_password.greeting', ['user' => $notifiable->getFilamentName()]))
+            ->line(__('mail.reset_password.greeting', ['user' => $name instanceof Htmlable ? $name->toHtml() : $name]))
             ->line(__('mail.reset_password.line'))
             ->action(__('mail.reset_password.action'), $this->url)
             ->line(__('mail.reset_password.expire', [

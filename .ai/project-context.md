@@ -57,14 +57,20 @@ Package layering:
   Platform; keep domain logic out of them.
 - `vendra-testing` supplies shared Testbench/Pest scaffolding for package tests.
 
-**Three Filament panels**, each a provider in `app/Providers/Filament/` with its own
-`app/Filament/<Panel>/` discovery root:
-- `admin` — default panel, root path on the tenant domain, runs *inside* the tenant
-  middleware stack (`NeedsTenant`, `EnsureValidTenantSession`, `EnsureAdminDomain`).
-- `console` — `console.<central host>`, console users
-  managing resellers/plans/stores across all tenants; runs **outside** tenant middleware.
-- `reseller` — `reseller.<central host>`; a reseller
-  spans multiple stores, so it also runs **outside** tenant middleware.
+**Three Filament panels** are registered in `bootstrap/providers.php`.
+
+| Panel | Provider directory | Discovery root |
+| --- | --- | --- |
+| `admin` | `app/Providers/Filament/` | `app/Filament/Admin/` |
+| `console` | `packages/vendra-console/src/Providers/` | `packages/vendra-console/src/Filament/` |
+| `reseller` | `packages/vendra-reseller/src/Providers/` | `packages/vendra-reseller/src/Filament/` |
+
+- `admin` is the default panel at the root of the tenant domain. It runs inside the
+  tenant middleware stack (`EnsureAdminDomain`, `NeedsTenant`, `EnsureValidTenantSession`).
+- `console` runs at `console.<central host>` outside tenant middleware. Console users
+  manage resellers, plans, and stores across tenants.
+- `reseller` runs at `reseller.<central host>` outside tenant middleware. Each reseller
+  can manage multiple stores.
 
 When adding a resource, put it under the panel directory whose tenancy scope matches
 the data, and check whether the panel is tenant-aware before assuming a current tenant.

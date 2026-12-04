@@ -5,7 +5,10 @@ declare(strict_types=1);
 use App\Notifications\Auth\ResetPasswordNotification;
 use App\Notifications\Auth\VerifyEmailNotification;
 use Filament\Facades\Filament;
+use Filament\Models\Contracts\HasName;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
+use Illuminate\Contracts\Support\Htmlable;
 use Misaf\VendraUser\Models\User;
 use Spatie\Multitenancy\Jobs\NotTenantAware;
 
@@ -74,4 +77,25 @@ it('quotes the expiry of the broker that issued the reset link', function (): vo
     expect($web->broker)->toBe('users')
         ->and($web->toMail($user)->outroLines)
         ->toContain(__('mail.reset_password.expire', ['count' => config('auth.passwords.users.expire')]));
+});
+
+it('interpolates HTML-capable names in authentication emails', function (): void {
+    $name = new class implements Htmlable
+    {
+        public function toHtml(): string
+        {
+            return 'Nina';
+        }
+    };
+
+    $user = Mockery::mock(HasName::class, MustVerifyEmail::class);
+    $user->shouldReceive('getFilamentName')->twice()->andReturn($name);
+
+    $verify = new VerifyEmailNotification;
+    $verify->url = 'https://vendra.test/verify-email';
+    $reset = new ResetPasswordNotification;
+    $reset->url = 'https://vendra.test/reset-password';
+
+    expect($verify->toMail($user)->greeting)->toContain('Nina')
+        ->and($reset->toMail($user)->introLines)->toContain(__('mail.reset_password.greeting', ['user' => 'Nina']));
 });

@@ -15,6 +15,7 @@ use Misaf\VendraStore\Enums\StorefrontDesiredState;
 use Misaf\VendraStore\Enums\StorefrontReconciliationOutcome;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
 use Misaf\VendraStore\Jobs\ReconcileStorefrontJob;
+use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraStore\Models\StorefrontImage;
 use Misaf\VendraStore\Support\StorefrontObservation;
@@ -73,7 +74,7 @@ function reconcilable(array $attributes = []): StorefrontDeployment
         ['active' => true],
     );
 
-    return StorefrontDeployment::factory()->create([
+    return StorefrontDeployment::factory()->for(Store::factory()->active())->create([
         'storefront_image_id' => $storefrontImage->id,
         'slug' => 'acme-flowers',
         'domain' => 'acme.test',
