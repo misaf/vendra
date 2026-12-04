@@ -6,6 +6,7 @@ namespace Misaf\VendraSupport\Filament\Pages;
 
 use Filament\Clusters\Cluster;
 use Filament\Pages\SettingsPage;
+use Illuminate\Contracts\Support\Htmlable;
 use Misaf\VendraSupport\Filament\Clusters\SystemCluster;
 
 /**
@@ -23,7 +24,7 @@ abstract class SystemSettingsPage extends SettingsPage
 
     protected ?bool $hasDatabaseTransactions = true;
 
-    public function getTitle(): string
+    public function getTitle(): string|Htmlable
     {
         return static::getNavigationLabel();
     }
