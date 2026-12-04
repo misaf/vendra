@@ -56,6 +56,7 @@ it('allows a name and slug that only exist in another locale', function (): void
 it('saves an edited category without changing its unique fields', function (): void {
     $blogPostCategory = BlogPostCategory::factory()->create([
         'name' => [$this->activeLocale => 'News'],
+        'description' => [$this->activeLocale => 'Category for news'],
         'slug' => [$this->activeLocale => 'news'],
     ]);
 
