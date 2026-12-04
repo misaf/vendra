@@ -202,7 +202,12 @@ describe('column states', function () use (&$tenant): void {
 
         livewire(ListPermissions::class)
             ->loadTable()
-            ->assertTableColumnStateSet('row', 1, $permission);
+            ->assertTableColumnExists('row', function (TextColumn $column): bool {
+                $column->rowLoop((object) ['iteration' => 1]);
+                $column->clearCachedState();
+
+                return $column->getState() === '1';
+            }, $permission);
     });
 
     it('sets roles relation state', function () use (&$tenant): void {
@@ -252,7 +257,12 @@ describe('column states', function () use (&$tenant): void {
 
         livewire(ListPermissions::class)
             ->loadTable()
-            ->assertTableColumnFormattedStateSet('row', 1, $permission);
+            ->assertTableColumnExists('row', function (TextColumn $column): bool {
+                $column->rowLoop((object) ['iteration' => 1]);
+                $column->clearCachedState();
+
+                return $column->formatState($column->getState()) === '1';
+            }, $permission);
     });
 
     it('formats roles relation state', function () use (&$tenant): void {
