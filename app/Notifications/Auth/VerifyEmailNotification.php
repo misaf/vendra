@@ -9,6 +9,7 @@ use Filament\Models\Contracts\HasName;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Notifications\Messages\MailMessage;
 use InvalidArgumentException;
 use Spatie\Multitenancy\Jobs\NotTenantAware;
@@ -32,10 +33,11 @@ final class VerifyEmailNotification extends VerifyEmail implements NotTenantAwar
         }
 
         $appName = config('app.name');
+        $name = $notifiable->getFilamentName();
 
         return new MailMessage()
             ->subject(__('mail.verify_email.subject'))
-            ->greeting(__('mail.verify_email.greeting', ['user' => $notifiable->getFilamentName()]))
+            ->greeting(__('mail.verify_email.greeting', ['user' => $name instanceof Htmlable ? $name->toHtml() : $name]))
             ->line(__('mail.verify_email.line'))
             ->action(__('mail.verify_email.action'), $this->url)
             ->line(__('mail.verify_email.no_action'))

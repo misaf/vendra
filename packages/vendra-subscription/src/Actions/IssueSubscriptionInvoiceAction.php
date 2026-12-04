@@ -27,9 +27,10 @@ final readonly class IssueSubscriptionInvoiceAction
      */
     public function execute(SubscriptionPayment $payment): SubscriptionInvoice
     {
-        throw_if($payment->paid_at === null, LogicException::class, "Subscription payment [{$payment->id}] has not been paid.");
+        $paidAt = $payment->paid_at;
+        throw_if($paidAt === null, LogicException::class, "Subscription payment [{$payment->id}] has not been paid.");
 
-        return DB::transaction(function () use ($payment): SubscriptionInvoice {
+        return DB::transaction(function () use ($payment, $paidAt): SubscriptionInvoice {
             $existing = SubscriptionInvoice::query()->where('subscription_payment_id', $payment->id)->lockForUpdate()->first();
 
             if ($existing instanceof SubscriptionInvoice) {
@@ -47,7 +48,7 @@ final readonly class IssueSubscriptionInvoiceAction
                 'subscription_payment_id' => $payment->id,
                 'subscriber_type' => $subscription->subscriber_type,
                 'subscriber_id' => $subscription->subscriber_id,
-                'number' => $this->nextNumber($payment->paid_at->year),
+                'number' => $this->nextNumber($paidAt->year),
                 'issued_at' => $issuedAt,
                 'currency_code' => $payment->currency_code,
                 'net_amount' => $payment->net_amount,
