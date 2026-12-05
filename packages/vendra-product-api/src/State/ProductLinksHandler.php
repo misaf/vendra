@@ -35,7 +35,7 @@ final class ProductLinksHandler implements LinksHandlerInterface
                 'multimedia',
                 ...$this->attributeRelations(),
             ])
-            ->whereHas('productCategory', fn (Builder $query): Builder => $query->active());
+            ->inActiveCategory();
 
         if (! (Arr::get($context, 'operation', null)) instanceof CollectionOperationInterface) {
             $mcpData = Arr::get($context, 'mcp_data', []);

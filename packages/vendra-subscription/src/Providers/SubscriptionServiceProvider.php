@@ -34,6 +34,7 @@ final class SubscriptionServiceProvider extends PackageServiceProvider
             ->hasRoute('console')
             ->hasMigrations([
                 'create_subscriptions_table',
+                'enforce_subscription_status_enums',
             ])
             ->hasConsoleCommands(
                 EnforceSubscriptionsCommand::class,

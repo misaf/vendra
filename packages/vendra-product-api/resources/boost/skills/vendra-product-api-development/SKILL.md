@@ -46,6 +46,7 @@ Expose read models as API Platform resources in `src/ApiResource`, served by the
 - Reference related resources with `Misaf\VendraApi\ApiResource\ResourceReference` instead of embedding foreign models.
 - Register the `src/ApiResource` directory into `api-platform.resources` and tag each state provider as `ProviderInterface` in the module service provider.
 - Keep resources read-only unless a mutation is an explicit product decision.
+- Keep the stock refresh projection limited to `id`, `inStock`, and `quantity`. Share the product catalog's active-category scope and include sold-out products so clients can remove them from availability.
 
 ## Resource DTO Standards
 

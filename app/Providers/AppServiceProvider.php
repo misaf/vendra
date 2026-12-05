@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use ApiPlatform\State\ProviderInterface;
+use App\ApiState\StorefrontSettingsProvider;
 use App\Notifications\Auth\ResetPasswordNotification;
 use App\Notifications\Auth\VerifyEmailNotification;
 use Filament\Auth\Notifications\ResetPassword;
@@ -50,6 +52,8 @@ final class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->tag(StorefrontSettingsProvider::class, ProviderInterface::class);
+
         $this->app->bind(Authenticatable::class, User::class);
         $this->app->bind(ResetPassword::class, ResetPasswordNotification::class);
         $this->app->bind(VerifyEmail::class, VerifyEmailNotification::class);

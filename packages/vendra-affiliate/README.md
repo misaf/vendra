@@ -38,6 +38,8 @@ affiliates. The platform defaults are seeded by the package's settings
 migration. `config/vendra-affiliate.php` keeps only the cookie name and the
 payout gateway.
 
+Affiliate, commission, and payout status columns are constrained to their domain enums.
+
 ## Requirements
 
 - PHP 8.4+

@@ -124,6 +124,16 @@ final class Product extends Model implements HasMedia, ShouldLogActivity, Sortab
      * @return Builder<self>
      */
     #[Scope]
+    protected function inActiveCategory(Builder $query): Builder
+    {
+        return $query->whereHas('productCategory', fn (Builder $query): Builder => $query->active());
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    #[Scope]
     protected function inStock(Builder $query): Builder
     {
         return $query->where('in_stock', true);
