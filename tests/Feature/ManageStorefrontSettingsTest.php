@@ -32,6 +32,40 @@ function actAsStoreAdministrator(Store $store): void
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 }
 
+it('saves trust seals for a store without a managed storefront deployment', function (): void {
+    $store = Store::factory()->active()->create();
+    actAsStoreAdministrator($store);
+    Queue::fake();
+    $seal = [
+        'kind' => 'enamad',
+        'verificationUrl' => 'https://provider.example.com/verify?id=8&signature=A%2BB',
+        'imageUrl' => 'https://provider.example.com/seal.svg?id=8',
+    ];
+
+    livewire(ManageStorefrontSettings::class)
+        ->fillForm(['trustSeals' => [$seal]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(resolve(GeneralSettings::class)->trustSeals)->toBe([$seal]);
+    Queue::assertNothingPushed();
+});
+
+it('rejects a seal URL with an unsupported scheme', function (): void {
+    actAsStoreAdministrator(Store::factory()->active()->create());
+
+    livewire(ManageStorefrontSettings::class)
+        ->fillForm(['trustSeals' => [[
+            'kind' => 'enamad',
+            'verificationUrl' => 'javascript:example',
+            'imageUrl' => 'https://provider.example.com/seal.svg',
+        ]]])
+        ->call('save')
+        ->assertHasFormErrors();
+
+    expect(resolve(GeneralSettings::class)->trustSeals)->toBe([]);
+});
+
 it('lets the store administrator replace sample details and request a redeployment', function (): void {
     Config::set('container.drivers.docker.host', 'http://provisioner:8080');
     $store = Store::factory()->active()->create();
