@@ -10,6 +10,7 @@ Tenant-aware product management for Vendra applications.
 - Products
 - Product prices per currency
 - Optional per-product ordering for the featured storefront collection
+- Optional compare-at prices and sale dates on price records
 - A per-store product cap from the reseller's plan (`products_per_store`)
 - Filament resources on the `admin` panel
 

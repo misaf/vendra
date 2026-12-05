@@ -40,6 +40,7 @@ final class AffiliateServiceProvider extends PackageServiceProvider
             ->hasTranslations()
             ->hasMigrations([
                 'create_affiliates_table',
+                'enforce_affiliate_status_enums',
             ])
             ->hasRoute('web')
             ->hasConsoleCommand(SeedCommand::class)

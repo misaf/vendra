@@ -9,6 +9,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\SelectAction;
 use Filament\Clusters\Cluster;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -104,6 +105,7 @@ final class ManageStorefrontSettings extends Page
         $this->form->fill([
             ...($deployment instanceof StorefrontDeployment ? StorefrontConfigurationMap::toEditableForm($deployment->configuration) : []),
             ...$this->otherLocaleData[$this->activeLocale],
+            'trustSeals' => $settings->trustSeals,
         ]);
 
         unset($this->otherLocaleData[$this->activeLocale]);
@@ -164,6 +166,30 @@ final class ManageStorefrontSettings extends Page
                                     ->rows(5),
                             ]),
                         ...($deployed ? StorefrontConfigurationFields::editableTabs() : []),
+                        Tab::make(__('setting.trust_seals'))
+                            ->schema([
+                                Repeater::make('trustSeals')
+                                    ->hiddenLabel()
+                                    ->defaultItems(0)
+                                    ->schema([
+                                        TextInput::make('kind')
+                                            ->label(__('setting.trust_seal_kind'))
+                                            ->rules(['alpha_dash:ascii'])
+                                            ->maxLength(64)
+                                            ->distinct()
+                                            ->required(),
+                                        TextInput::make('verificationUrl')
+                                            ->label(__('setting.trust_seal_verification_url'))
+                                            ->rules(['url:http,https'])
+                                            ->maxLength(4096)
+                                            ->required(),
+                                        TextInput::make('imageUrl')
+                                            ->label(__('setting.trust_seal_image_url'))
+                                            ->rules(['url:http,https'])
+                                            ->maxLength(4096)
+                                            ->required(),
+                                    ]),
+                            ]),
                     ])
                     ->persistTabInQueryString()
                     ->columnSpanFull(),
@@ -216,8 +242,14 @@ final class ManageStorefrontSettings extends Page
             $this->validateConfiguration(StorefrontConfigurationMap::updateEditable($deployment->configuration, $storefront));
         }
 
-        DB::transaction(function () use ($deployment, $description, $name, $storefront): void {
-            resolve(GeneralSettings::class)->fill(['name' => $name, 'description' => $description])->save();
+        $trustSeals = array_values(Arr::array($data, 'trustSeals', []));
+
+        DB::transaction(function () use ($deployment, $description, $name, $storefront, $trustSeals): void {
+            resolve(GeneralSettings::class)->fill([
+                'name' => $name,
+                'description' => $description,
+                'trustSeals' => $trustSeals,
+            ])->save();
 
             if ($deployment instanceof StorefrontDeployment) {
                 resolve(UpdateStorefrontConfigurationAction::class)->execute($deployment, $storefront);

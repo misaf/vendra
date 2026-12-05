@@ -16,6 +16,8 @@ Generic plans and polymorphic subscriptions for Vendra applications.
 
 The engine is subscriber-agnostic: subscribe, activate, charge, and enforce all operate through the `SubscriptionSubscriber` contract and never reference a concrete subscriber. Subscriber-specific reactions — the concrete subscriber model, quota enforcement, provisioning, and contact notifications — belong to the host application, which implements the contract and subscribes to the engine's events. Suspending and reactivating a subscriber's units goes through the `SubscriptionUnitSuspender` contract; the package that owns the units binds it, and the default touches nothing. Provider adapters implement the `SubscriptionCharger` contract exposed by `misaf/vendra-support`; they must never collect more than once for the same idempotency key and financial payload.
 
+Subscription and subscription payment statuses are constrained to their persisted domain enums.
+
 ## Requirements
 
 - PHP 8.4+

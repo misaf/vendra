@@ -38,6 +38,7 @@ Treat `packages/vendra-product` as the source of product domain behavior and Fil
 - Do not place product domain code in the host app unless the host app is only integrating the module.
 - Keep API serialization and API Platform route behavior out of this module; use `vendra-product-api` for that.
 - Purchase eligibility and catalog pricing live in `Services\ProductPurchaseQuoter`, which batches its product query and returns typed `ProductPurchaseQuote` results or `ProductPurchaseRefusalEnum` cases. It charges the newest price row in the currency; prices are append-only history. It must not import cart, order, or API types.
+- Use `ProductPrice::hasActivePromotion()` to evaluate explicit compare-at amounts and sale dates. Product price forms persist those fields on the price row, in the selling currency.
 - Stock moves only through `Actions\DeductProductStockAction` (locked in id order, all or nothing, `InsufficientProductStockException`, `in_stock` off with the last unit; restocking never turns it back on) and `Actions\RestockProductsAction`.
 - Product duplication lives entirely in `Actions\DuplicateProductAction` (unique copy names and slugs per tenant, prices, media, attribute selections, tags); the Filament table action only delegates to it.
 - Set a product's featured rank from the product form to curate the storefront. Clear the rank to remove it from the featured collection. Product duplication leaves the new product unfeatured.

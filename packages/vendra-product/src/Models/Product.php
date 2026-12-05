@@ -56,6 +56,8 @@ use Spatie\Translatable\HasTranslations;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
+ * @property-read int|null $published_reviews_count
+ * @property-read float|string|null $published_reviews_avg_rating
  */
 #[Fillable(['product_category_id', 'name', 'description', 'slug', 'quantity', 'stock_threshold', 'in_stock', 'position', 'featured_rank', 'available_soon', 'availability_date'])]
 #[Hidden(['tenant_id'])]
@@ -117,6 +119,16 @@ final class Product extends Model implements HasMedia, ShouldLogActivity, Sortab
             'available_soon' => 'boolean',
             'availability_date' => 'datetime',
         ];
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    #[Scope]
+    protected function inActiveCategory(Builder $query): Builder
+    {
+        return $query->whereHas('productCategory', fn (Builder $query): Builder => $query->active());
     }
 
     /**
@@ -206,6 +218,18 @@ final class Product extends Model implements HasMedia, ShouldLogActivity, Sortab
     public function productCategory(): BelongsTo
     {
         return $this->belongsTo(ProductCategory::class);
+    }
+
+    /** @return HasMany<ProductReview, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    /** @return HasMany<ProductReview, $this> */
+    public function publishedReviews(): HasMany
+    {
+        return $this->reviews()->published();
     }
 
     /**
