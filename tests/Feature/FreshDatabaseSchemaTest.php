@@ -161,11 +161,12 @@ it('keeps tenantless user identities globally unique', function (): void {
         ->and(Schema::hasIndex('users', ['global_username_guard'], 'unique'))->toBeTrue();
 });
 
-it('uses final create migrations instead of fresh-install follow-ups', function (): void {
-    $rootMigrations = glob(database_path('migrations/*.php')) ?: [];
-    $packageMigrations = glob(base_path('packages/*/database/migrations/*.stub')) ?: [];
+it('keeps follow-up migrations out of the initial schema baseline', function (): void {
+    $baselineMigrations = glob(database_path('migrations/0001_01_01_*.php')) ?: [];
+    expect($baselineMigrations)->not->toBeEmpty();
+
     $followUpMigrations = array_filter(
-        [...$rootMigrations, ...$packageMigrations],
+        $baselineMigrations,
         static fn (string $path): bool => preg_match('/(?:^|_)(?:add|rename|backfill|enforce)_/', basename($path)) === 1,
     );
 

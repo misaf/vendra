@@ -58,3 +58,5 @@ Treat `packages/vendra-subscription` as a **generic subscription + durable-payme
 - Keep Pest architecture tests in `tests/ArchTest.php`: the `php`, `security`, and `laravel` presets, plus `not->toUse` for every domain provider including `Misaf\VendraTenant`, `Misaf\VendraUser`, and `Misaf\VendraPermission` — the engine must stay subscriber-agnostic.
 - Run checks from the host app: `php artisan test --compact --testsuite=vendra-subscription` and `composer stan`.
 - If PHP files changed, run `vendor/bin/pint --dirty --format agent`.
+
+- Subscription and subscription payment statuses are constrained to their persisted domain enums.
