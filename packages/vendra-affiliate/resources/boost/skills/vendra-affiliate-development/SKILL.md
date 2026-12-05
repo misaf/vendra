@@ -98,3 +98,5 @@ Prefer focused Pest tests in the module.
 - If PHP files changed, run Pint for the touched code: `vendor/bin/pint --dirty --format agent` from the host app.
 
 - Demo seeders declare their factory dependencies in `FACTORIES`; the shared base uses bundled fixtures when any declared factory is unavailable, including standalone Composer installs. Keep factories in development autoloading.
+
+- Affiliate, commission, and payout status columns are constrained to their domain enums.

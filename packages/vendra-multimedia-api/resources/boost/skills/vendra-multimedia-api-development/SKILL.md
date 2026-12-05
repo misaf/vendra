@@ -75,6 +75,11 @@ Keep package bootstrapping minimal and predictable.
 - Do not hand-register route files for resource endpoints.
 - Keep routes localization-package agnostic; locale-aware providers read Laravel's current locale, which the host application may resolve by any mechanism.
 
+## Customer media
+
+- Use the authenticated multipart resource for customer uploads. Validate image content and file limits through the form request before writing through the media library.
+- Return the UUID and metadata. Scope every private reference lookup to the active tenant and the authenticated customer.
+
 ## Testing And Verification
 
 Use Pest tests to protect API contracts.

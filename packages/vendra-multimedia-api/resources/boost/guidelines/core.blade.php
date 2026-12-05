@@ -29,3 +29,4 @@ Public multimedia responses include a `url`. Select `tenant_id` for media URL ge
 - Keep Pest architecture tests in `tests/ArchTest.php`: the `php`, `security`, and `laravel` presets plus a tenant-agnostic expectation, e.g. `arch()->expect('Misaf\VendraMultimediaApi')->not->toUse('Misaf\VendraTenant')`.
 
 - Expose storefront image candidates only from public originals and public conversions. Read their measured dimensions from the registered responsive files.
+- Keep customer uploads on the private disk and resolve their UUIDs only through customer- and tenant-scoped metadata queries. The public multimedia endpoints continue to expose public disks.

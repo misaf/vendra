@@ -1,6 +1,6 @@
 # Vendra Multimedia API
 
-Read-only API Platform resources for Vendra media records.
+API Platform resources for public assets and private customer uploads.
 
 ## Features
 
@@ -17,6 +17,18 @@ Public assets can include `imageCandidates` with `kind`, `url`, `width`, and
 and `counter-display` for 2400-pixel product photos. Media without these
 conversions continues to expose its original URL and existing conversion data.
 Localized alternative text is exposed in the `alt` map when available.
+
+## Customer uploads
+
+Use `POST /api/customer/media` with a multipart `file` part and the normal
+storefront customer authentication. The active tenant's customer can upload
+JPEG, PNG, or WebP images up to 5 MiB and 4096 pixels per side. The response
+contains an opaque UUID as `id`, along with `mimeType` and `bytes`.
+
+Use `GET /api/customer/media/{id}` to read metadata for an upload owned by the
+authenticated customer in the active tenant. The original and its conversions
+are stored on the private local disk. The UUID can be passed as a media
+reference without giving another customer access to the file.
 
 ## Requirements
 

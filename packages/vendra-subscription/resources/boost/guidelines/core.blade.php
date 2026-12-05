@@ -33,3 +33,5 @@ The `misaf/vendra-subscription` package is a **generic, subscriber-agnostic subs
 - Follow Laravel comment style: document with PHPDoc (array shapes, generics, `@see`) and reserve inline comments for genuinely complex logic.
 - Keep tests purposeful: cover plan pricing/entitlements and subscription scopes/state transitions — not framework internals or the app's reseller orchestration.
 - Keep Pest architecture tests in `tests/ArchTest.php`: the `php`, `security`, and `laravel` presets, plus `not->toUse` for every domain provider (including `Misaf\VendraTenant`, `Misaf\VendraUser`, `Misaf\VendraPermission`) — the engine must stay subscriber-agnostic.
+
+- Subscription and subscription payment statuses are constrained to their persisted domain enums.
