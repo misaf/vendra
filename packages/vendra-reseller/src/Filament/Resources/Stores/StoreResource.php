@@ -24,6 +24,7 @@ use Misaf\VendraReseller\Filament\Resources\Stores\Schemas\StoreForm;
 use Misaf\VendraReseller\Filament\Resources\Stores\Schemas\StoreInfolist;
 use Misaf\VendraReseller\Filament\Resources\Stores\Tables\StoreTable;
 use Misaf\VendraReseller\Filament\Resources\Stores\Widgets\StoreStatusOverview;
+use Misaf\VendraStore\Filament\Actions\OpenStoreAdminGlobalSearchAction;
 use Misaf\VendraStore\Filament\Widgets\StorePlanUsage;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Settings\StoreCreationSettings;
@@ -163,12 +164,9 @@ final class StoreResource extends Resource
         $store = self::store($record);
 
         return [
-            Action::make('openAdmin')
+            OpenStoreAdminGlobalSearchAction::make()
                 ->label(__('vendra-reseller::attributes.admin_url'))
-                ->url(
-                    $store->adminUrl(),
-                    shouldOpenInNewTab: true,
-                ),
+                ->record($store),
         ];
     }
 

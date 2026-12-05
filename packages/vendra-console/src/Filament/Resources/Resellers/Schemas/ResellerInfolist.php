@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Misaf\VendraConsole\Filament\Resources\Resellers\Schemas;
 
 use Carbon\CarbonInterface;
-use Filament\Actions\Action;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
-use Misaf\VendraConsole\Filament\Resources\Invoices\InvoiceResource;
+use Misaf\VendraConsole\Filament\Resources\Resellers\Actions\ViewResellerInvoicesPageAction;
 use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraSubscription\Enums\SubscriptionStatus;
 use Misaf\VendraSubscription\Models\Subscription;
@@ -87,12 +85,7 @@ final class ResellerInfolist
                     TextEntry::make('invoices')
                         ->label(__('vendra-console::attributes.invoices'))
                         ->state(fn (Reseller $record): int => $record->invoices()->count())
-                        ->suffixAction(
-                            Action::make('viewInvoices')
-                                ->label(__('vendra-console::attributes.view_invoices'))
-                                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
-                                ->url(fn (Reseller $record): string => InvoiceResource::getUrl('index', ['filters' => ['reseller' => ['value' => $record->id]]])),
-                        ),
+                        ->suffixAction(ViewResellerInvoicesPageAction::make()),
                 ])
                 ->columns(2)
                 ->columnSpanFull(),
