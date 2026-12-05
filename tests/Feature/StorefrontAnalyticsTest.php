@@ -52,7 +52,7 @@ it('records beacon and fetch batches against the origin storefront', function ()
 
     $this->call('POST', $url, server: [
         'HTTP_ORIGIN' => 'https://first.example.com',
-        'CONTENT_TYPE' => 'application/json',
+        'CONTENT_TYPE' => 'text/plain;charset=UTF-8',
     ], content: json_encode(['events' => [storefrontPageView(), $purchase]], JSON_THROW_ON_ERROR))
         ->assertNoContent();
 
@@ -64,6 +64,22 @@ it('records beacon and fetch batches against the origin storefront', function ()
         ->and($rows->pluck('event')->all())->toBe(['page_view', 'purchase', 'page_view'])
         ->and(json_decode($rows[1]->parameters, true))->toEqual(collect($purchase)->except(['event', 'at'])->all());
 });
+
+it('rejects invalid beacon bodies and unsupported media types', function (string $contentType, string $body, int $status): void {
+    storefrontAnalyticsStore('first.example.com');
+
+    $this->call('POST', 'https://api.vendra.test/api/storefront/analytics', server: [
+        'HTTP_ORIGIN' => 'https://first.example.com',
+        'HTTP_ACCEPT' => 'application/json',
+        'CONTENT_TYPE' => $contentType,
+    ], content: $body)->assertStatus($status);
+
+    $this->assertDatabaseCount('storefront_analytics_events', 0);
+})->with([
+    '422 for malformed beacon JSON' => ['text/plain;charset=UTF-8', '{"events":', 422],
+    '413 for an oversized beacon' => ['text/plain;charset=UTF-8', str_repeat(' ', 65537), 413],
+    '415 for an unsupported media type' => ['application/octet-stream', '{"events":[]}', 415],
+]);
 
 it('rejects events outside the public analytics contract', function (array $replacement): void {
     storefrontAnalyticsStore('first.example.com');

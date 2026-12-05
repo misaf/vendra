@@ -66,6 +66,10 @@ currency code. Purchase events also include their `transaction_id`. The
 collector writes only fields defined for that event under the resolved store
 and returns HTTP 204. Keep consent gating in the storefront before sending.
 
+Pass the `JSON.stringify()` result directly to `navigator.sendBeacon()` so the
+browser sends it as `text/plain;charset=UTF-8` without a CORS preflight. For
+`fetch()`, the collector also accepts `application/json`.
+
 ## Docker
 
 The `docker/Dockerfile` builds the production image (FrankenPHP,

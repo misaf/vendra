@@ -42,7 +42,8 @@ final class CollectStorefrontAnalyticsRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        abort_unless($this->isJson(), 415);
+        // A string passed to sendBeacon uses text/plain and avoids a CORS preflight.
+        abort_unless($this->isJson() || $this->getContentTypeFormat() === 'txt', 415);
         abort_if(strlen($this->getContent()) > 65536, 413);
     }
 
