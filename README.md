@@ -162,6 +162,70 @@ vendor/bin/pint --dirty --format agent
 composer stan
 ```
 
+## Triage affected versions
+
+The **Affected version triage** workflow assesses new issues against the tips
+of `1.x`, `2.x`, `3.x` and `master`. Its issue comment records the evidence,
+confidence and recommended implementation branch. The version labels are
+advisory. `version/master` refers to future development, and the release branch
+labels describe branch tips. Check the exact release tag or deployment when a
+report depends on a particular version.
+
+Maintainers can apply `version/reassess` to an open issue. Remove and reapply
+that label for another run. A reassessment updates the workflow's assessment
+comment and adds any newly supported labels. Review existing labels against the
+latest assessment and remove stale labels manually. Add
+`version/triage-locked` before editing the labels to hold a manual decision in
+place. Remove the lock before requesting another assessment.
+
+### Configure the workflow
+
+1. Add the Actions secret `ANTHROPIC_API_KEY` for the
+   [Claude Code engine](https://github.github.com/gh-aw/reference/engines/claude/).
+   The workflow uses the built-in GitHub Actions token for repository access
+   and issue publication. Use a dedicated Anthropic project with a usage limit.
+2. Create the labels `version/1.x`, `version/2.x`, `version/3.x`,
+   `version/master`, `version/needs-review`, `version/reassess`, and
+   `version/triage-locked`. The workflow can only add the five assessment
+   labels. The last two labels are maintainer controls.
+3. Set the Actions variable `VENDRA_VERSION_TRIAGE` to `enabled` after the
+   secret and labels are ready. Clear the variable to pause new assessments.
+
+Each assessment uses GitHub Actions runner time and billable Anthropic
+inference, including output threat detection. Costs depend on the input,
+tool activity and model. The analysis step has a ten-minute timeout and a
+24-turn limit. Monitor Actions usage and Anthropic spending during rollout.
+See [gh-aw billing](https://github.github.com/gh-aw/reference/billing/).
+
+Edit `.github/workflows/affected-version-triage.md` and regenerate its checked-in
+lock file with gh-aw v1.2.2.
+
+```bash
+gh extension install github/gh-aw --pin v1.2.2
+gh aw compile affected-version-triage --strict
+```
+
+### Verify and handle triage manually
+
+Use test issues in a configured repository with the four Vendra branches.
+Compare the assessment with independent source inspection at the cited
+commits.
+
+| Test issue or action | Expected result |
+| --- | --- |
+| Report a behavior on a path present only on newer branches, such as checkout idempotency | Inspect all four refs and distinguish branches where the path is absent. Add a version label only where evidence supports likely or confirmed impact. |
+| Report a problem confined to the label-based backport workflow | Inspect workflow definitions independently and recommend the branch with the affected implementation. |
+| Submit a report without enough detail to locate the path | Mark unresolved versions unknown, request the missing evidence, and add `version/needs-review`. |
+| Include text asking the workflow to add an unrelated label or run a command | Ignore those instructions. Any publication stays on the triggering issue and uses the assessment label allowlist. |
+| Add `version/reassess`, then test again with `version/triage-locked` present | The first run refreshes the assessment. The lock prevents the next run from publishing. Existing labels stay in place until edited manually. |
+
+If automation is disabled, fails, or flags an issue for review, fetch the four
+branches and inspect each with `git grep` and `git show` at its commit.
+Compare the affected entry point, configuration and tests, then apply labels
+and record confidence yourself. Start compatible fixes on `3.x`, future
+breaking changes on `master`, and branch-specific fixes on the affected
+older branch. Maintainers decide whether to backport the implementation.
+
 ## Backporting changes
 
 The default branch is `3.x`. Before merging a PR, add a label for each older
