@@ -41,8 +41,6 @@ final class ResellerInfolist
             Section::make(__('vendra-console::attributes.user_account'))
                 ->schema([
                     Grid::make(2)->schema([
-                        TextEntry::make('user.username')
-                            ->label(__('vendra-user::attributes.username')),
                         TextEntry::make('user.email')
                             ->label(__('vendra-user::attributes.email'))
                             ->copyable(),

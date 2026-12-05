@@ -417,7 +417,6 @@ it('validates a replacement reseller email as strictly as reseller creation', fu
 
     livewire(ListResellers::class)
         ->callAction(TestAction::make('replaceUserAccount')->table($reseller), [
-            'username' => 'replacement',
             'email' => 'replacement@localhost',
             'password' => 'NewSecure123',
             'password_confirmation' => 'NewSecure123',
@@ -448,7 +447,6 @@ it('replaces a reseller main account while preserving the old identity', functio
 
     livewire(ListResellers::class)
         ->callAction(TestAction::make('replaceUserAccount')->table($reseller), [
-            'username' => 'replacement',
             'email' => 'replacement@example.com',
             'password' => 'NewSecure123',
             'password_confirmation' => 'NewSecure123',
