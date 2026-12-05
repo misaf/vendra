@@ -25,6 +25,8 @@ final class ProductLinksHandler implements LinksHandlerInterface
     public function handleLinks(Builder $builder, array $uriVariables, array $context): Builder
     {
         $builder
+            ->withCount('publishedReviews')
+            ->withAvg('publishedReviews', 'rating')
             ->with([
                 // Rendered as a reference (id + localized name) by the mapper.
                 'productCategory:id,name',
