@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Filament\Facades\Filament;
 use LaraZeus\SpatieTranslatable\SpatieTranslatablePlugin;
 use Misaf\VendraProduct\Database\Factories\ProductFactory;
+use Misaf\VendraProduct\Filament\Clusters\Resources\ProductPrices\RelationManagers\ProductPriceRelationManager;
 use Misaf\VendraProduct\Filament\Clusters\Resources\Products\Pages\EditProduct;
 use Misaf\VendraProduct\Filament\Clusters\Resources\Products\Pages\ViewProduct;
 use Misaf\VendraProduct\Models\ProductPrice;
@@ -69,4 +70,12 @@ it('records a price changed back to an earlier value as the latest price', funct
 
     expect((int) $product->latestProductPrice()->first()?->price->getAmount())
         ->toBe(ProductPrice::toMinorUnits($currencyCode, 1500));
+});
+
+it('exposes price history and promotions from the product editor', function (): void {
+    $product = ProductFactory::new()->create();
+
+    $page = livewire(EditProduct::class, ['record' => $product->getKey()])->assertOk();
+
+    expect($page->instance()->getRelationManagers())->toHaveKey('prices', ProductPriceRelationManager::class);
 });

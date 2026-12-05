@@ -163,6 +163,9 @@ final class DuplicateProductAction
             ->each(fn (ProductPrice $productPrice): ProductPrice => $replica->productPrices()->create([
                 'currency_code' => $productPrice->currency_code,
                 'price' => (int) $productPrice->price->getAmount(),
+                'compare_at_minor_amount' => $productPrice->compare_at_minor_amount,
+                'sale_starts_at' => $productPrice->sale_starts_at,
+                'sale_ends_at' => $productPrice->sale_ends_at,
             ]));
     }
 
