@@ -87,6 +87,7 @@ trait MapsCatalogResources
     protected function toPriceResource(ProductPrice $price, ?Product $product = null): ProductPriceResource
     {
         $product ??= $price->product;
+        $promotionActive = $price->hasActivePromotion();
 
         return new ProductPriceResource(
             id: $price->id,
@@ -95,6 +96,9 @@ trait MapsCatalogResources
             currency: $price->currency_code,
             formatted: $price->formattedPrice(),
             product: $this->productReference($product),
+            compareAtMinorAmount: $promotionActive ? $price->compare_at_minor_amount : null,
+            saleStartsAt: $promotionActive ? $price->sale_starts_at?->toAtomString() : null,
+            saleEndsAt: $promotionActive ? $price->sale_ends_at?->toAtomString() : null,
         );
     }
 
