@@ -164,15 +164,12 @@ composer stan
 
 ## Backporting changes
 
-The default branch is `3.x`. Before merging a PR, add a label for each older
-branch that needs the change.
-
-| Branch the PR merges into | Supported labels |
-| --- | --- |
-| `master` | `backport/3.x`, `backport/2.x`, `backport/1.x` |
-| `3.x` | `backport/2.x`, `backport/1.x` |
-| `2.x` | `backport/1.x` |
-| `1.x` | None |
+Before merging a PR, add a `backport/<major>.x` label for each release branch
+that needs the change. The workflow discovers existing branches named
+`<major>.x`, where the major is a positive integer. A PR merged into `master`
+can target any release branch. A PR merged into a release branch can target
+only lower major versions. For example, `backport/9.x` can backport a PR merged
+into `10.x` when `9.x` exists.
 
 After the merge, the workflow opens a separate PR for each selected branch and
 posts a summary on the original PR. Review each backport and wait for its
@@ -213,12 +210,17 @@ outside branch ruleset bypass lists. The installation token allows the generated
 PRs to trigger regular CI. Use the manual process for backports that change
 workflow files, which require additional permission to push.
 
-Create the three backport labels in the table before rollout. Once the workflow
-is on `3.x` and the app is configured, merge a harmless, applicable change with
-one older-branch label. Confirm that GitHub opens one PR against the labeled
-branch, runs its `Summary` check, and leaves the PR open for manual review.
-Rerun the workflow and confirm that it leaves the existing backport unchanged.
-Complete this test before using automated backports for releases.
+Create a matching `backport/<major>.x` label for each release branch you plan
+to target. To add another major, create its branch and label. The workflow
+picks them up automatically. Keep the workflow on the repository's default
+branch when changing the default.
+
+Once the workflow is on the default branch and the app is configured, merge a
+harmless, applicable change with one older-branch label. Confirm that GitHub
+opens one PR against the labeled branch, runs its `Summary` check, and leaves
+the PR open for manual review. Rerun the workflow and confirm that it leaves
+the existing backport unchanged. Complete this test before using automated
+backports for releases.
 
 ## Troubleshooting
 

@@ -3,7 +3,7 @@ name: Backport pull requests
 on:
   pull_request_target:
     types: [closed]
-    branches: [master, 3.x, 2.x]
+    branches: [master, '[1-9].x', '[1-9][0-9]+.x']
 
 permissions:
   contents: read
@@ -18,9 +18,7 @@ jobs:
     if: >-
       github.event.pull_request.merged &&
       !startsWith(github.head_ref, 'backport-') &&
-      (contains(github.event.pull_request.labels.*.name, 'backport/1.x') ||
-       contains(github.event.pull_request.labels.*.name, 'backport/2.x') ||
-       contains(github.event.pull_request.labels.*.name, 'backport/3.x'))
+      contains(toJSON(github.event.pull_request.labels.*.name), '"backport/')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,14 +30,25 @@ jobs:
         shell: bash
         run: |
           targets=()
-          eligible=$(jq -r '
-            {"master": ["3.x", "2.x", "1.x"], "3.x": ["2.x", "1.x"], "2.x": ["1.x"]} as $older
-            | .pull_request
-            | [.labels[].name] as $labels
-            | .head.ref as $head
-            | $older[.base.ref][]?
-            | select(. != $head and (("backport/" + .) as $label | $labels | index($label)))
-          ' "$GITHUB_EVENT_PATH")
+          eligible=$(
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/branches?per_page=100" |
+              jq -rs --slurpfile event "$GITHUB_EVENT_PATH" '
+                def major: capture("^(?<major>[1-9][0-9]*)\\.x$").major | tonumber;
+
+                $event[0].pull_request as $pr
+                | ($pr.base.ref | if . == "master" then null else major end) as $source_major
+                | [$pr.labels[].name] as $labels
+                | [
+                    .[][] | .name as $branch
+                    | select($branch != $pr.head.ref)
+                    | ($branch | major) as $target_major
+                    | select($source_major == null or $target_major < $source_major)
+                    | select($labels | index("backport/" + $branch))
+                    | {branch: $branch, major: $target_major}
+                  ]
+                | sort_by(.major) | reverse | .[].branch
+              '
+          )
 
           while IFS= read -r target; do
             [[ -n "$target" ]] || continue
