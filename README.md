@@ -180,10 +180,11 @@ place. Remove the lock before requesting another assessment.
 
 ### Configure the workflow
 
-1. Add the Actions secret `ANTHROPIC_API_KEY` for the
-   [Claude Code engine](https://github.github.com/gh-aw/reference/engines/claude/).
+1. Add the Actions secret `CODEX_API_KEY` or `OPENAI_API_KEY` for the
+   [Codex engine](https://github.github.com/gh-aw/reference/engines/codex/),
+   which runs `gpt-5.6-terra`.
    The workflow uses the built-in GitHub Actions token for repository access
-   and issue publication. Use a dedicated Anthropic project with a usage limit.
+   and issue publication. Use a dedicated OpenAI API project with a usage limit.
 2. Create the labels `version/1.x`, `version/2.x`, `version/3.x`,
    `version/master`, `version/needs-review`, `version/reassess`, and
    `version/triage-locked`. The workflow can only add the five assessment
@@ -191,10 +192,10 @@ place. Remove the lock before requesting another assessment.
 3. Set the Actions variable `VENDRA_VERSION_TRIAGE` to `enabled` after the
    secret and labels are ready. Clear the variable to pause new assessments.
 
-Each assessment uses GitHub Actions runner time and billable Anthropic
+Each assessment uses GitHub Actions runner time and billable OpenAI API
 inference, including output threat detection. Costs depend on the input,
 tool activity and model. The analysis step has a ten-minute timeout and a
-24-turn limit. Monitor Actions usage and Anthropic spending during rollout.
+24-turn limit. Monitor Actions usage and OpenAI API spending during rollout.
 See [gh-aw billing](https://github.github.com/gh-aw/reference/billing/).
 
 Edit `.github/workflows/affected-version-triage.md` and regenerate its checked-in
