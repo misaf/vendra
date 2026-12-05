@@ -8,7 +8,6 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
@@ -37,6 +36,7 @@ use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraReseller\Support\ResellersOverPlan;
 use Misaf\VendraSubscription\Enums\SubscriptionStatus;
 use Misaf\VendraSupport\Enums\PlanFeature;
+use Misaf\VendraSupport\Filament\Tables\Columns\BooleanIconColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\IsActiveIconColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\RowIndexColumn;
@@ -64,9 +64,8 @@ final class ResellerTable
                     ->label(__('vendra-console::attributes.stores_count'))
                     ->alignCenter(),
 
-                IconColumn::make('has_priority_support')
+                BooleanIconColumn::make('has_priority_support')
                     ->label(PlanFeature::PrioritySupport->getLabel())
-                    ->boolean()
                     ->alignCenter()
                     ->sortable(),
 

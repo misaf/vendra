@@ -7,13 +7,13 @@ namespace Misaf\VendraDelivery\Filament\Clusters\Resources\DeliveryZones\Schemas
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 use Misaf\VendraSupport\Capabilities\CurrencyIntegration;
+use Misaf\VendraSupport\Filament\Forms\Components\BooleanToggle;
 use Misaf\VendraSupport\Filament\Forms\Components\IsActiveToggle;
 
 final class DeliveryZoneForm
@@ -57,7 +57,7 @@ final class DeliveryZoneForm
                             ->numeric()
                             ->minValue(0),
 
-                        Toggle::make('requires_quote')
+                        BooleanToggle::make('requires_quote')
                             ->helperText(__('vendra-delivery::attributes.requires_quote_hint'))
                             ->label(__('vendra-delivery::attributes.requires_quote'))
                             ->live(),
