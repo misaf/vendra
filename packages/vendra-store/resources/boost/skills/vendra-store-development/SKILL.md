@@ -81,3 +81,5 @@ description: "Create, modify, review, or test the Vendra Store module in package
 ## Filament
 
 - Resources with a cluster live in `src/Filament/Clusters/Resources/`; resources without one live in `src/Filament/Resources/`. This package currently ships pages, schemas, actions, and concerns rather than resources.
+
+- Store provisioning status and storefront deployment status and desired state are constrained to their persisted enums.
