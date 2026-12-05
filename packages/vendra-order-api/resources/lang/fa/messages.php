@@ -9,6 +9,8 @@ return [
     'delivery_out_of_range' => 'این نشانی خارج از محدوده معمول ماست و دستی قیمت‌گذاری می‌شود.',
     'delivery_slot_unavailable' => 'این بازه ارسال در دسترس نیست.',
     'gateway_unavailable' => 'درگاه پرداخت [:gateway] در دسترس نیست.',
+    'idempotency_key_conflict' => 'این کلید قبلاً با اطلاعات سفارش دیگری استفاده شده است.',
+    'idempotency_key_invalid' => 'یک کلید با ۱ تا ۲۵۵ نویسهٔ قابل چاپ ASCII، بدون فاصله و ویرگول، ارسال کنید.',
     'out_of_stock' => 'موجودی کافی برای محصول [:product] وجود ندارد.',
     'price_missing' => 'محصول [:product] در واحد پول درخواستی قیمت ندارد.',
     'sellable_unsupported' => 'اقلام از نوع [:type] قابل سفارش نیستند.',

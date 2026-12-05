@@ -6,6 +6,8 @@ Read-only API Platform resources for the Vendra product catalog.
 
 - `GET /api/catalog/product-categories`
 - `GET /api/catalog/products`
+- `GET /api/catalog/product-stock`
+- `GET /api/catalog/product-stock/{id}`
 - `GET /api/catalog/product-prices`
 - Read-only category, pricing, multimedia, and optional attribute-value relationships
 
@@ -16,6 +18,12 @@ optional ISO 8601 `saleStartsAt` and `saleEndsAt` timestamps. The start is
 inclusive, the end exclusive, and omitted dates leave the window open on that
 side. Regular prices, scheduled promotions, and expired promotions return
 null promotion fields.
+
+The stock endpoints return the product `id`, `inStock`, and `quantity` for
+the current tenant's public products, including products that are sold out.
+Match the stock `id` to the product `id` from the catalog. The collection
+is paginated in ascending ID order and supports an optional `categoryId`
+filter.
 
 ## Requirements
 
