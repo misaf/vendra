@@ -56,6 +56,20 @@ Domain endpoints use `/api/{admin-navigation-group}/{model-resource}` so the
 public API follows the Filament admin structure, for example
 `/api/catalog/products`.
 
+### Counter cart handoffs
+
+Use `POST /api/sales/cart-handoffs` to issue a token for up to 20 product
+selections. Send `lines` containing numeric `productId` and `quantity` values
+and, optionally, a `currencyCode`. Keep the returned token private until
+sharing it with the customer. It expires after 15 minutes.
+
+The customer submits the token in the JSON body to
+`POST /api/sales/cart-handoffs/redeem` with normal storefront authentication.
+A successful redemption creates a separate cart and returns its `cartToken`,
+currency, and line prices in minor units. Existing carts keep their contents.
+Redemption checks live prices and stock and consumes the token. Checkout still
+owns stock deduction.
+
 ## Docker
 
 The `docker/Dockerfile` builds the production image (FrankenPHP,
