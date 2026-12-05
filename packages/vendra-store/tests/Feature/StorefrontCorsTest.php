@@ -100,6 +100,21 @@ it('answers a preflight request for a registered origin without hitting the rout
         ->and($response->headers->get('Access-Control-Allow-Origin'))->toBe('https://abbas.example.com');
 });
 
+it('allows a registered storefront to send the checkout idempotency header', function (): void {
+    registerStorefrontDomain('abbas.example.com');
+
+    $response = $this->withHeaders([
+        'Origin' => 'https://abbas.example.com',
+        'Access-Control-Request-Method' => 'POST',
+        'Access-Control-Request-Headers' => 'Idempotency-Key',
+    ])->options('https://api.vendra.test/api/sales/checkout');
+
+    $response->assertNoContent()->assertHeader('Access-Control-Allow-Origin', 'https://abbas.example.com');
+
+    expect(strtolower((string) $response->headers->get('Access-Control-Allow-Headers')))
+        ->toContain('idempotency-key');
+});
+
 it('does not add CORS headers to panel routes', function (): void {
     registerStorefrontDomain('abbas.example.com');
 
