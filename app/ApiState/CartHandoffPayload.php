@@ -15,7 +15,7 @@ final class CartHandoffPayload
 
     /**
      * @param  array<string, list<string>>  $rules
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function validate(Request $request, array $rules): array
     {
