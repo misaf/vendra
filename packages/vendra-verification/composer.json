@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-verification",
     "description": "Provider-neutral user profile verification records for Vendra",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "verification"
     ],
-    "homepage": "https://github.com/misaf/vendra-verification",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,13 +17,19 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-verification",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-verification/issues",
+        "source": "https://github.com/misaf/vendra-verification"
+    },
     "require": {
         "php": "^8.4",
         "misaf/vendra-support": "self.version",
         "misaf/vendra-user-profile": "self.version",
         "spatie/laravel-package-tools": "^1.93.1"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraVerification\\": "src/",
@@ -33,13 +39,6 @@
     "autoload-dev": {
         "psr-4": {
             "Misaf\\VendraVerification\\Database\\Factories\\": "database/factories/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraVerification\\Providers\\VerificationServiceProvider"
-            ]
         }
     },
     "config": {
@@ -52,11 +51,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-verification/issues",
-        "source": "https://github.com/misaf/vendra-verification"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraVerification\\Providers\\VerificationServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }

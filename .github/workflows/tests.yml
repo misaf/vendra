@@ -63,7 +63,7 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.4'
-          tools: composer:v2, laravel/pint, composer-normalize
+          tools: composer:v2, laravel/pint, composer-normalize:2.59.0
           extensions: json, dom, curl, libxml, mbstring
           coverage: none
 
@@ -75,7 +75,7 @@ jobs:
         run: |
           find . -path '*/vendor' -prune -o -name composer.json -print0 |
             while IFS= read -r -d '' manifest; do
-              composer normalize --dry-run "$manifest" || exit 1
+              composer-normalize normalize --dry-run "$manifest" || exit 1
             done
 
   summary:
