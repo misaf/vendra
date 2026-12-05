@@ -38,7 +38,7 @@ final class ProductLinksHandler implements LinksHandlerInterface
 
         $operation = Arr::get($context, 'operation');
 
-        if ($operation instanceof GetCollection && Arr::get($operation->getExtraProperties(), 'storefront_featured') === true) {
+        if ($operation instanceof GetCollection && Arr::get($operation->getExtraProperties() ?? [], 'storefront_featured') === true) {
             $builder->whereNotNull('featured_rank');
         }
 
