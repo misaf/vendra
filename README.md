@@ -182,7 +182,7 @@ place. Remove the lock before requesting another assessment.
 
 1. Add the Actions secret `CODEX_API_KEY` or `OPENAI_API_KEY` for the
    [Codex engine](https://github.github.com/gh-aw/reference/engines/codex/),
-   which runs `gpt-5.6-terra`.
+   which runs `gpt-6.2-sol` with medium reasoning.
    The workflow uses the built-in GitHub Actions token for repository access
    and issue publication. Use a dedicated OpenAI API project with a usage limit.
 2. Create the labels `version/1.x`, `version/2.x`, `version/3.x`,
