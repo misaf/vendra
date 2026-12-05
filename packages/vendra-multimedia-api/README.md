@@ -1,6 +1,6 @@
 # Vendra Multimedia API
 
-Read-only API Platform resources for Vendra media records.
+API Platform resources for public assets and private customer uploads.
 
 ## Features
 
@@ -11,6 +11,18 @@ Read-only API Platform resources for Vendra media records.
 
 The asset DTO intentionally omits storage paths and other internal details.
 Other API modules use stable resource references and do not depend on this package.
+
+## Customer uploads
+
+Use `POST /api/customer/media` with a multipart `file` part and the normal
+storefront customer authentication. The active tenant's customer can upload
+JPEG, PNG, or WebP images up to 5 MiB and 4096 pixels per side. The response
+contains an opaque UUID as `id`, along with `mimeType` and `bytes`.
+
+Use `GET /api/customer/media/{id}` to read metadata for an upload owned by the
+authenticated customer in the active tenant. The original and its conversions
+are stored on the private local disk. The UUID can be passed as a media
+reference without giving another customer access to the file.
 
 ## Requirements
 

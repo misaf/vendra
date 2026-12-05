@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Misaf\VendraMultimediaApi\Providers;
 
 use ApiPlatform\Laravel\Eloquent\State\LinksHandlerInterface;
+use ApiPlatform\State\ProcessorInterface;
+use ApiPlatform\State\ProviderInterface;
 use Composer\InstalledVersions;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\Facades\Config;
+use Misaf\VendraMultimediaApi\State\CustomerMediaProvider;
 use Misaf\VendraMultimediaApi\State\MultimediaLinksHandler;
+use Misaf\VendraMultimediaApi\State\UploadCustomerMediaProcessor;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -27,6 +31,8 @@ final class MultimediaApiServiceProvider extends PackageServiceProvider
         ]);
 
         $this->app->tag(MultimediaLinksHandler::class, LinksHandlerInterface::class);
+        $this->app->tag(CustomerMediaProvider::class, ProviderInterface::class);
+        $this->app->tag(UploadCustomerMediaProcessor::class, ProcessorInterface::class);
     }
 
     public function packageBooted(): void
