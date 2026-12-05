@@ -16,6 +16,8 @@ return [
     'deleted_at' => 'Deleted At',
     'description' => 'Description',
     'duplicate_attribute_values' => 'Each attribute and value pair may only be added once.',
+    'featured_rank' => 'Featured Position',
+    'featured_rank_helper_text' => 'Lower numbers appear first on the storefront. Leave blank to exclude this product.',
     'general' => 'General',
     'id' => 'ID',
     'image' => 'Image',

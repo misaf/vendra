@@ -22,7 +22,7 @@ final class DuplicateProductAction
     {
         return DB::transaction(function () use ($product): Product {
             /** @var Product $replica */
-            $replica = $product->replicate(['position', 'token']);
+            $replica = $product->replicate(['position', 'token', 'featured_rank']);
             $replica->forceFill($this->copyNames($product));
             $replica->save();
 

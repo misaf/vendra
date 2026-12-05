@@ -15,6 +15,7 @@ it('duplicates a product with a copy suffix through the domain action', function
     $product = ProductFactory::new()->create([
         'name' => ['en' => 'T-Shirt', 'de' => 'T-Shirt'],
         'slug' => ['en' => 't-shirt', 'de' => 't-shirt'],
+        'featured_rank' => 5,
     ]);
 
     $product->productPrices()->create([
@@ -35,6 +36,7 @@ it('duplicates a product with a copy suffix through the domain action', function
             'de' => 't-shirt-copy',
         ])
         ->and($duplicate->token)->not->toBe($product->token)
+        ->and($duplicate->featured_rank)->toBeNull()
         ->and($duplicate->productPrices()->count())->toBe(1)
         ->and((int) $duplicate->productPrices()->first()->price->getAmount())->toBe(1500);
 });

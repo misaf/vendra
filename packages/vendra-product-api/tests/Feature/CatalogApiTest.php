@@ -13,6 +13,53 @@ beforeEach(function (): void {
     makeCurrentTestTenant();
 });
 
+it('lists the tenant curated products in rank and product ID order', function (): void {
+    $currentTenant = currentTestTenant();
+    $category = ProductCategoryFactory::new()->active()->create();
+    $factory = ProductFactory::new()->forCategory($category);
+    $last = $factory->create(['featured_rank' => 20, 'in_stock' => true]);
+    $first = $factory->create(['featured_rank' => 10, 'in_stock' => false]);
+    $second = $factory->create(['featured_rank' => 10, 'in_stock' => true]);
+    $factory->create();
+    ProductFactory::new()->forCategory(ProductCategoryFactory::new()->inactive()->create())
+        ->create(['featured_rank' => 1]);
+    $factory->create(['featured_rank' => 1])->delete();
+
+    $otherTenant = makeCurrentTestTenant();
+    $other = ProductFactory::new()->forCategory(ProductCategoryFactory::new()->active()->create())
+        ->create(['featured_rank' => 1]);
+    switchToTestTenant($currentTenant);
+
+    $headers = ['Accept' => 'application/ld+json'];
+    $this->getJson('/api/catalog/featured-products?itemsPerPage=2', $headers)
+        ->assertOk()
+        ->assertJsonPath('totalItems', 3)
+        ->assertJsonCount(2, 'member')
+        ->assertJsonPath('member.0.id', $first->id)
+        ->assertJsonPath('member.0.inStock', false)
+        ->assertJsonPath('member.1.id', $second->id);
+
+    $this->getJson('/api/catalog/featured-products?itemsPerPage=2&page=2', $headers)
+        ->assertOk()
+        ->assertJsonPath('member.0.id', $last->id);
+
+    switchToTestTenant($otherTenant);
+
+    $this->getJson('/api/catalog/featured-products', $headers)
+        ->assertOk()
+        ->assertJsonPath('totalItems', 1)
+        ->assertJsonPath('member.0.id', $other->id);
+});
+
+it('returns an empty featured collection when the tenant has no curated products', function (): void {
+    ProductFactory::new()->forCategory(ProductCategoryFactory::new()->active()->create())->create();
+
+    $this->getJson('/api/catalog/featured-products', ['Accept' => 'application/ld+json'])
+        ->assertOk()
+        ->assertJsonPath('totalItems', 0)
+        ->assertJsonPath('member', []);
+});
+
 it('filters catalog items and exposes group and price relationships', function (): void {
     $group = ProductCategoryFactory::new()->active()->create();
     $item = ProductFactory::new()->forCategory($group)->create(['in_stock' => true]);

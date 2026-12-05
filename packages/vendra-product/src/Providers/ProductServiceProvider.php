@@ -39,6 +39,7 @@ final class ProductServiceProvider extends PackageServiceProvider
             ->hasViews()
             ->hasMigrations([
                 'create_products_table',
+                'add_featured_rank_to_products_table',
             ])
             ->hasConsoleCommands(
                 ResyncProductDescriptionsCommand::class,

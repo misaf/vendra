@@ -49,6 +49,21 @@ it('reuses the existing price row when pricing is unchanged', function (): void 
     expect($product->productPrices()->count())->toBe(1);
 });
 
+it('adds and clears a featured storefront position from the product form', function (): void {
+    $product = ProductFactory::new()->create();
+    $product->productPrices()->create([
+        'currency_code' => ProductPrice::defaultCurrencyCode(),
+        'price' => 1500,
+    ]);
+
+    $editor = livewire(EditProduct::class, ['record' => $product->getKey()]);
+    $editor->fillForm(['featured_rank' => 5])->call('save')->assertHasNoFormErrors();
+    expect($product->refresh()->featured_rank)->toBe(5);
+
+    $editor->fillForm(['featured_rank' => null])->call('save')->assertHasNoFormErrors();
+    expect($product->refresh()->featured_rank)->toBeNull();
+});
+
 it('opens the view page for a product without a price row', function (): void {
     $product = ProductFactory::new()->create();
 

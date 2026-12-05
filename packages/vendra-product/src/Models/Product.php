@@ -50,13 +50,14 @@ use Spatie\Translatable\HasTranslations;
  * @property int $stock_threshold
  * @property bool $in_stock
  * @property int $position
+ * @property int|null $featured_rank
  * @property bool $available_soon
  * @property Carbon|null $availability_date
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Carbon|null $deleted_at
  */
-#[Fillable(['product_category_id', 'name', 'description', 'slug', 'quantity', 'stock_threshold', 'in_stock', 'position', 'available_soon', 'availability_date'])]
+#[Fillable(['product_category_id', 'name', 'description', 'slug', 'quantity', 'stock_threshold', 'in_stock', 'position', 'featured_rank', 'available_soon', 'availability_date'])]
 #[Hidden(['tenant_id'])]
 #[ObservedBy([ProductObserver::class, ProductLifecycleObserver::class])]
 #[UseFactory(ProductFactory::class)]
@@ -112,6 +113,7 @@ final class Product extends Model implements HasMedia, ShouldLogActivity, Sortab
             'stock_threshold' => 'integer',
             'in_stock' => 'boolean',
             'position' => 'integer',
+            'featured_rank' => 'integer',
             'available_soon' => 'boolean',
             'availability_date' => 'datetime',
         ];

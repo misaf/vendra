@@ -61,6 +61,14 @@ final class ProductForm
                                 SlugInput::make()
                                     ->uniqueWithinTenant(perLocale: true),
 
+                                TextInput::make('featured_rank')
+                                    ->columnSpanFull()
+                                    ->helperText(__('vendra-product::attributes.featured_rank_helper_text'))
+                                    ->integer()
+                                    ->label(__('vendra-product::attributes.featured_rank'))
+                                    ->minValue(1)
+                                    ->maxValue(2147483647),
+
                                 DescriptionRichEditor::make(),
                             ]),
                         Tab::make('pricing')
