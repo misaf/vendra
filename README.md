@@ -56,6 +56,16 @@ Domain endpoints use `/api/{admin-navigation-group}/{model-resource}` so the
 public API follows the Filament admin structure, for example
 `/api/catalog/products`.
 
+### Storefront analytics
+
+Set the storefront collector URL to `/api/storefront/analytics` on the canonical
+API host. A configured storefront origin can post a JSON object with up to 20
+consented `events` in a request of at most 64 KiB. Each event includes `event`,
+`at` (the UTC timestamp from `Date.toISOString()`), `language`, and an ISO
+currency code. Purchase events also include their `transaction_id`. The
+collector writes only fields defined for that event under the resolved store
+and returns HTTP 204. Keep consent gating in the storefront before sending.
+
 ## Docker
 
 The `docker/Dockerfile` builds the production image (FrankenPHP,
