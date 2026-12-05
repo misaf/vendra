@@ -22,7 +22,8 @@ concurrency:
   cancel-in-progress: true
 engine:
   id: claude
-  model: sonnet
+  model: claude-opus-5-5
+  args: [--effort, medium]
 excluded-env: [GITHUB_TOKEN, GH_TOKEN]
 network:
   allowed: [claude]
