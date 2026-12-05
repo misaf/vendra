@@ -36,7 +36,8 @@ FROM base AS vendor
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-RUN apk add --no-cache unzip
+# Composer needs Git for locked dependencies that have no dist archive.
+RUN apk add --no-cache git unzip
 
 WORKDIR /app
 
