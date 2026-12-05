@@ -17,6 +17,12 @@ Category multimedia includes square responsive candidates and a locale-keyed
 `alt` map when returned inline. An asset's localized alt values override the
 category name for their matching languages.
 
+An active promotion exposes `compareAtMinorAmount` in the price's currency and
+optional ISO 8601 `saleStartsAt` and `saleEndsAt` timestamps. The start is
+inclusive, the end exclusive, and omitted dates leave the window open on that
+side. Regular prices, scheduled promotions, and expired promotions return
+null promotion fields.
+
 The stock endpoints return the product `id`, `inStock`, and `quantity` for
 the current tenant's public products, including products that are sold out.
 Match the stock `id` to the product `id` from the catalog. The collection

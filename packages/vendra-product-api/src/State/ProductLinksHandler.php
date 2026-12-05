@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\CollectionOperationInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Misaf\VendraProduct\Models\Product;
+use Misaf\VendraProduct\Models\ProductPrice;
 use Misaf\VendraProductApi\State\Concerns\MapsCatalogResources;
 
 /**
@@ -24,12 +25,21 @@ final class ProductLinksHandler implements LinksHandlerInterface
      */
     public function handleLinks(Builder $builder, array $uriVariables, array $context): Builder
     {
+        $priceTable = (new ProductPrice)->getTable();
+        $priceColumns = [
+            'id', 'product_id', 'currency_code', 'price', 'compare_at_minor_amount', 'sale_starts_at', 'sale_ends_at',
+        ];
+        $selectedPriceColumns = implode(',', array_map(
+            static fn (string $column): string => $priceTable.'.'.$column,
+            $priceColumns,
+        ));
+
         $builder
             ->with([
                 // Rendered as a reference (id + localized name) by the mapper.
                 'productCategory:id,name',
-                'productPrices:id,product_id,currency_code,price',
-                'latestProductPrice:product_prices.id,product_prices.product_id,product_prices.currency_code,product_prices.price',
+                'productPrices:'.$selectedPriceColumns,
+                'latestProductPrice:'.$selectedPriceColumns,
                 'multimedia',
                 ...$this->attributeRelations(),
             ])
