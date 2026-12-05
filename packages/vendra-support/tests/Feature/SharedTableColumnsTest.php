@@ -6,9 +6,12 @@ namespace Misaf\VendraSupport\Tests\Feature;
 
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Misaf\VendraSupport\Filament\Infolists\Components\BooleanIconEntry;
 use Misaf\VendraSupport\Filament\Infolists\Components\CreatedAtEntry;
 use Misaf\VendraSupport\Filament\Infolists\Components\DateTimeEntry;
 use Misaf\VendraSupport\Filament\Infolists\Components\UpdatedAtEntry;
+use Misaf\VendraSupport\Filament\Tables\Columns\BooleanIconColumn;
+use Misaf\VendraSupport\Filament\Tables\Columns\BooleanToggleColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\DeletedAtColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\DescriptionColumn;
@@ -97,4 +100,14 @@ it('defaults the name and description columns to their shared labels and icons',
         ->and($descriptionColumn->getIcon(null))->toBe(Heroicon::DocumentText)
         ->and($descriptionColumn->isToggledHiddenByDefault())->toBeTrue()
         ->and($descriptionColumn->getCharacterLimit())->toBe(50);
+});
+
+it('uses shared boolean displays and editable table toggle defaults', function (): void {
+    $column = BooleanToggleColumn::make('enabled');
+
+    expect(BooleanIconColumn::make('enabled')->isBoolean())->toBeTrue()
+        ->and(BooleanIconEntry::make('enabled')->isBoolean())->toBeTrue()
+        ->and($column->getOnIcon())->toBe(Heroicon::Bolt);
+
+    expect($column->onIcon(Heroicon::Check)->getOnIcon())->toBe(Heroicon::Check);
 });

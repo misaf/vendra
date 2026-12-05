@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Misaf\VendraSupport\Tests\Feature;
 
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Misaf\VendraSupport\Filament\Forms\Components\BooleanToggle;
 use Misaf\VendraSupport\Filament\Forms\Components\DescriptionRichEditor;
 use Misaf\VendraSupport\Filament\Forms\Components\IsPrimaryToggle;
 use Misaf\VendraSupport\Filament\Infolists\Components\DescriptionEntry;
@@ -106,4 +108,16 @@ it('stores the rich description editor as required json with the shared label', 
         ->and($editor->getLabel())->toBe(__('vendra-support::attributes.description'))
         ->and($editor->isJson())->toBeTrue()
         ->and($editor->isRequired())->toBeTrue();
+});
+
+it('uses shared form toggle defaults and lets the resource customize them', function (): void {
+    $toggle = BooleanToggle::make('enabled');
+
+    expect($toggle->getDefaultState())->toBeFalse()
+        ->and($toggle->getOnIcon())->toBe(Heroicon::Bolt);
+
+    $toggle->default(true)->onIcon(Heroicon::Check);
+
+    expect($toggle->getDefaultState())->toBeTrue()
+        ->and($toggle->getOnIcon())->toBe(Heroicon::Check);
 });

@@ -12,7 +12,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\QueryBuilder;
 use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
@@ -23,6 +22,7 @@ use Misaf\VendraNewsletter\Actions\ResubscribeNewsletterSubscriberAction;
 use Misaf\VendraNewsletter\Actions\UnsubscribeNewsletterSubscriberAction;
 use Misaf\VendraNewsletter\Filament\Clusters\Resources\NewsletterSubscribers\NewsletterSubscriberResource;
 use Misaf\VendraNewsletter\Models\NewsletterSubscriber;
+use Misaf\VendraSupport\Filament\Tables\Columns\BooleanToggleColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\NameColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\RowIndexColumn;
@@ -47,11 +47,10 @@ final class NewsletterSubscriberTable
                     ->placeholder('—')
                     ->searchable(),
 
-                ToggleColumn::make('subscribed')
+                BooleanToggleColumn::make('subscribed')
                     ->alignCenter()
                     ->disabled(fn (NewsletterSubscriber $record): bool => ! NewsletterSubscriberResource::canEdit($record))
                     ->label(__('vendra-newsletter::attributes.active'))
-                    ->onIcon(Heroicon::Bolt)
                     ->state(fn (NewsletterSubscriber $record): bool => $record->isSubscribed())
                     ->updateStateUsing(function (NewsletterSubscriber $record, bool $state): bool {
                         $state

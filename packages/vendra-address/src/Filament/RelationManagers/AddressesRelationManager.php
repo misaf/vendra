@@ -16,12 +16,12 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Misaf\VendraAddress\Models\Address;
 use Misaf\VendraSupport\Capabilities\Countries;
 use Misaf\VendraSupport\Filament\Forms\Components\IsDefaultToggle;
+use Misaf\VendraSupport\Filament\Tables\Columns\BooleanToggleColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\IsDefaultIconColumn;
 
 final class AddressesRelationManager extends RelationManager
@@ -93,10 +93,9 @@ final class AddressesRelationManager extends RelationManager
                 TextColumn::make('line_one')->label(__('vendra-address::address.fields.line_one'))->icon(Heroicon::MapPin)->searchable(),
                 TextColumn::make('locality')->label(__('vendra-address::address.fields.locality'))->icon(Heroicon::MapPin)->searchable(),
                 TextColumn::make('country_code')->label(__('vendra-address::address.fields.country_code'))->icon(Heroicon::GlobeAlt)->badge(),
-                ToggleColumn::make('verified_at')
+                BooleanToggleColumn::make('verified_at')
                     ->disabled(fn (Address $record): bool => ! (auth()->user()?->can('update', $record) ?? false))
                     ->label(__('vendra-address::address.fields.verified_at'))
-                    ->onIcon(Heroicon::Bolt)
                     ->state(fn (Address $record): bool => $record->verified_at !== null)
                     ->updateStateUsing(function (Address $record, bool $state): bool {
                         $record->update(['verified_at' => $state ? now() : null]);

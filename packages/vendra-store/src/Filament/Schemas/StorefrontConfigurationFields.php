@@ -7,7 +7,6 @@ namespace Misaf\VendraStore\Filament\Schemas;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -17,6 +16,7 @@ use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraStore\Models\StorefrontImage;
 use Misaf\VendraStore\Support\StorefrontConfigurationMap;
 use Misaf\VendraSupport\Capabilities\CurrencyIntegration;
+use Misaf\VendraSupport\Filament\Forms\Components\BooleanToggle;
 
 final class StorefrontConfigurationFields
 {
@@ -79,9 +79,9 @@ final class StorefrontConfigurationFields
         ];
     }
 
-    public static function creationToggle(bool $default = false): Toggle
+    public static function creationToggle(bool $default = false): BooleanToggle
     {
-        return Toggle::make('create_storefront')
+        return BooleanToggle::make('create_storefront')
             ->label(__('vendra-store::attributes.create_storefront'))
             ->helperText(__('vendra-store::attributes.create_storefront_hint'))
             ->default($default)

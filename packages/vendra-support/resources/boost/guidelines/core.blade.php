@@ -57,4 +57,5 @@ The `misaf/vendra-support` package owns the shared support layer for every Vendr
 
 - `Contracts\StockRestorer` is the provider-neutral stock restoration boundary: `sellableType()` supplies the supported morph alias and `restore()` accepts quantities keyed by sellable ID. `Capabilities\NullStockRestorer` returns no alias and throws on restoration. Stock restoration is correctness-critical; callers must preserve their transaction when no provider is available rather than silently clearing deducted stock.
 
+- Use `BooleanToggle` for editable form fields, `BooleanToggleColumn` for inline editing, and `BooleanIconEntry` or `BooleanIconColumn` to display boolean values. Keep resource-specific validation, permissions, and state updates on the consuming component.
 - Use `BackedEnumColumns` for forward migrations that constrain an existing status column to its backed enum. The migration checks existing values before changing the schema.

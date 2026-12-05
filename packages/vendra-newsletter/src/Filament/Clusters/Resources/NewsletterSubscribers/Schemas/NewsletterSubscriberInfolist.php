@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Misaf\VendraNewsletter\Filament\Clusters\Resources\NewsletterSubscribers\Schemas;
 
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 use Misaf\VendraNewsletter\Models\NewsletterSubscriber;
+use Misaf\VendraSupport\Filament\Infolists\Components\BooleanIconEntry;
 use Misaf\VendraSupport\Filament\Infolists\Components\CreatedAtEntry;
 use Misaf\VendraSupport\Filament\Infolists\Components\DateTimeEntry;
 use Misaf\VendraSupport\Filament\Infolists\Components\NameEntry;
@@ -23,8 +23,7 @@ final class NewsletterSubscriberInfolist
                     ->copyable()
                     ->label(__('vendra-newsletter::attributes.email')),
                 NameEntry::make(),
-                IconEntry::make('subscribed')
-                    ->boolean()
+                BooleanIconEntry::make('subscribed')
                     ->label(__('vendra-newsletter::attributes.active'))
                     ->state(fn (NewsletterSubscriber $record): bool => $record->isSubscribed()),
                 DateTimeEntry::make('subscribed_at')

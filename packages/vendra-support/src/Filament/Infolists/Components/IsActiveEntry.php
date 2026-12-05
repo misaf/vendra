@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Misaf\VendraSupport\Filament\Infolists\Components;
 
-use Filament\Infolists\Components\IconEntry;
-
-final class IsActiveEntry extends IconEntry
+final class IsActiveEntry extends BooleanIconEntry
 {
     public static function getDefaultName(): string
     {
@@ -18,7 +16,6 @@ final class IsActiveEntry extends IconEntry
         parent::setUp();
 
         $this
-            ->label(__('vendra-support::attributes.active'))
-            ->boolean();
+            ->label(__('vendra-support::attributes.active'));
     }
 }

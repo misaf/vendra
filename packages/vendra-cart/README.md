@@ -12,6 +12,10 @@ Filament administration, permissions, and demo-content seeding.
 - Tenant-aware Filament administration and permission seeding
 - Scheduled pruning of expired carts
 
+The cart module stores counter handoff selections as short-lived,
+tenant-scoped records. Tokens are persisted as hashes. The scheduled cart
+pruning command also removes expired handoffs.
+
 ## Requirements
 
 - PHP 8.4+

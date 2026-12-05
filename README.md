@@ -60,6 +60,34 @@ public API follows the Filament admin structure, for example
 seals. Each entry contains its kind, exact verification URL, and image URL.
 Store administrators manage the entries on the Storefront settings page.
 
+### Storefront analytics
+
+Set the storefront collector URL to `/api/storefront/analytics` on the canonical
+API host. A configured storefront origin can post a JSON object with up to 20
+consented `events` in a request of at most 64 KiB. Each event includes `event`,
+`at` (the UTC timestamp from `Date.toISOString()`), `language`, and an ISO
+currency code. Purchase events also include their `transaction_id`. The
+collector writes only fields defined for that event under the resolved store
+and returns HTTP 204. Keep consent gating in the storefront before sending.
+
+Pass the `JSON.stringify()` result directly to `navigator.sendBeacon()` so the
+browser sends it as `text/plain;charset=UTF-8` without a CORS preflight. For
+`fetch()`, the collector also accepts `application/json`.
+
+### Counter cart handoffs
+
+Use `POST /api/sales/cart-handoffs` to issue a token for up to 20 product
+selections. Send `lines` containing numeric `productId` and `quantity` values
+and, optionally, a `currencyCode`. Keep the returned token private until
+sharing it with the customer. It expires after 15 minutes.
+
+The customer submits the token in the JSON body to
+`POST /api/sales/cart-handoffs/redeem` with normal storefront authentication.
+A successful redemption creates a separate cart and returns its `cartToken`,
+currency, and line prices in minor units. Existing carts keep their contents.
+Redemption checks live prices and stock and consumes the token. Checkout still
+owns stock deduction.
+
 ## Docker
 
 The `docker/Dockerfile` builds the production image (FrankenPHP,

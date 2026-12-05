@@ -38,3 +38,5 @@ The `misaf/vendra-cart` package owns temporary shopping selections before checko
 - Demo seeders declare their factory dependencies in `FACTORIES`; the shared base uses bundled fixtures when any declared factory is unavailable, including standalone Composer installs. Keep factories in development autoloading.
 
 - Adding an item locks the cart before its items, sharing the lock order used by checkout so additions cannot race with cart conversion.
+
+- Counter handoffs store only the tenant selection, currency, expiry, and a token hash. The host revalidates the catalog and consumes the handoff in the same transaction that creates the customer cart.

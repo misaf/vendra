@@ -34,6 +34,7 @@ final class CartServiceProvider extends PackageServiceProvider
             ->hasTranslations()
             ->hasMigrations([
                 'create_carts_table',
+                'create_cart_handoffs_table',
             ])
             ->hasConsoleCommands(
                 PruneExpiredCartsCommand::class,
@@ -59,7 +60,7 @@ final class CartServiceProvider extends PackageServiceProvider
 
     public function packageBooted(): void
     {
-        $this->app->make(TenantTableRegistry::class)->register('carts');
+        $this->app->make(TenantTableRegistry::class)->register('carts', 'cart_handoffs');
         $this->app->make(TenantSeeders::class)->register(SeedCommand::class, priority: 58);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
