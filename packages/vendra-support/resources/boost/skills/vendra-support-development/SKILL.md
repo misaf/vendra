@@ -116,3 +116,5 @@ Use `Misaf\VendraSupport\Filament\Navigation\NavigationGroup` as the single sour
 - Demo seeders declare their factory dependencies in `FACTORIES`; the shared base uses bundled fixtures when any declared factory is unavailable, including standalone Composer installs. Keep factories in development autoloading.
 
 - `Contracts\StockRestorer` is the provider-neutral stock restoration boundary: `sellableType()` supplies the supported morph alias and `restore()` accepts quantities keyed by sellable ID. `Capabilities\NullStockRestorer` returns no alias and throws on restoration. Stock restoration is correctness-critical; callers must preserve their transaction when no provider is available rather than silently clearing deducted stock.
+
+- Use `BooleanToggle` for editable form fields, `BooleanToggleColumn` for inline editing, and `BooleanIconEntry` or `BooleanIconColumn` to display boolean values. Keep resource-specific validation, permissions, and state updates on the consuming component.

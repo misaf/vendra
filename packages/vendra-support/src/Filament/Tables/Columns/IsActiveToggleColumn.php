@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Misaf\VendraSupport\Filament\Tables\Columns;
 
 use Filament\Facades\Filament;
-use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ToggleColumn;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 
-final class IsActiveToggleColumn extends ToggleColumn
+final class IsActiveToggleColumn extends BooleanToggleColumn
 {
     public static function getDefaultName(): string
     {
@@ -32,8 +30,7 @@ final class IsActiveToggleColumn extends ToggleColumn
         parent::setUp();
 
         $this
-            ->label(__('vendra-support::attributes.active'))
-            ->onIcon(Heroicon::Bolt);
+            ->label(__('vendra-support::attributes.active'));
     }
 
     private function canUpdateRecord(): bool

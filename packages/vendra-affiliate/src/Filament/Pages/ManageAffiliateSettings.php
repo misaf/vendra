@@ -6,12 +6,12 @@ namespace Misaf\VendraAffiliate\Filament\Pages;
 
 use BackedEnum;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Misaf\VendraAffiliate\Enums\ConversionTypeEnum;
 use Misaf\VendraAffiliate\Settings\AffiliateSettings;
+use Misaf\VendraSupport\Filament\Forms\Components\BooleanToggle;
 use Misaf\VendraSupport\Filament\Navigation\NavigationPriority;
 use Misaf\VendraSupport\Filament\Pages\SystemSettingsPage;
 
@@ -52,7 +52,7 @@ final class ManageAffiliateSettings extends SystemSettingsPage
                             ->minValue(0)
                             ->required(),
 
-                        Toggle::make('auto_approve_commissions')
+                        BooleanToggle::make('auto_approve_commissions')
                             ->label(__('vendra-affiliate::attributes.auto_approve_commissions'))
                             ->helperText(__('vendra-affiliate::attributes.auto_approve_commissions_hint'))
                             ->columnSpanFull(),
@@ -63,13 +63,13 @@ final class ManageAffiliateSettings extends SystemSettingsPage
                 Section::make(__('vendra-affiliate::attributes.settings_conversions'))
                     ->description(__('vendra-affiliate::attributes.settings_conversions_description'))
                     ->schema([
-                        Toggle::make('deposit_conversions')
+                        BooleanToggle::make('deposit_conversions')
                             ->label(ConversionTypeEnum::Deposit->getLabel()),
 
-                        Toggle::make('signup_conversions')
+                        BooleanToggle::make('signup_conversions')
                             ->label(ConversionTypeEnum::Signup->getLabel()),
 
-                        Toggle::make('checkout_conversions')
+                        BooleanToggle::make('checkout_conversions')
                             ->label(ConversionTypeEnum::Checkout->getLabel()),
                     ])
                     ->columns(3)

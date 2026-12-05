@@ -9,7 +9,6 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\QueryBuilder;
@@ -17,6 +16,7 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\DateConstraint;
 use Filament\Tables\Filters\QueryBuilder\Constraints\TextConstraint;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Misaf\VendraSupport\Filament\Tables\Columns\BooleanIconColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\RowIndexColumn;
 
@@ -70,8 +70,7 @@ final class DeliveryTable
                     ->extraCellAttributes(['dir' => 'ltr'])
                     ->label(__('vendra-delivery::attributes.fee_amount')),
 
-                IconColumn::make('requires_quote')
-                    ->boolean()
+                BooleanIconColumn::make('requires_quote')
                     ->label(__('vendra-delivery::attributes.requires_quote')),
 
                 CreatedAtColumn::make()
