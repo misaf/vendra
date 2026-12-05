@@ -12,7 +12,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\QueryBuilder;
 use Filament\Tables\Filters\QueryBuilder\Constraints\BooleanConstraint;
@@ -20,6 +19,7 @@ use Filament\Tables\Filters\QueryBuilder\Constraints\NumberConstraint;
 use Filament\Tables\Table;
 use Misaf\VendraDelivery\Filament\Clusters\Resources\DeliveryZones\DeliveryZoneResource;
 use Misaf\VendraDelivery\Models\DeliveryZone;
+use Misaf\VendraSupport\Filament\Tables\Columns\BooleanToggleColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\IsActiveToggleColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\NameColumn;
@@ -49,10 +49,9 @@ final class DeliveryZoneTable
                     ->extraCellAttributes(['dir' => 'ltr'])
                     ->label(__('vendra-delivery::attributes.fee_amount')),
 
-                ToggleColumn::make('requires_quote')
+                BooleanToggleColumn::make('requires_quote')
                     ->disabled(fn (DeliveryZone $record): bool => ! DeliveryZoneResource::canEdit($record))
-                    ->label(__('vendra-delivery::attributes.requires_quote'))
-                    ->onIcon(Heroicon::Bolt),
+                    ->label(__('vendra-delivery::attributes.requires_quote')),
 
                 IsActiveToggleColumn::make()
                     ->disabled(fn (DeliveryZone $record): bool => ! DeliveryZoneResource::canEdit($record)),

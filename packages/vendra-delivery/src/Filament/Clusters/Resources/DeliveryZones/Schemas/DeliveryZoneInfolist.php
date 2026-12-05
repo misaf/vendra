@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Misaf\VendraDelivery\Filament\Clusters\Resources\DeliveryZones\Schemas;
 
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
+use Misaf\VendraSupport\Filament\Infolists\Components\BooleanIconEntry;
 use Misaf\VendraSupport\Filament\Infolists\Components\CreatedAtEntry;
 use Misaf\VendraSupport\Filament\Infolists\Components\DescriptionEntry;
 use Misaf\VendraSupport\Filament\Infolists\Components\IsActiveEntry;
@@ -32,8 +32,7 @@ final class DeliveryZoneInfolist
                     ->placeholder('—'),
                 TextEntry::make('fee_amount')
                     ->label(__('vendra-delivery::attributes.fee_amount')),
-                IconEntry::make('requires_quote')
-                    ->boolean()
+                BooleanIconEntry::make('requires_quote')
                     ->label(__('vendra-delivery::attributes.requires_quote')),
                 IsActiveEntry::make(),
                 CreatedAtEntry::make(),
