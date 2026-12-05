@@ -159,6 +159,7 @@ jobs:
           target_branches: ${{ steps.targets.outputs.branches }}
           label_pattern: ''
           branch_name: backport-${pull_number}-to-${target_branch}
+          pull_title: '[${target_branch}] ${pull_title}'
           auto_merge_enabled: false
           comment_style: summary
 
