@@ -18,11 +18,11 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Misaf\VendraDocument\Models\Document;
 use Misaf\VendraSupport\Capabilities\Countries;
+use Misaf\VendraSupport\Filament\Tables\Columns\BooleanToggleColumn;
 
 final class DocumentsRelationManager extends RelationManager
 {
@@ -94,10 +94,9 @@ final class DocumentsRelationManager extends RelationManager
                     ->icon(Heroicon::MapPin)
                     ->badge(),
                 TextColumn::make('expires_at')->label(__('vendra-document::document.fields.expires_at'))->date(),
-                ToggleColumn::make('verified_at')
+                BooleanToggleColumn::make('verified_at')
                     ->disabled(fn (Document $record): bool => ! (auth()->user()?->can('update', $record) ?? false))
                     ->label(__('vendra-document::document.fields.verified_at'))
-                    ->onIcon(Heroicon::Bolt)
                     ->state(fn (Document $record): bool => $record->verified_at !== null)
                     ->updateStateUsing(function (Document $record, bool $state): bool {
                         $record->update(['verified_at' => $state ? now() : null]);

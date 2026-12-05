@@ -76,6 +76,10 @@ php artisan test --compact --testsuite=vendra-support
 composer stan
 ```
 
+## Boolean components
+
+Use `BooleanToggle` for editable form fields, `BooleanToggleColumn` for inline editing, and `BooleanIconEntry` or `BooleanIconColumn` to display boolean values. Keep resource-specific validation, permissions, and state updates on the consuming component.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

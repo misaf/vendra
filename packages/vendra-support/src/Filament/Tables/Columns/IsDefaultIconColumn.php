@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Misaf\VendraSupport\Filament\Tables\Columns;
 
-use Filament\Tables\Columns\IconColumn;
-
-final class IsDefaultIconColumn extends IconColumn
+final class IsDefaultIconColumn extends BooleanIconColumn
 {
     public static function getDefaultName(): string
     {
@@ -18,7 +16,6 @@ final class IsDefaultIconColumn extends IconColumn
         parent::setUp();
 
         $this
-            ->label(__('vendra-support::attributes.is_default'))
-            ->boolean();
+            ->label(__('vendra-support::attributes.is_default'));
     }
 }
