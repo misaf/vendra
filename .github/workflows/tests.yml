@@ -50,7 +50,8 @@ jobs:
     uses: misaf/.github/.github/workflows/static-analysis.yml@93ce6a4e49ccc35f63ececdafb2ca5a04cd5e705 # master
 
   master-lint:
-    name: Master lint
+    # Keep the existing required check context during the ruleset migration.
+    name: lint / lint
     if: ${{ github.base_ref == 'master' || github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     steps:
