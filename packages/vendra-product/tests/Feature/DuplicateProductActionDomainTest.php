@@ -47,3 +47,36 @@ it('duplicates a product with a copy suffix through the domain action', function
         ->and($duplicatePrice->compare_at_minor_amount)->toBe(2000)
         ->and($duplicatePrice->sale_starts_at?->toDateTimeString())->toBe('2026-01-01 09:00:00')
         ->and($duplicatePrice->sale_ends_at?->toDateTimeString())->toBe('2026-01-15 18:00:00');
+});
+
+it('increments the suffix when a previous duplicate exists', function (): void {
+    $product = ProductFactory::new()->create([
+        'name' => ['en' => 'T-Shirt', 'de' => 'T-Shirt'],
+        'slug' => ['en' => 't-shirt', 'de' => 't-shirt'],
+    ]);
+
+    resolve(DuplicateProductAction::class)->execute($product);
+    $second = resolve(DuplicateProductAction::class)->execute($product);
+
+    expect($second->getTranslations('name'))->toBe([
+        'en' => 'T-Shirt Copy 2',
+        'de' => 'T-Shirt Copy 2',
+    ])
+        ->and($second->getTranslations('slug'))->toBe([
+            'en' => 't-shirt-copy-2',
+            'de' => 't-shirt-copy-2',
+        ]);
+});
+
+it('leaves the original prices untouched', function (): void {
+    $product = ProductFactory::new()->create();
+
+    $product->productPrices()->create([
+        'currency_code' => ProductPrice::defaultCurrencyCode(),
+        'price' => 1000,
+    ]);
+
+    resolve(DuplicateProductAction::class)->execute($product);
+
+    expect($product->refresh()->productPrices()->count())->toBe(1);
+});
