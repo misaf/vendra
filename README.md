@@ -162,6 +162,64 @@ vendor/bin/pint --dirty --format agent
 composer stan
 ```
 
+## Backporting changes
+
+The default branch is `3.x`. Before merging a PR, add a label for each older
+branch that needs the change.
+
+| Branch the PR merges into | Supported labels |
+| --- | --- |
+| `master` | `backport/3.x`, `backport/2.x`, `backport/1.x` |
+| `3.x` | `backport/2.x`, `backport/1.x` |
+| `2.x` | `backport/1.x` |
+| `1.x` | None |
+
+After the merge, the workflow opens a separate PR for each selected branch and
+posts a summary on the original PR. Review each backport and wait for its
+required `Summary` check before merging it manually. Reruns skip targets that
+already have a backport PR, including closed PRs. Branch names starting with
+`backport-` are reserved for backports and excluded from triggering another
+backport.
+
+### Resolve a conflict or backport manually
+
+Use the source PR's backport summary and workflow logs to identify the failed
+target and the commits to apply. If PR #123 needs a manual backport to `2.x`,
+start from `origin/2.x`.
+
+```bash
+git fetch origin
+git switch -c backport-123-to-2.x origin/2.x
+git cherry-pick -x <commit-sha>
+# Resolve any conflicts, stage the resolved files, then run git cherry-pick --continue.
+git push -u origin HEAD
+gh pr create --base 2.x --head backport-123-to-2.x
+```
+
+For a squash merge, pick the squash commit. For a rebase merge, pick the
+rebased commits in order. To bring over the complete change from a merge commit,
+use `git cherry-pick -x -m 1 <merge-commit-sha>`. Use
+`git cherry-pick --abort` and open a version-specific PR if the original change
+needs a different implementation on the target branch. Link the original PR
+from either type of manual backport. If a backport branch already exists, review
+it before reusing it.
+
+### Configure and verify the workflow
+
+Install a dedicated GitHub App on this repository with **Contents** and **Pull
+requests** read/write permissions. Set the repository Actions variable
+`BACKPORT_APP_CLIENT_ID` and secret `BACKPORT_APP_PRIVATE_KEY`. Keep the app
+outside branch ruleset bypass lists. The installation token allows the generated
+PRs to trigger regular CI. Use the manual process for backports that change
+workflow files, which require additional permission to push.
+
+Create the three backport labels in the table before rollout. Once the workflow
+is on `3.x` and the app is configured, merge a harmless, applicable change with
+one older-branch label. Confirm that GitHub opens one PR against the labeled
+branch, runs its `Summary` check, and leaves the PR open for manual review.
+Rerun the workflow and confirm that it leaves the existing backport unchanged.
+Complete this test before using automated backports for releases.
+
 ## Troubleshooting
 
 - If package changes are not reflected, run `composer dump-autoload`.
