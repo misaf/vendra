@@ -28,3 +28,5 @@ The `misaf/vendra-product-api` package exposes `misaf/vendra-product` domain mod
 - Add or update Pest tests for each resource operation, query parameters, and pagination.
 - Keep tests purposeful and prevent unnecessary ones: cover behavior, contracts, and edge cases — not framework internals or trivially typed code. Do not duplicate coverage a focused test already proves, and do not add throwaway verification scripts when a test fits.
 - Keep Pest architecture tests in `tests/ArchTest.php`: the `php`, `security`, and `laravel` presets plus a tenant-agnostic expectation, e.g. `arch()->expect('Misaf\VendraProductApi')->not->toUse('Misaf\VendraTenant')`.
+
+- Use the category name translations as fallback alt text for embedded category media. Preserve any supplied localized alt text from the asset.

@@ -57,7 +57,12 @@ final class PublicMultimedia extends Model
     {
         $disk = $media->getAttribute('disk');
 
-        return is_string($disk) && in_array($disk, self::diskNames(), true);
+        return is_string($disk) && self::isPublicDisk($disk);
+    }
+
+    public static function isPublicDisk(string $disk): bool
+    {
+        return in_array($disk, self::diskNames(), true);
     }
 
     /**

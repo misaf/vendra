@@ -12,6 +12,12 @@ API Platform resources for public assets and private customer uploads.
 The asset DTO intentionally omits storage paths and other internal details.
 Other API modules use stable resource references and do not depend on this package.
 
+Public assets can include `imageCandidates` with `kind`, `url`, `width`, and
+`height`. The catalog uses `category-square` for responsive category photos
+and `counter-display` for 2400-pixel product photos. Media without these
+conversions continues to expose its original URL and existing conversion data.
+Localized alternative text is exposed in the `alt` map when available.
+
 ## Customer uploads
 
 Use `POST /api/customer/media` with a multipart `file` part and the normal

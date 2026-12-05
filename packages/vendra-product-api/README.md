@@ -18,6 +18,10 @@ The featured collection returns the current tenant's public products with a
 featured position. It sorts by position, then by product ID for ties. Sold-out
 products keep their place with `inStock: false`, so storefronts can hide them.
 
+Category multimedia includes square responsive candidates and a locale-keyed
+`alt` map when returned inline. An asset's localized alt values override the
+category name for their matching languages.
+
 An active promotion exposes `compareAtMinorAmount` in the price's currency and
 optional ISO 8601 `saleStartsAt` and `saleEndsAt` timestamps. The start is
 inclusive, the end exclusive, and omitted dates leave the window open on that

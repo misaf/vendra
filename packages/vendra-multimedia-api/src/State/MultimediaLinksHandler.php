@@ -23,6 +23,7 @@ final class MultimediaLinksHandler implements LinksHandlerInterface
         $builder->select([
             'id', 'tenant_id', 'uuid', 'name', 'file_name', 'collection_name', 'mime_type', 'size',
             'disk', 'conversions_disk', 'manipulations', 'custom_properties', 'generated_conversions', 'responsive_images',
+            'model_type', 'model_id', 'updated_at',
         ]);
 
         PublicMultimedia::scope($builder);

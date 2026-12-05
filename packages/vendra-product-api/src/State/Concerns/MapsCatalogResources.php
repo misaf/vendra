@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Misaf\VendraApi\ApiResource\ResourceReference;
 use Misaf\VendraApi\State\Concerns\MapsResourceReferences;
 use Misaf\VendraApi\State\Concerns\NormalizesResourceValues;
+use Misaf\VendraMultimediaApi\ApiResource\MultimediaResource;
 use Misaf\VendraMultimediaApi\State\MultimediaResourceFactory;
 use Misaf\VendraMultimediaApi\State\PublicMultimedia;
 use Misaf\VendraProduct\Models\Product;
@@ -62,9 +63,11 @@ trait MapsCatalogResources
 
     protected function toCategoryResource(ProductCategory $category): ProductCategoryResource
     {
+        $name = $this->normalizeTranslations($category->getTranslations('name'));
+
         return new ProductCategoryResource(
             id: $category->id,
-            name: $this->normalizeTranslations($category->getTranslations('name')),
+            name: $name,
             slug: $this->normalizeTranslations($category->getTranslations('slug')),
             description: $this->normalizeTranslationDocuments($category->getTranslations('description')),
             position: $category->position,
@@ -75,7 +78,7 @@ trait MapsCatalogResources
             multimedia: $category->relationLoaded('multimedia')
                 ? $category->multimedia
                     ->filter(fn (Model $media): bool => PublicMultimedia::isPublic($media))
-                    ->map(MultimediaResourceFactory::make(...))
+                    ->map(fn (Model $media): MultimediaResource => MultimediaResourceFactory::makeWithAlt($media, $name))
                     ->values()
                     ->all()
                 : [],
