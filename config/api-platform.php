@@ -33,7 +33,7 @@ return [
     ],
 
     // Packages register their own resource paths; add app-level ones here.
-    'resources' => [],
+    'resources' => [app_path('ApiResource')],
 
     'formats' => [
         'jsonld' => ['application/ld+json'],

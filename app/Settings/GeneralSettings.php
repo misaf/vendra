@@ -23,6 +23,11 @@ final class GeneralSettings extends SpatieSettings implements ShouldLogActivity
      */
     public array $name = [];
 
+    /**
+     * @phpstan-var list<array{kind: string, verificationUrl: string, imageUrl: string}>
+     */
+    public array $trustSeals = [];
+
     public static function group(): string
     {
         return 'general';
