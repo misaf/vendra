@@ -14,6 +14,8 @@ How a runtime is made to agree is somebody else's problem. Everything crossing
 that line goes through one typed port, `StorefrontProvisioner`, whose interface
 never mentions containers — the shipped implementation happens to use them.
 
+Store provisioning status and storefront deployment status and desired state are constrained to their persisted enums.
+
 ## Requirements
 
 - PHP 8.4+
@@ -355,6 +357,13 @@ needs a real daemon.
 ```bash
 php artisan test --compact --testsuite=vendra-store
 ```
+
+## Storefront analytics
+
+The platform analytics collector writes accepted batches through
+`RecordStorefrontAnalyticsAction`. Each event belongs to a store and is
+recorded with its event time, receipt time, and validated parameters. Analytics
+rows are removed when the store is permanently deleted.
 
 ## License
 

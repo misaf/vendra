@@ -71,6 +71,10 @@ description: "Create, modify, review, or test the Vendra Store module in package
 - Whether the platform is creating stores at all is `Settings\StoreCreationSettings` (group `store_creation`, `global` repository), read directly as `->open`. Console and reseller store creation both read it, so the shared rule lives below both panels.
 - Runtime differences (Docker vs. a Podman compatibility socket, log driver, health-check behaviour) are configuration, never a branch. Do not add runtime sniffing.
 
+## Storefront analytics
+
+- Record validated analytics batches through `RecordStorefrontAnalyticsAction`. Keep analytics writes scoped to the current store and separate from checkout and customer records.
+
 ## Testing
 
 - Use the shared `fakeDockerEngine()` transport helper, which registers a test driver through `ContainerManager`; domain tests must not require Docker or Podman.
@@ -81,3 +85,5 @@ description: "Create, modify, review, or test the Vendra Store module in package
 ## Filament
 
 - Resources with a cluster live in `src/Filament/Clusters/Resources/`; resources without one live in `src/Filament/Resources/`. This package currently ships pages, schemas, actions, and concerns rather than resources.
+
+- Store provisioning status and storefront deployment status and desired state are constrained to their persisted enums.

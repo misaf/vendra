@@ -17,6 +17,13 @@ All operations require `auth:sanctum`.
 
 ## Checkout
 
+Send an optional `Idempotency-Key` header and reuse it with the same checkout
+payload when retrying an uncertain submission. Keys are scoped to the current
+tenant and customer. A successful replay returns HTTP 201 and the original order
+number. A different payload with the same committed key returns HTTP 409.
+Failed checkouts leave the key available for another attempt. Keys must contain
+1 to 255 printable ASCII characters without spaces or commas.
+
 ```json
 {
   "cartToken": "8f0e…",
@@ -55,9 +62,12 @@ to one of the caller's own profiles.
 
 ```bash
 composer require misaf/vendra-order-api
+php artisan vendor:publish --tag=vendra-order-api-migrations
+php artisan migrate
 ```
 
 The service provider registers the resources and processors automatically.
+The Vendra monorepo already includes the checkout migration.
 
 Checkout locks the cart before loading its current items and commits the order, cart clearing, and delivery together. Invalid delivery slots, addresses, or booking dates leave the cart intact. Products must belong to an active category, matching catalog visibility; eligibility and unit prices come from `ProductPurchaseQuoter` in `vendra-product`, which loads the whole cart's products in one query. Checkout then takes the ordered stock through `DeductProductStockAction` in the same transaction, refusing the cart with `out_of_stock` if another checkout took it first, and records `stock_deducted` on the order. `Misaf\VendraOrder\Listeners\RestockCancelledOrder` returns the stock through the shared `StockRestorer` contract when the order is cancelled, only for orders with that flag, and clears it afterwards; this listener is registered by Order, independently of the API.
 
