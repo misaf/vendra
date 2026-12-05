@@ -358,6 +358,13 @@ needs a real daemon.
 php artisan test --compact --testsuite=vendra-store
 ```
 
+## Storefront analytics
+
+The platform analytics collector writes accepted batches through
+`RecordStorefrontAnalyticsAction`. Each event belongs to a store and is
+recorded with its event time, receipt time, and validated parameters. Analytics
+rows are removed when the store is permanently deleted.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
