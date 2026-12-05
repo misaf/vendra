@@ -188,7 +188,7 @@ labels before enabling it.
 | Value | Engine | Required Actions secret |
 | --- | --- | --- |
 | `off` or unset | Disabled | None |
-| `openai` | [Codex](https://github.github.com/gh-aw/reference/engines/codex/) with `gpt-6.2-sol` and medium reasoning | `CODEX_API_KEY` or `OPENAI_API_KEY` |
+| `openai` | [Codex](https://github.github.com/gh-aw/reference/engines/codex/) with `gpt-6.1-sol` and medium reasoning | `CODEX_API_KEY` or `OPENAI_API_KEY` |
 | `claude` | [Claude Code](https://github.github.com/gh-aw/reference/engines/claude/) with `claude-opus-5-5` and medium effort | `ANTHROPIC_API_KEY` |
 
 Both workflows use the built-in GitHub Actions token for repository access

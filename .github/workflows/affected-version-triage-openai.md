@@ -22,24 +22,12 @@ concurrency:
   cancel-in-progress: true
 engine:
   id: codex
-  model: gpt-6.2-sol
+  model: gpt-6.1-sol
   config: |
     model_reasoning_effort = "medium"
 
     [mcp_servers.github]
     enabled_tools = ["list_branches", "get_file_contents"]
-models:
-  providers:
-    openai:
-      models:
-        gpt-6.2-sol:
-          # Standard USD per token. This model is absent from the pinned gh-aw pricing catalog.
-          # https://developers.openai.com/api/docs/models/gpt-6.2-sol
-          cost:
-            input: "2e-06"
-            output: "1e-05"
-            cache_read: "1e-07"
-            cache_write: "2.5e-06"
 excluded-env: [GITHUB_TOKEN, GH_TOKEN]
 network:
   allowed: [codex]
