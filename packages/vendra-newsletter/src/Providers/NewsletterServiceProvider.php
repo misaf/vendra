@@ -33,6 +33,7 @@ final class NewsletterServiceProvider extends PackageServiceProvider
             ->hasRoute('web')
             ->hasMigrations([
                 'create_newsletters_table',
+                'enforce_newsletter_status_enum',
             ])
             ->hasConsoleCommands(
                 SendScheduledNewslettersCommand::class,

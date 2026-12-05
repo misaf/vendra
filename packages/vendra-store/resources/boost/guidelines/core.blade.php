@@ -51,3 +51,4 @@ The `misaf/vendra-store` package owns the **ecommerce Store domain**: the concre
 - Follow Laravel comment style: document with PHPDoc (array shapes, generics, `@see`) and reserve inline comments for genuinely complex logic.
 
 - Storefront analytics events are written by `RecordStorefrontAnalyticsAction` under the resolved store ID. The host collector validates the browser event contract before calling it.
+- Store provisioning status and storefront deployment status and desired state are constrained to their persisted enums.

@@ -10,6 +10,7 @@ use ApiPlatform\State\ProcessorInterface;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Misaf\VendraAddress\Models\Address;
@@ -23,6 +24,7 @@ use Misaf\VendraDelivery\Support\DeliverySchedule;
 use Misaf\VendraDelivery\Support\DeliveryZoneMatcher;
 use Misaf\VendraOrder\Actions\PlaceOrderAction;
 use Misaf\VendraOrder\Data\OrderLineDraft;
+use Misaf\VendraOrder\Models\Order;
 use Misaf\VendraOrderApi\ApiResource\CheckoutResource;
 use Misaf\VendraOrderApi\ApiResource\OrderResource;
 use Misaf\VendraProduct\Actions\DeductProductStockAction;
@@ -32,7 +34,9 @@ use Misaf\VendraProduct\Exceptions\InsufficientProductStockException;
 use Misaf\VendraProduct\Models\Product;
 use Misaf\VendraProduct\Models\ProductPrice;
 use Misaf\VendraProduct\Services\ProductPurchaseQuoter;
+use Misaf\VendraSupport\Contracts\TenantResolver;
 use Misaf\VendraTransaction\Models\TransactionGateway;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 /**
  * Prices and delivery fees come from the catalog and delivery bands, never the
@@ -53,6 +57,7 @@ final readonly class PlaceOrderProcessor implements ProcessorInterface
         private OrderMapper $orderMapper,
         private ProductPurchaseQuoter $productPurchaseQuoter,
         private DeductProductStockAction $deductProductStock,
+        private TenantResolver $tenantResolver,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): OrderResource
@@ -63,7 +68,40 @@ final readonly class PlaceOrderProcessor implements ProcessorInterface
             $this->reject('cartToken', __('vendra-order-api::messages.cart_not_found'));
         }
 
-        return DB::transaction(function () use ($data, $user): OrderResource {
+        $request = $context['request'] ?? null;
+        $key = $request instanceof Request ? $this->checkoutKey($request, $user) : null;
+
+        return DB::transaction(function () use ($data, $user, $key): OrderResource {
+            if ($key !== null) {
+                $payload = array_filter(get_object_vars($data), static fn (mixed $value): bool => $value !== null);
+                ksort($payload);
+                $payloadHash = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
+                $requests = DB::table('checkout_requests');
+
+                // Claim the key before touching the cart so concurrent requests serialize even across carts.
+                $requests->upsert(
+                    ['key_hash' => $key, 'payload_hash' => $payloadHash],
+                    ['key_hash'],
+                    ['key_hash'],
+                );
+
+                $previous = $requests->where('key_hash', $key)->lockForUpdate()->firstOrFail();
+
+                if ($previous->payload_hash !== $payloadHash) {
+                    throw new ConflictHttpException(__('vendra-order-api::messages.idempotency_key_conflict'));
+                }
+
+                if ($previous->order_id !== null) {
+                    $order = Order::withTrashed()
+                        ->whereMorphedTo('customer', $user)
+                        ->whereKey($previous->order_id)
+                        ->with('lines')
+                        ->firstOrFail();
+
+                    return $this->orderMapper->map($order);
+                }
+            }
+
             $cart = $this->resolveCart($data->cartToken, $user);
             $currencyCode = mb_strtoupper($data->currencyCode ?? ProductPrice::defaultCurrencyCode());
             $quote = $this->resolveDeliveryQuote($data, $currencyCode);
@@ -104,8 +142,34 @@ final readonly class PlaceOrderProcessor implements ProcessorInterface
                 );
             }
 
+            if ($key !== null) {
+                DB::table('checkout_requests')->where('key_hash', $key)->update(['order_id' => $order->id]);
+            }
+
             return $this->orderMapper->map($order->load('lines'));
         }, attempts: 3);
+    }
+
+    private function checkoutKey(Request $request, Model $user): ?string
+    {
+        $headers = $request->headers->all('Idempotency-Key');
+
+        if ($headers === []) {
+            return null;
+        }
+
+        $header = $headers[0] ?? null;
+
+        if (count($headers) !== 1 || $header === null || preg_match('/\A[\x21-\x2b\x2d-\x7e]{1,255}\z/', $header) !== 1) {
+            $this->reject('Idempotency-Key', __('vendra-order-api::messages.idempotency_key_invalid'));
+        }
+
+        return hash('sha256', json_encode([
+            $this->tenantResolver->currentId(),
+            $user->getMorphClass(),
+            $user->getKey(),
+            $header,
+        ], JSON_THROW_ON_ERROR));
     }
 
     private function resolveCart(string $token, Model $user): Cart

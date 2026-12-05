@@ -8,6 +8,8 @@ Tenant-aware newsletter management for Vendra applications.
 - Newsletter subscribers with subscribe and unsubscribe tracking
 - Filament resources on the `admin` panel, grouped under `Marketing`
 
+The newsletter status column is constrained to `NewsletterStatusEnum`.
+
 ## Requirements
 
 - PHP 8.4+
