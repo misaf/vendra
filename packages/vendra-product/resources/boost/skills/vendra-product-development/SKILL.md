@@ -102,3 +102,5 @@ Prefer focused Pest tests in the module.
 - Demo seeders declare their factory dependencies in `FACTORIES`; the shared base uses bundled fixtures when any declared factory is unavailable, including standalone Composer installs. Keep factories in development autoloading.
 
 - `Support\ProductStockRestorer` binds `Misaf\VendraSupport\Contracts\StockRestorer`, supplies Product’s morph alias, and delegates restoration to `RestockProductsAction`. It preserves tenant scoping, restores soft-deleted products, and leaves `in_stock` unchanged. Product imports no Order or Order API types.
+
+- Generate square category renditions and a 2400-pixel product rendition through the existing media-library conversions. Cap responsive widths at the converted image width.

@@ -86,3 +86,5 @@ Use Pest tests to protect API contracts.
 - Keep Pest architecture tests in `tests/ArchTest.php`: the `php`, `security`, and `laravel` presets, plus an expectation that the module stays tenant-agnostic, e.g. `arch()->expect('Misaf\VendraProductApi')->not->toUse('Misaf\VendraTenant')`. The API module may depend on `Misaf\VendraProduct`, but not on any concrete tenant provider.
 - Run checks from the host app: `php artisan test --compact --testsuite=vendra-product-api` and `composer stan`.
 - If PHP files changed, run Pint for the touched code: `vendor/bin/pint --dirty --format agent` from the host app.
+
+- Use the category name translations as fallback alt text for embedded category media. Preserve any supplied localized alt text from the asset.

@@ -13,6 +13,10 @@ Read-only API Platform resources for the Vendra product catalog.
 
 Dedicated DTO resources expose translated catalog data and stable references for groups, prices, multimedia, and optional attribute options. Providers own Eloquent querying, filters, and pagination.
 
+Category multimedia includes square responsive candidates and a locale-keyed
+`alt` map when returned inline. An asset's localized alt values override the
+category name for their matching languages.
+
 An active promotion exposes `compareAtMinorAmount` in the price's currency and
 optional ISO 8601 `saleStartsAt` and `saleEndsAt` timestamps. The start is
 inclusive, the end exclusive, and omitted dates leave the window open on that

@@ -12,6 +12,9 @@ Tenant-aware media management for Vendra applications.
 - Filament resource and optional widget on the `admin` panel
 - Translation and migration publishing support
 
+Storefront conversions can use `ResponsiveImageWidths` to generate fixed
+candidate widths up to the converted image's actual width.
+
 ## Requirements
 
 - PHP 8.4+

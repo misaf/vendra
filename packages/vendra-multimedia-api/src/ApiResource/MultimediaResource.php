@@ -54,6 +54,8 @@ final readonly class MultimediaResource
      * @param  array<string, mixed>  $generatedConversions
      * @param  array<string, mixed>  $customProperties
      * @param  array<string, mixed>  $responsiveImages
+     * @param  list<array{kind: string, url: string, width: int, height: int}>  $imageCandidates
+     * @param  array<string, string>  $alt
      */
     public function __construct(
         #[ApiProperty(identifier: true, description: 'The multimedia asset unique identifier')]
@@ -69,5 +71,7 @@ final readonly class MultimediaResource
         public array $generatedConversions,
         public array $customProperties,
         public array $responsiveImages,
+        public array $imageCandidates = [],
+        public array $alt = [],
     ) {}
 }

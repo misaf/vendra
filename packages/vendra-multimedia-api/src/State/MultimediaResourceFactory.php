@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Misaf\VendraMultimediaApi\State;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Misaf\VendraMultimediaApi\ApiResource\MultimediaResource;
 use Throwable;
 use UnexpectedValueException;
@@ -12,6 +13,12 @@ use UnexpectedValueException;
 final class MultimediaResourceFactory
 {
     public static function make(Model $media): MultimediaResource
+    {
+        return self::makeWithAlt($media, []);
+    }
+
+    /** @param  array<string, string>  $defaultAlt */
+    public static function makeWithAlt(Model $media, array $defaultAlt): MultimediaResource
     {
         $id = $media->getKey();
         $uuid = $media->getAttribute('uuid');
@@ -73,6 +80,11 @@ final class MultimediaResourceFactory
             generatedConversions: self::stringKeyed($generatedConversions),
             customProperties: self::stringKeyed($customProperties),
             responsiveImages: self::stringKeyed($responsiveImages),
+            imageCandidates: StorefrontImageCandidates::forMedia($media),
+            alt: array_replace(
+                $defaultAlt,
+                array_filter(self::stringKeyed(Arr::wrap(Arr::get($customProperties, 'alt'))), is_string(...)),
+            ),
         );
     }
 
