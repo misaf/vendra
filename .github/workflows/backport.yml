@@ -139,6 +139,7 @@ jobs:
           private-key: ${{ secrets.BACKPORT_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
+          permission-workflows: write
 
       # Use the protected branch checkout. The job treats PR commits as Git data.
       - name: Check out repository history
