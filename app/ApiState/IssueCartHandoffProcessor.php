@@ -18,6 +18,7 @@ use UnexpectedValueException;
 final readonly class IssueCartHandoffProcessor implements ProcessorInterface
 {
     public function __construct(
+        private CartHandoffPayload $payload,
         private CartHandoffQuotes $quotes,
         private IssueCartHandoffAction $issue,
     ) {}
@@ -27,7 +28,13 @@ final readonly class IssueCartHandoffProcessor implements ProcessorInterface
         $request = Arr::get($context, 'request');
         abort_unless($request instanceof Request, 400);
 
-        $data = $request->json()->all();
+        $data = $this->payload->validate($request, [
+            'currencyCode' => ['nullable', 'string', 'regex:/\A[A-Za-z]{3}\z/'],
+            'lines' => ['required', 'array', 'list', 'min:1', 'max:20'],
+            'lines.*' => ['required', 'array:productId,quantity'],
+            'lines.*.productId' => ['required', 'integer', 'min:1', 'distinct'],
+            'lines.*.quantity' => ['required', 'integer', 'min:1', 'max:100'],
+        ]);
         $currency = Arr::get($data, 'currencyCode');
         $currencyCode = is_string($currency) ? mb_strtoupper($currency) : ProductPrice::defaultCurrencyCode();
         $lines = [];

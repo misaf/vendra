@@ -7,7 +7,6 @@ namespace App\ApiResource;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Post;
 use App\ApiState\IssueCartHandoffProcessor;
-use App\Http\Requests\IssueCartHandoffRequest;
 
 #[ApiResource(
     shortName: 'CartHandoff',
@@ -16,7 +15,6 @@ use App\Http\Requests\IssueCartHandoffRequest;
             uriTemplate: '/sales/cart-handoffs',
             read: false,
             deserialize: false,
-            rules: IssueCartHandoffRequest::class,
             middleware: ['throttle:30,1'],
             processor: IssueCartHandoffProcessor::class,
         ),

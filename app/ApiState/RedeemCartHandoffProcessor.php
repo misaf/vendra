@@ -17,6 +17,7 @@ use Misaf\VendraUser\Models\User;
 final readonly class RedeemCartHandoffProcessor implements ProcessorInterface
 {
     public function __construct(
+        private CartHandoffPayload $payload,
         private TenantResolver $tenants,
         private RedeemCartHandoffAction $redeem,
     ) {}
@@ -30,7 +31,10 @@ final readonly class RedeemCartHandoffProcessor implements ProcessorInterface
         $tenantId = $this->tenants->currentId();
         abort_unless($customer instanceof User && $tenantId !== null && $customer->tenant_id === $tenantId, 404);
 
-        $token = Arr::string($request->json()->all(), 'token');
+        $data = $this->payload->validate($request, [
+            'token' => ['required', 'string', 'regex:/\A[0-9a-f]{64}\z/'],
+        ]);
+        $token = Arr::string($data, 'token');
         $redeemed = $this->redeem->execute($token, $customer);
         abort_if($redeemed === null, 404);
 
