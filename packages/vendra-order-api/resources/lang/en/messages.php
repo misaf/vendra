@@ -9,6 +9,8 @@ return [
     'delivery_out_of_range' => 'That address is beyond our usual range, so we quote it by hand.',
     'delivery_slot_unavailable' => 'That delivery window is not available.',
     'gateway_unavailable' => 'The payment gateway [:gateway] is not available.',
+    'idempotency_key_conflict' => 'This idempotency key was already used with a different checkout payload.',
+    'idempotency_key_invalid' => 'Send one idempotency key with 1 to 255 printable ASCII characters, excluding spaces and commas.',
     'out_of_stock' => 'Product [:product] does not have enough stock left.',
     'price_missing' => 'Product [:product] has no price in the requested currency.',
     'sellable_unsupported' => 'Items of type [:type] cannot be ordered.',

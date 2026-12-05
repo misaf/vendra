@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\Error;
 use ApiPlatform\Metadata\ErrorResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\HeaderParameter;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\McpResource;
 use ApiPlatform\Metadata\McpTool;
@@ -157,6 +158,7 @@ return [
         Post::class,
         PropertyNameCollection::class,
         QueryParameter::class,
+        HeaderParameter::class,
         ResourceMetadataCollection::class,
 
         // Eloquent state options on each resource.

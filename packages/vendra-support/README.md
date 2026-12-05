@@ -35,6 +35,8 @@ Keep Support provider-neutral: shared contracts, null defaults, integration help
 
 The package binds null capability resolvers by default. Concrete providers can replace those bindings without coupling domain packages to their implementations.
 
+Use `BackedEnumColumns` for forward migrations that constrain an existing status column to its backed enum. The migration checks existing values before changing the schema.
+
 ## Requirements
 
 - PHP 8.4+

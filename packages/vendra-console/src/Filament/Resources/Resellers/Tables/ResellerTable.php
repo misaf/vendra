@@ -44,10 +44,8 @@ use Misaf\VendraSupport\Filament\Tables\Columns\UpdatedAtColumn;
 use Misaf\VendraSupport\Filament\Tables\Filters\IsActiveFilter;
 use Misaf\VendraUser\Filament\Tables\Columns\EmailColumn;
 use Misaf\VendraUser\Filament\Tables\Columns\EmailVerifiedAtColumn;
-use Misaf\VendraUser\Filament\Tables\Columns\UsernameColumn;
 use Misaf\VendraUser\Filament\Tables\Filters\QueryBuilder\Constraints\EmailConstraint;
 use Misaf\VendraUser\Filament\Tables\Filters\QueryBuilder\Constraints\EmailVerifiedAtConstraint;
-use Misaf\VendraUser\Filament\Tables\Filters\QueryBuilder\Constraints\UsernameConstraint;
 
 final class ResellerTable
 {
@@ -56,9 +54,6 @@ final class ResellerTable
         return $table
             ->columns([
                 RowIndexColumn::make(),
-
-                UsernameColumn::make('user.username')
-                    ->sortable(),
 
                 EmailColumn::make('user.email')
                     ->sortable(),
@@ -113,7 +108,6 @@ final class ResellerTable
 
                     QueryBuilder::make()
                         ->constraints([
-                            UsernameConstraint::make('user.username'),
                             EmailConstraint::make('user.email'),
                             EmailVerifiedAtConstraint::make('user.email_verified_at'),
                         ]),

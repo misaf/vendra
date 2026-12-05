@@ -27,3 +27,5 @@ Public multimedia responses include a `url`. Select `tenant_id` for media URL ge
 - Add or update Pest tests for each resource operation, query parameters, and pagination.
 - Keep tests purposeful and prevent unnecessary ones: cover behavior, contracts, and edge cases — not framework internals or trivially typed code. Do not duplicate coverage a focused test already proves, and do not add throwaway verification scripts when a test fits.
 - Keep Pest architecture tests in `tests/ArchTest.php`: the `php`, `security`, and `laravel` presets plus a tenant-agnostic expectation, e.g. `arch()->expect('Misaf\VendraMultimediaApi')->not->toUse('Misaf\VendraTenant')`.
+
+- Keep customer uploads on the private disk and resolve their UUIDs only through customer- and tenant-scoped metadata queries. The public multimedia endpoints continue to expose public disks.
