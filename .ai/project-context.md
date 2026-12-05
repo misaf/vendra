@@ -37,8 +37,11 @@ Run package tests, analysis, and formatting through the host-level commands abov
 
 **Composer monorepo.** The host app (`app/`) plus ~40 first-party packages in
 `packages/vendra-*`, wired as path repositories with `"self.version"` constraints.
-Releases are tagged across all packages by `monorepo-builder.php` (default branch
-`1.x`). Package namespace convention: `Misaf\Vendra<Name>\` → `packages/vendra-<name>/src`.
+Package namespace convention: `Misaf\Vendra<Name>\` → `packages/vendra-<name>/src`.
+For a `3.x` release, sync the split package branches and push GPG-signed tags for
+their matching package trees before running
+`./vendor/bin/monorepo-builder release v<version>` on `3.x`. The split workflow
+verifies the package tag signatures and trees before publishing package releases.
 
 Package layering:
 - `vendra-support` holds provider-neutral **contracts** (`TenantResolver`,
