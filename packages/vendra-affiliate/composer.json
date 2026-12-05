@@ -1,13 +1,13 @@
 {
     "name": "misaf/vendra-affiliate",
     "description": "Affiliate and referral management system with commission tracking and user referral capabilities",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
         "affiliate"
     ],
-    "homepage": "https://github.com/misaf/vendra-affiliate",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -15,7 +15,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-affiliate",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-affiliate/issues",
+        "source": "https://github.com/misaf/vendra-affiliate"
+    },
     "require": {
         "php": "^8.4",
         "misaf/vendra-support": "self.version",
@@ -25,6 +29,11 @@
         "spatie/laravel-queueable-action": "^2.17",
         "spatie/laravel-settings": "^3.9"
     },
+    "suggest": {
+        "misaf/vendra-tagger": "Install this in the host application to assign typed tags to affiliates."
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraAffiliate\\": "src/",
@@ -36,16 +45,6 @@
             "Misaf\\VendraAffiliate\\Database\\Factories\\": "database/factories/"
         }
     },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraAffiliate\\Providers\\AffiliateServiceProvider"
-            ]
-        }
-    },
-    "suggest": {
-        "misaf/vendra-tagger": "Install this in the host application to assign typed tags to affiliates."
-    },
     "config": {
         "allow-plugins": {
             "pestphp/pest-plugin": true,
@@ -56,11 +55,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-affiliate/issues",
-        "source": "https://github.com/misaf/vendra-affiliate"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraAffiliate\\Providers\\AffiliateServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }

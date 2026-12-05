@@ -187,17 +187,17 @@
             "Misaf\\VendraCartApi\\Tests\\": "packages/vendra-cart-api/tests/",
             "Misaf\\VendraCart\\Database\\Factories\\": "packages/vendra-cart/database/factories/",
             "Misaf\\VendraCart\\Tests\\": "packages/vendra-cart/tests/",
-            "Misaf\\VendraConsole\\Tests\\": "packages/vendra-console/tests/",
             "Misaf\\VendraConsole\\Database\\Factories\\": "packages/vendra-console/database/factories/",
+            "Misaf\\VendraConsole\\Tests\\": "packages/vendra-console/tests/",
             "Misaf\\VendraCurrency\\Database\\Factories\\": "packages/vendra-currency/database/factories/",
             "Misaf\\VendraCurrency\\Tests\\": "packages/vendra-currency/tests/",
             "Misaf\\VendraCustomPageApi\\Tests\\": "packages/vendra-custom-page-api/tests/",
             "Misaf\\VendraCustomPage\\Database\\Factories\\": "packages/vendra-custom-page/database/factories/",
             "Misaf\\VendraCustomPage\\Tests\\": "packages/vendra-custom-page/tests/",
-            "Misaf\\VendraDeveloperLogins\\Tests\\": "packages/vendra-developer-logins/tests/",
             "Misaf\\VendraDeliveryApi\\Tests\\": "packages/vendra-delivery-api/tests/",
             "Misaf\\VendraDelivery\\Database\\Factories\\": "packages/vendra-delivery/database/factories/",
             "Misaf\\VendraDelivery\\Tests\\": "packages/vendra-delivery/tests/",
+            "Misaf\\VendraDeveloperLogins\\Tests\\": "packages/vendra-developer-logins/tests/",
             "Misaf\\VendraDocument\\Database\\Factories\\": "packages/vendra-document/database/factories/",
             "Misaf\\VendraDocument\\Tests\\": "packages/vendra-document/tests/",
             "Misaf\\VendraFaqApi\\Tests\\": "packages/vendra-faq-api/tests/",
@@ -224,11 +224,11 @@
             "Misaf\\VendraProductApi\\Tests\\": "packages/vendra-product-api/tests/",
             "Misaf\\VendraProduct\\Database\\Factories\\": "packages/vendra-product/database/factories/",
             "Misaf\\VendraProduct\\Tests\\": "packages/vendra-product/tests/",
-            "Misaf\\VendraStore\\Database\\Factories\\": "packages/vendra-store/database/factories/",
-            "Misaf\\VendraStore\\Tests\\": "packages/vendra-store/tests/",
             "Misaf\\VendraReseller\\Database\\Factories\\": "packages/vendra-reseller/database/factories/",
             "Misaf\\VendraReseller\\Tests\\": "packages/vendra-reseller/tests/",
             "Misaf\\VendraSocialite\\Tests\\": "packages/vendra-socialite/tests/",
+            "Misaf\\VendraStore\\Database\\Factories\\": "packages/vendra-store/database/factories/",
+            "Misaf\\VendraStore\\Tests\\": "packages/vendra-store/tests/",
             "Misaf\\VendraSubscription\\Database\\Factories\\": "packages/vendra-subscription/database/factories/",
             "Misaf\\VendraSubscription\\Tests\\": "packages/vendra-subscription/tests/",
             "Misaf\\VendraSupport\\Tests\\": "packages/vendra-support/tests/",
@@ -293,12 +293,12 @@
             "npm install --ignore-scripts",
             "npm run build"
         ],
+        "stan": [
+            "@php vendor/bin/phpstan analyse --memory-limit=1G"
+        ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
             "@php vendor/bin/pest --compact --parallel --tia"
-        ],
-        "stan": [
-            "@php vendor/bin/phpstan analyse --memory-limit=1G"
         ]
     },
     "$schema": "https://getcomposer.org/schema.json"
