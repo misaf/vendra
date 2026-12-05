@@ -43,3 +43,32 @@ jobs:
 
       - name: Run test suite
         run: php artisan test --parallel
+  static-analysis:
+    # Preserve the existing "tests / Static Analysis" check name during rollout.
+    name: tests
+    uses: misaf/.github/.github/workflows/static-analysis.yml@93ce6a4e49ccc35f63ececdafb2ca5a04cd5e705 # master
+
+  summary:
+    name: Summary
+    if: ${{ always() }}
+    needs: [tests, static-analysis]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      TESTS: ${{ needs.tests.result }}
+      STATIC_ANALYSIS: ${{ needs.static-analysis.result }}
+    steps:
+      - name: Require each CI job to pass
+        shell: bash
+        run: |
+          {
+            printf '## CI result\n\n'
+            printf '| Check | Result |\n| --- | --- |\n'
+            printf '| Laravel tests | %s |\n' "$TESTS"
+            printf '| PHPStan | %s |\n' "$STATIC_ANALYSIS"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$TESTS" != success || "$STATIC_ANALYSIS" != success ]]; then
+            echo '::error::Laravel tests and PHPStan must both succeed.'
+            exit 1
+          fi
