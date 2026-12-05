@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-document",
     "description": "Private jurisdiction-aware user profile documents for Vendra",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "document"
     ],
-    "homepage": "https://github.com/misaf/vendra-document",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,7 +17,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-document",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-document/issues",
+        "source": "https://github.com/misaf/vendra-document"
+    },
     "require": {
         "php": "^8.4",
         "misaf/vendra-multimedia": "self.version",
@@ -25,6 +29,8 @@
         "misaf/vendra-user-profile": "self.version",
         "spatie/laravel-package-tools": "^1.93.1"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraDocument\\": "src/",
@@ -34,13 +40,6 @@
     "autoload-dev": {
         "psr-4": {
             "Misaf\\VendraDocument\\Database\\Factories\\": "database/factories/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraDocument\\Providers\\DocumentServiceProvider"
-            ]
         }
     },
     "config": {
@@ -53,11 +52,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-document/issues",
-        "source": "https://github.com/misaf/vendra-document"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraDocument\\Providers\\DocumentServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }
