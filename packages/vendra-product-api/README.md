@@ -6,12 +6,17 @@ Read-only API Platform resources for the Vendra product catalog.
 
 - `GET /api/catalog/product-categories`
 - `GET /api/catalog/products`
+- `GET /api/catalog/featured-products`
 - `GET /api/catalog/product-stock`
 - `GET /api/catalog/product-stock/{id}`
 - `GET /api/catalog/product-prices`
 - Read-only category, pricing, multimedia, and optional attribute-value relationships
 
 Dedicated DTO resources expose translated catalog data and stable references for groups, prices, multimedia, and optional attribute options. Providers own Eloquent querying, filters, and pagination.
+
+The featured collection returns the current tenant's public products with a
+featured position. It sorts by position, then by product ID for ties. Sold-out
+products keep their place with `inStock: false`, so storefronts can hide them.
 
 Category multimedia includes square responsive candidates and a locale-keyed
 `alt` map when returned inline. An asset's localized alt values override the

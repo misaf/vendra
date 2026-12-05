@@ -79,6 +79,12 @@ use Misaf\VendraProductApi\State\ProductMapper;
         ),
     ],
 )]
+#[GetCollection(
+    uriTemplate: '/catalog/featured-products',
+    order: ['featured_rank' => 'ASC', 'id' => 'ASC'],
+    extraProperties: ['storefront_featured' => true],
+    openapi: new OpenApiOperation(tags: ['Product'], summary: 'List the products featured by the current store in display order.'),
+)]
 final readonly class ProductResource
 {
     /**

@@ -23,7 +23,7 @@ it('restricts the documentation to the requested tag', function (): void {
         ->json();
 
     expect(array_keys(Arr::get($document, 'paths')))
-        ->toEqualCanonicalizing(['/api/catalog/products', '/api/catalog/products/{id}']);
+        ->toEqualCanonicalizing(['/api/catalog/products', '/api/catalog/products/{id}', '/api/catalog/featured-products']);
 
     foreach (Arr::get($document, 'paths') as $pathItem) {
         foreach ($pathItem as $operation) {
@@ -48,6 +48,7 @@ it('accepts several comma separated tags', function (): void {
     expect(array_keys($paths))->toEqualCanonicalizing([
         '/api/catalog/products',
         '/api/catalog/products/{id}',
+        '/api/catalog/featured-products',
         '/api/catalog/product-categories',
         '/api/catalog/product-categories/{id}',
     ]);

@@ -40,6 +40,7 @@ final class ProductServiceProvider extends PackageServiceProvider
             ->hasMigrations([
                 'create_products_table',
                 'add_promotion_to_product_prices_table',
+                'add_featured_rank_to_products_table',
                 'create_product_reviews_table',
             ])
             ->hasConsoleCommands(

@@ -41,6 +41,7 @@ Treat `packages/vendra-product` as the source of product domain behavior and Fil
 - Use `ProductPrice::hasActivePromotion()` to evaluate explicit compare-at amounts and sale dates. Product price forms persist those fields on the price row, in the selling currency.
 - Stock moves only through `Actions\DeductProductStockAction` (locked in id order, all or nothing, `InsufficientProductStockException`, `in_stock` off with the last unit; restocking never turns it back on) and `Actions\RestockProductsAction`.
 - Product duplication lives entirely in `Actions\DuplicateProductAction` (unique copy names and slugs per tenant, prices, media, attribute selections, tags); the Filament table action only delegates to it.
+- Set a product's featured rank from the product form to curate the storefront. Clear the rank to remove it from the featured collection. Product duplication leaves the new product unfeatured.
 - Keep cross-module dependencies explicit in `composer.json`; do not introduce a dependency without approval.
 - Tag-consuming models must use `Misaf\VendraSupport\Capabilities\HasOptionalTags` as the single source of their `tags()` relationship and pivot metadata. Keep the package tag-agnostic: define a stable package-owned tag type, use `TagIntegration` for availability and UI integration, never import the concrete Vendra Tagger model/provider or define the relationship through Spatie `HasTags`, and list Tagger only under Composer `suggest`.
 

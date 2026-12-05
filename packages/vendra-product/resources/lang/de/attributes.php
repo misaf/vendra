@@ -17,6 +17,8 @@ return [
     'deleted_at' => 'Gelöscht am',
     'description' => 'Beschreibung',
     'duplicate_attribute_values' => 'Jede Kombination aus Attribut und Wert darf nur einmal hinzugefügt werden.',
+    'featured_rank' => 'Position in der Auswahl',
+    'featured_rank_helper_text' => 'Kleinere Zahlen erscheinen zuerst im Shop. Leer lassen, um dieses Produkt auszuschließen.',
     'general' => 'Allgemein',
     'id' => 'ID',
     'image' => 'Bild',
