@@ -24,7 +24,13 @@ final class StorefrontImageCandidates
             $media = (new Multimedia)->newFromBuilder($media->getAttributes());
         }
 
-        if (! $media instanceof Media || ! PublicMultimedia::isPublicDisk($media->conversions_disk)) {
+        if (! $media instanceof Media) {
+            return [];
+        }
+
+        $conversionsDisk = $media->getAttribute('conversions_disk');
+
+        if (! is_string($conversionsDisk) || ! PublicMultimedia::isPublicDisk($conversionsDisk)) {
             return [];
         }
 
