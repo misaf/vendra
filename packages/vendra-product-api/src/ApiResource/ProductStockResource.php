@@ -28,13 +28,13 @@ use Misaf\VendraProductApi\State\ProductStockMapper;
 )]
 #[Get(
     uriTemplate: '/catalog/product-stock/{id}',
-    openapi: new OpenApiOperation(tags: ['Product']),
+    openapi: new OpenApiOperation(tags: ['ProductStock']),
 )]
 #[GetCollection(
     uriTemplate: '/catalog/product-stock',
     paginationEnabled: true,
     order: ['id' => 'ASC'],
-    openapi: new OpenApiOperation(tags: ['Product'], summary: 'Refresh stock for public products.'),
+    openapi: new OpenApiOperation(tags: ['ProductStock'], summary: 'Refresh stock for public products.'),
     parameters: [
         'categoryId' => new QueryParameter(
             key: 'categoryId',

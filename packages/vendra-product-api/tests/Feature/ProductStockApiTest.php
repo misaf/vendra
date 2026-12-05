@@ -8,6 +8,19 @@ use Misaf\VendraProduct\Actions\SetProductStockAction;
 use Misaf\VendraProduct\Database\Factories\ProductCategoryFactory;
 use Misaf\VendraProduct\Database\Factories\ProductFactory;
 
+it('documents stock refresh endpoints under the ProductStock tag', function (): void {
+    makeCurrentTestTenant();
+
+    $paths = $this->getJson('/api/docs.jsonopenapi?tags=ProductStock', ['Accept' => 'application/vnd.openapi+json'])
+        ->assertOk()
+        ->json('paths');
+
+    expect(array_keys($paths))->toEqualCanonicalizing([
+        '/api/catalog/product-stock',
+        '/api/catalog/product-stock/{id}',
+    ]);
+});
+
 it('refreshes only the stock fields as a public product is depleted and restocked', function (): void {
     makeCurrentTestTenant();
     $category = ProductCategoryFactory::new()->active()->create();
