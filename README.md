@@ -172,38 +172,44 @@ labels describe branch tips. Check the exact release tag or deployment when a
 report depends on a particular version.
 
 Maintainers can apply `version/reassess` to an open issue. Remove and reapply
-that label for another run. A reassessment updates the workflow's assessment
-comment and adds any newly supported labels. Review existing labels against the
-latest assessment and remove stale labels manually. Add
+that label for another run. Each engine updates its own assessment comment
+and adds any newly supported labels. Switching engines can leave an earlier
+assessment comment from the previous engine. Review existing labels against
+the latest assessment and remove stale labels manually. Add
 `version/triage-locked` before editing the labels to hold a manual decision in
 place. Remove the lock before requesting another assessment.
 
 ### Configure the workflow
 
-1. Add the Actions secret `CODEX_API_KEY` or `OPENAI_API_KEY` for the
-   [Codex engine](https://github.github.com/gh-aw/reference/engines/codex/),
-   which runs `gpt-6.2-sol` with medium reasoning.
-   The workflow uses the built-in GitHub Actions token for repository access
-   and issue publication. Use a dedicated OpenAI API project with a usage limit.
-2. Create the labels `version/1.x`, `version/2.x`, `version/3.x`,
-   `version/master`, `version/needs-review`, `version/reassess`, and
-   `version/triage-locked`. The workflow can only add the five assessment
-   labels. The last two labels are maintainer controls.
-3. Set the Actions variable `VENDRA_VERSION_TRIAGE` to `enabled` after the
-   secret and labels are ready. Clear the variable to pause new assessments.
+Set the repository Actions variable `VENDRA_VERSION_TRIAGE` to choose which
+engine handles an issue. Configure the selected engine's secret and the
+labels before enabling it.
 
-Each assessment uses GitHub Actions runner time and billable OpenAI API
+| Value | Engine | Required Actions secret |
+| --- | --- | --- |
+| `off` or unset | Disabled | None |
+| `openai` | [Codex](https://github.github.com/gh-aw/reference/engines/codex/) with `gpt-6.2-sol` and medium reasoning | `CODEX_API_KEY` or `OPENAI_API_KEY` |
+| `claude` | [Claude Code](https://github.github.com/gh-aw/reference/engines/claude/) with the `sonnet` model alias | `ANTHROPIC_API_KEY` |
+
+Both workflows use the built-in GitHub Actions token for repository access
+and issue publication. Create the labels `version/1.x`, `version/2.x`,
+`version/3.x`, `version/master`, `version/needs-review`, `version/reassess`,
+and `version/triage-locked`. The workflows can only add the five assessment
+labels. The last two labels are maintainer controls.
+
+Each assessment uses GitHub Actions runner time and billable provider
 inference, including output threat detection. Costs depend on the input,
 tool activity and model. The analysis step has a ten-minute timeout and a
-24-turn limit. Monitor Actions usage and OpenAI API spending during rollout.
+24-turn limit. Monitor Actions usage and provider spending during rollout.
 See [gh-aw billing](https://github.github.com/gh-aw/reference/billing/).
 
-Edit `.github/workflows/affected-version-triage.md` and regenerate its checked-in
-lock file with gh-aw v1.2.2.
+Edit the shared triage policy in
+`.github/workflows/shared/affected-version-triage.md` or the provider workflow
+files and regenerate both checked-in lock files with gh-aw v1.2.2.
 
 ```bash
 gh extension install github/gh-aw --pin v1.2.2
-gh aw compile affected-version-triage --strict
+gh aw compile affected-version-triage affected-version-triage-claude --strict
 ```
 
 ### Verify and handle triage manually
@@ -214,6 +220,7 @@ commits.
 
 | Test issue or action | Expected result |
 | --- | --- |
+| Open an issue with `VENDRA_VERSION_TRIAGE` set to `off`, then repeat with each configured provider | `off` skips both workflows. `openai` or `claude` starts only the corresponding analysis. |
 | Report a behavior on a path present only on newer branches, such as checkout idempotency | Inspect all four refs and distinguish branches where the path is absent. Add a version label only where evidence supports likely or confirmed impact. |
 | Report a problem confined to the label-based backport workflow | Inspect workflow definitions independently and recommend the branch with the affected implementation. |
 | Submit a report without enough detail to locate the path | Mark unresolved versions unknown, request the missing evidence, and add `version/needs-review`. |
