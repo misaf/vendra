@@ -11,8 +11,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Misaf\VendraConsole\Filament\Resources\Invoices\Actions\DownloadSubscriptionInvoiceTableAction;
 use Misaf\VendraReseller\Models\Reseller;
-use Misaf\VendraSubscription\Filament\Actions\DownloadSubscriptionInvoiceTableAction;
 use Misaf\VendraSubscription\Models\SubscriptionInvoice;
 use Misaf\VendraSupport\Filament\Tables\Columns\RowIndexColumn;
 

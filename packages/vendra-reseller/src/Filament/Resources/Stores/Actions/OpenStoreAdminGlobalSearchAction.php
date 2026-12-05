@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Misaf\VendraStore\Filament\Actions;
+namespace Misaf\VendraReseller\Filament\Resources\Stores\Actions;
 
 use Filament\Actions\Action;
 use Misaf\VendraStore\Models\Store;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Misaf\VendraSubscription\Filament\Actions;
+namespace Misaf\VendraConsole\Filament\Resources\Invoices\Actions;
 
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;

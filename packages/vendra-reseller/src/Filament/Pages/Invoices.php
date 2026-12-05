@@ -14,8 +14,8 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Misaf\VendraReseller\Filament\Concerns\InteractsWithCurrentReseller;
+use Misaf\VendraReseller\Filament\Pages\Invoices\Actions\DownloadSubscriptionInvoiceTableAction;
 use Misaf\VendraReseller\Models\Reseller;
-use Misaf\VendraSubscription\Filament\Actions\DownloadSubscriptionInvoiceTableAction;
 use Misaf\VendraSubscription\Models\SubscriptionInvoice;
 
 final class Invoices extends Page implements HasTable
