@@ -251,12 +251,14 @@ can target any release branch. A PR merged into a release branch can target
 only lower major versions. For example, `backport/9.x` can backport a PR merged
 into `10.x` when `9.x` exists.
 
-After the merge, the workflow opens a separate PR for each selected branch and
-posts a summary on the original PR. Review each backport and wait for its
-required `Summary` check before merging it manually. Reruns skip targets that
-already have a backport PR, including closed PRs. Branch names starting with
-`backport-` are reserved for backports and excluded from triggering another
-backport.
+After a push to a protected `master` or release branch, the workflow uses the
+GitHub API to verify that the push came from one merged PR targeting that
+branch. It reports ambiguous pushes in the run summary. For each selected
+branch, it opens a separate PR and posts a summary on the original PR. Review
+each backport and wait for its required `Summary` check before merging it
+manually. Reruns skip targets that already have a backport PR, including closed
+PRs. Branch names starting with `backport-` are reserved for backports and
+excluded from triggering another backport.
 
 ### Resolve a conflict or backport manually
 
@@ -292,15 +294,15 @@ workflow files, which require additional permission to push.
 
 Create a matching `backport/<major>.x` label for each release branch you plan
 to target. To add another major, create its branch and label. The workflow
-picks them up automatically. Keep the workflow on the repository's default
-branch when changing the default.
+picks them up automatically. Enable it on each source branch by protecting the
+branch and adding the workflow file to it.
 
-Once the workflow is on the default branch and the app is configured, merge a
-harmless, applicable change with one older-branch label. Confirm that GitHub
-opens one PR against the labeled branch, runs its `Summary` check, and leaves
-the PR open for manual review. Rerun the workflow and confirm that it leaves
-the existing backport unchanged. Complete this test before using automated
-backports for releases.
+Once the workflow is on a protected source branch and the app is configured,
+merge a harmless, applicable change with one older-branch label. Confirm that
+GitHub opens one PR against the labeled branch, runs its `Summary` check, and
+leaves the PR open for manual review. Rerun the source push workflow and confirm
+that it leaves the existing backport unchanged. Complete this test before
+using automated backports for releases.
 
 ## Troubleshooting
 
