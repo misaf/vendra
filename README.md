@@ -209,7 +209,7 @@ files and regenerate both checked-in lock files with gh-aw v1.2.2.
 
 ```bash
 gh extension install github/gh-aw --pin v1.2.2
-gh aw compile affected-version-triage affected-version-triage-claude --strict
+gh aw compile affected-version-triage-openai affected-version-triage-claude --strict
 ```
 
 ### Verify and handle triage manually
