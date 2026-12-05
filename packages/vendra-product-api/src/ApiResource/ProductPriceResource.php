@@ -63,5 +63,8 @@ final readonly class ProductPriceResource
         public string $currency,
         public string $formatted,
         public ResourceReference $product,
+        public ?int $compareAtMinorAmount = null,
+        public ?string $saleStartsAt = null,
+        public ?string $saleEndsAt = null,
     ) {}
 }
