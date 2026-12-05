@@ -54,6 +54,10 @@ trait MapsCatalogResources
             options: $this->attributeReferences($product),
             createdAt: $product->created_at->toAtomString(),
             updatedAt: $product->updated_at->toAtomString(),
+            reviewCount: $product->published_reviews_count ?? 0,
+            averageRating: $product->published_reviews_avg_rating === null
+                ? null
+                : round((float) $product->published_reviews_avg_rating, 2),
         );
     }
 

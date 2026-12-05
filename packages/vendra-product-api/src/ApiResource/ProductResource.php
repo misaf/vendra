@@ -109,5 +109,7 @@ final readonly class ProductResource
         public array $options,
         public string $createdAt,
         public string $updatedAt,
+        public int $reviewCount = 0,
+        public ?float $averageRating = null,
     ) {}
 }

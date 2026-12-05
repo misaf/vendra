@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Config;
 use Misaf\VendraProductApi\State\ProductCategoryLinksHandler;
 use Misaf\VendraProductApi\State\ProductLinksHandler;
 use Misaf\VendraProductApi\State\ProductPriceLinksHandler;
+use Misaf\VendraProductApi\State\ProductReviewLinksHandler;
 use Misaf\VendraProductApi\State\ProductStockLinksHandler;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -33,6 +34,7 @@ final class ProductApiServiceProvider extends PackageServiceProvider
             ProductLinksHandler::class,
             ProductCategoryLinksHandler::class,
             ProductPriceLinksHandler::class,
+            ProductReviewLinksHandler::class,
             ProductStockLinksHandler::class,
         ], LinksHandlerInterface::class);
     }

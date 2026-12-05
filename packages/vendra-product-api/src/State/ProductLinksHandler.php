@@ -35,6 +35,8 @@ final class ProductLinksHandler implements LinksHandlerInterface
         ));
 
         $builder
+            ->withCount('publishedReviews')
+            ->withAvg('publishedReviews', 'rating')
             ->with([
                 // Rendered as a reference (id + localized name) by the mapper.
                 'productCategory:id,name',

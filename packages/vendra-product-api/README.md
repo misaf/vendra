@@ -58,3 +58,9 @@ composer stan
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+### Product reviews
+
+`GET /api/catalog/product-reviews?productId={id}` lists published reviews for a visible catalog product. Each review contains a rating from 1 to 5 and an optional map of localized review text. `GET /api/catalog/product-reviews/{id}` returns a published review.
+
+Product responses include `reviewCount` and `averageRating` for published reviews. Products without published reviews return a count of zero and a null average. Store administrators moderate reviews in the product editor. Existing stores can make review permissions available to custom roles with `php artisan vendra-product:seed <tenant> permission-policies`.
