@@ -3,16 +3,13 @@ name: Split packages
 on:
   push:
     branches:
-      - 1.x
       - 3.x
     tags:
-      - '*.*.*'
+      - 'v3.*.*'
+      - '3.*.*'
 
 permissions:
   contents: read
-
-env:
-  VENDRA_SIGNED_PACKAGE_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v3.') || startsWith(github.ref, 'refs/tags/3.') }}
 
 jobs:
   split:
@@ -70,33 +67,19 @@ jobs:
           fetch-depth: 0
 
       - name: Log in to Docker Hub
-        if: ${{ env.VENDRA_SIGNED_PACKAGE_RELEASE != 'true' && (matrix.package != 'vendra-newsletter-api' || github.ref_name == '3.x') }}
+        if: github.ref_type == 'branch'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Split branch
-        if: ${{ ! startsWith(github.ref, 'refs/tags/') && (matrix.package != 'vendra-newsletter-api' || github.ref_name == '3.x') }}
+        if: github.ref_type == 'branch'
         uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
         env:
           GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
         with:
-          branch: ${{ github.ref_name }}
-          package_directory: packages/${{ matrix.package }}
-          repository_organization: misaf
-          repository_name: ${{ matrix.package }}
-          user_name: misaf
-          user_email: misaf.1990@gmail.com
-
-      - name: Split legacy tag
-        if: ${{ startsWith(github.ref, 'refs/tags/') && env.VENDRA_SIGNED_PACKAGE_RELEASE != 'true' && matrix.package != 'vendra-newsletter-api' }}
-        uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
-        env:
-          GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
-        with:
-          branch: 1.x
-          tag: ${{ github.ref_name }}
+          branch: 3.x
           package_directory: packages/${{ matrix.package }}
           repository_organization: misaf
           repository_name: ${{ matrix.package }}
@@ -104,7 +87,7 @@ jobs:
           user_email: misaf.1990@gmail.com
 
       - name: Verify GPG-signed package tag
-        if: ${{ env.VENDRA_SIGNED_PACKAGE_RELEASE == 'true' }}
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
           PACKAGE: ${{ matrix.package }}
@@ -126,7 +109,7 @@ jobs:
           fi
 
   release:
-    if: ${{ startsWith(github.ref, 'refs/tags/') }}
+    if: github.ref_type == 'tag'
     needs: split
     runs-on: ubuntu-latest
     strategy:
@@ -136,7 +119,6 @@ jobs:
 
     steps:
       - name: Create package release
-        if: ${{ env.VENDRA_SIGNED_PACKAGE_RELEASE == 'true' || matrix.package != 'vendra-newsletter-api' }}
         env:
           GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
         run: |
