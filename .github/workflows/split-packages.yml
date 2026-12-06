@@ -86,6 +86,61 @@ jobs:
           user_name: misaf
           user_email: misaf.1990@gmail.com
 
+      - name: Split tag
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
+          PACKAGE: ${{ matrix.package }}
+          SIGNING_KEY: ${{ secrets.PACKAGE_TAG_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+
+          tag_ref="refs/tags/$GITHUB_REF_NAME"
+          git check-ref-format "$tag_ref"
+          repository="https://github.com/misaf/$PACKAGE.git"
+          scratch=$(mktemp -d)
+          trap 'rm -rf "$scratch"' EXIT
+
+          gh auth setup-git --hostname github.com
+          # Preserve any existing tag for the signature and tree checks below.
+          status=0
+          git ls-remote --exit-code "$repository" "$tag_ref" > /dev/null || status=$?
+          case "$status" in
+            0) exit 0 ;;
+            2) ;;
+            *) exit "$status" ;;
+          esac
+
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::error::$PACKAGE is missing $GITHUB_REF_NAME. Push a signed package tag or configure PACKAGE_TAG_SIGNING_KEY."
+            exit 1
+          fi
+
+          export GNUPGHOME="$scratch/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+          unset SIGNING_KEY
+
+          source_tree=$(git rev-parse "$GITHUB_SHA:packages/$PACKAGE")
+          monorepo_objects=$(git rev-parse --path-format=absolute --git-path objects)
+          git init --quiet --bare "$scratch/package.git"
+          cd "$scratch/package.git"
+          git config user.name misaf
+          git config user.email misaf.1990@gmail.com
+          git config user.signingkey '<misaf.1990@gmail.com>'
+          git fetch --no-tags "$repository" refs/heads/3.x
+          parent=$(git rev-parse FETCH_HEAD)
+
+          # Use the exact tagged monorepo tree without moving the split branch.
+          export GIT_ALTERNATE_OBJECT_DIRECTORIES="$monorepo_objects"
+          commit="$parent"
+          if [ "$(git rev-parse "$parent^{tree}")" != "$source_tree" ]; then
+            commit=$(git commit-tree "$source_tree" -p "$parent" -m "Split $PACKAGE for $GITHUB_REF_NAME")
+          fi
+
+          git tag -s -m "Release $GITHUB_REF_NAME" -- "$GITHUB_REF_NAME" "$commit"
+          git push "$repository" "$tag_ref" || git ls-remote --exit-code "$repository" "$tag_ref" > /dev/null
+
       - name: Verify GPG-signed package tag
         if: github.ref_type == 'tag'
         env:
