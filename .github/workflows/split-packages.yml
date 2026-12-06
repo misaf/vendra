@@ -42,6 +42,7 @@ jobs:
           - vendra-multimedia
           - vendra-multimedia-api
           - vendra-newsletter
+          - vendra-newsletter-api
           - vendra-permission
           - vendra-phone
           - vendra-product
