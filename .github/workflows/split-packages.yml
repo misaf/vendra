@@ -66,107 +66,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Prepare package split
-        id: package_tag
-        env:
-          GH_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
-          PACKAGE: ${{ matrix.package }}
-        run: |
-          set -euo pipefail
-
-          gh auth setup-git --hostname github.com
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            tag_ref="refs/tags/$GITHUB_REF_NAME"
-            git check-ref-format "$tag_ref"
-            repository="https://github.com/misaf/$PACKAGE.git"
-            # Preserve any existing tag for the signature and tree checks below.
-            status=0
-            git ls-remote --exit-code "$repository" "$tag_ref" > /dev/null || status=$?
-            case "$status" in
-              0) ;;
-              2) echo 'missing=true' >> "$GITHUB_OUTPUT" ;;
-              *) exit "$status" ;;
-            esac
-          fi
-
-      - name: Import package tag signing key
-        if: steps.package_tag.outputs.missing == 'true'
-        uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # v7.0.0
+      - name: Log in to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
-          gpg_private_key: ${{ secrets.PACKAGE_TAG_SIGNING_KEY }}
-          passphrase: ${{ secrets.PACKAGE_TAG_SIGNING_PASSPHRASE }}
-          git_config_global: true
-          git_user_signingkey: true
-          git_tag_gpgsign: true
-          git_push_gpgsign: 'false'
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Split package
-        if: github.ref_type == 'branch' || steps.package_tag.outputs.missing == 'true'
+        uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
         env:
-          GH_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
-          PACKAGE: ${{ matrix.package }}
-        run: |
-          set -euo pipefail
-
-          repository="https://github.com/misaf/$PACKAGE.git"
-          branch_ref=refs/heads/3.x
-          scratch=$(mktemp -d)
-          trap 'rm -rf "$scratch"' EXIT
-          source_tree=$(git rev-parse "$GITHUB_SHA:packages/$PACKAGE")
-          monorepo_objects=$(git rev-parse --path-format=absolute --git-path objects)
-          message=$(git show -s --format=%s "$GITHUB_SHA")
-          git init --quiet --bare "$scratch/package.git"
-          cd "$scratch/package.git"
-          git config user.name misaf
-          git config user.email misaf.1990@gmail.com
-
-          parent_ref="$branch_ref"
-          status=0
-          git ls-remote --exit-code "$repository" "$parent_ref" > /dev/null || status=$?
-          case "$status" in
-            0) ;;
-            2) parent_ref=HEAD ;;
-            *) exit "$status" ;;
-          esac
-          git fetch --no-tags "$repository" "$parent_ref"
-          parent=$(git rev-parse FETCH_HEAD)
-
-          export GIT_ALTERNATE_OBJECT_DIRECTORIES="$monorepo_objects"
-          commit="$parent"
-          if [ "$(git rev-parse "$parent^{tree}")" != "$source_tree" ]; then
-            commit=$(git commit-tree "$source_tree" -p "$parent" -m "$message")
-          fi
-
-          if [ "$GITHUB_REF_TYPE" = branch ]; then
-            git push "$repository" "$commit:$branch_ref"
-            exit 0
-          fi
-
-          tag_ref="refs/tags/$GITHUB_REF_NAME"
-          git tag -m "Release $GITHUB_REF_NAME" -- "$GITHUB_REF_NAME" "$commit"
-          git push "$repository" "$tag_ref" || git ls-remote --exit-code "$repository" "$tag_ref" > /dev/null
-
-      - name: Verify GPG-signed package tag
-        if: github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
-          PACKAGE: ${{ matrix.package }}
-        run: |
-          set -euo pipefail
-
-          repository="repos/misaf/$PACKAGE"
-          tag_ref=$(gh api "$repository/git/ref/tags/$GITHUB_REF_NAME")
-          tag_sha=$(jq -er '.object | select(.type == "tag") | .sha' <<< "$tag_ref")
-          tag=$(gh api "$repository/git/tags/$tag_sha")
-          jq -e '.verification.verified and (.verification.signature | startswith("-----BEGIN PGP SIGNATURE-----"))' <<< "$tag" > /dev/null
-          commit=$(jq -er '.object | select(.type == "commit") | .sha' <<< "$tag")
-          package_tree=$(gh api "$repository/git/commits/$commit" --jq '.tree.sha')
-          source_tree=$(git rev-parse "$GITHUB_SHA:packages/$PACKAGE")
-
-          if [ "$package_tree" != "$source_tree" ]; then
-            echo "::error::$PACKAGE tag $GITHUB_REF_NAME does not match the monorepo package tree."
-            exit 1
-          fi
+          GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
+        with:
+          branch: 3.x
+          tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          package_directory: packages/${{ matrix.package }}
+          repository_organization: misaf
+          repository_name: ${{ matrix.package }}
+          user_name: misaf
+          user_email: misaf.1990@gmail.com
 
   release:
     if: github.ref_type == 'tag'

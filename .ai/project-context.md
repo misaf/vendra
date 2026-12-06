@@ -38,14 +38,10 @@ Run package tests, analysis, and formatting through the host-level commands abov
 **Composer monorepo.** The host app (`app/`) plus ~40 first-party packages in
 `packages/vendra-*`, wired as path repositories with `"self.version"` constraints.
 Package namespace convention: `Misaf\Vendra<Name>\` → `packages/vendra-<name>/src`.
-For a `3.x` release, sync the split package branches before running
-`./vendor/bin/monorepo-builder release v<version>` on `3.x`. The split workflow
-creates any missing package tags if `PACKAGE_TAG_SIGNING_KEY` is configured with
-an ASCII-armored CI signing key. If the key has a passphrase, set
-`PACKAGE_TAG_SIGNING_PASSPHRASE` as well. Register the public key with the `misaf`
-GitHub account and use the workflow's tagger email on the key.
-You can also push matching GPG-signed package tags before the monorepo release.
-The workflow verifies every tag's signature and tree before publishing releases.
+For a `3.x` release, run `./vendor/bin/monorepo-builder release v<version>` on
+`3.x`. Pushing the monorepo release tag splits the tagged package trees to the
+standalone `3.x` branches, creates matching unsigned package tags, and publishes
+package releases after the split succeeds.
 
 Package layering:
 - `vendra-support` holds provider-neutral **contracts** (`TenantResolver`,
