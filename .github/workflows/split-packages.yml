@@ -3,9 +3,10 @@ name: Split packages
 on:
   push:
     branches:
-      - 1.x
+      - 2.x
     tags:
-      - '*.*.*'
+      - 'v2.*.*'
+      - '2.*.*'
 
 permissions:
   contents: read
@@ -76,7 +77,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
         with:
-          branch: 1.x
+          branch: 2.x
           package_directory: packages/${{ matrix.package }}
           repository_organization: misaf
           repository_name: ${{ matrix.package }}
@@ -89,7 +90,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
         with:
-          branch: 1.x
+          branch: 2.x
           tag: ${{ github.ref_name }}
           package_directory: packages/${{ matrix.package }}
           repository_organization: misaf
