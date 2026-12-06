@@ -72,27 +72,13 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Split branch
-        if: github.ref_type == 'branch'
+      - name: Split package
         uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
         env:
           GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
         with:
           branch: 1.x
-          package_directory: packages/${{ matrix.package }}
-          repository_organization: misaf
-          repository_name: ${{ matrix.package }}
-          user_name: misaf
-          user_email: misaf.1990@gmail.com
-
-      - name: Split tag
-        if: github.ref_type == 'tag'
-        uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
-        env:
-          GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
-        with:
-          branch: 1.x
-          tag: ${{ github.ref_name }}
+          tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           package_directory: packages/${{ matrix.package }}
           repository_organization: misaf
           repository_name: ${{ matrix.package }}
