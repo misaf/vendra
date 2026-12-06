@@ -66,36 +66,48 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Split package
+      - name: Prepare package split
+        id: package_tag
         env:
           GH_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
           PACKAGE: ${{ matrix.package }}
-          SIGNING_KEY: ${{ github.ref_type == 'tag' && secrets.PACKAGE_TAG_SIGNING_KEY || '' }}
+        run: |
+          set -euo pipefail
+
+          gh auth setup-git --hostname github.com
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag_ref="refs/tags/$GITHUB_REF_NAME"
+            git check-ref-format "$tag_ref"
+            repository="https://github.com/misaf/$PACKAGE.git"
+            # Preserve any existing tag for the signature and tree checks below.
+            status=0
+            git ls-remote --exit-code "$repository" "$tag_ref" > /dev/null || status=$?
+            case "$status" in
+              0) ;;
+              2) echo 'missing=true' >> "$GITHUB_OUTPUT" ;;
+              *) exit "$status" ;;
+            esac
+          fi
+
+      - name: Import package tag signing key
+        id: package_signing_key
+        if: steps.package_tag.outputs.missing == 'true'
+        uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # v7.0.0
+        with:
+          gpg_private_key: ${{ secrets.PACKAGE_TAG_SIGNING_KEY }}
+          passphrase: ${{ secrets.PACKAGE_TAG_SIGNING_PASSPHRASE }}
+
+      - name: Split package
+        if: github.ref_type == 'branch' || steps.package_tag.outputs.missing == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
+          PACKAGE: ${{ matrix.package }}
+          SIGNING_FINGERPRINT: ${{ steps.package_signing_key.outputs.fingerprint }}
         run: |
           set -euo pipefail
 
           repository="https://github.com/misaf/$PACKAGE.git"
           branch_ref=refs/heads/3.x
-          gh auth setup-git --hostname github.com
-
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            tag_ref="refs/tags/$GITHUB_REF_NAME"
-            git check-ref-format "$tag_ref"
-            # Preserve any existing tag for the signature and tree checks below.
-            status=0
-            git ls-remote --exit-code "$repository" "$tag_ref" > /dev/null || status=$?
-            case "$status" in
-              0) exit 0 ;;
-              2) ;;
-              *) exit "$status" ;;
-            esac
-
-            if [ -z "$SIGNING_KEY" ]; then
-              echo "::error::$PACKAGE is missing $GITHUB_REF_NAME. Push a signed package tag or configure PACKAGE_TAG_SIGNING_KEY."
-              exit 1
-            fi
-          fi
-
           scratch=$(mktemp -d)
           trap 'rm -rf "$scratch"' EXIT
           source_tree=$(git rev-parse "$GITHUB_SHA:packages/$PACKAGE")
@@ -128,12 +140,8 @@ jobs:
             exit 0
           fi
 
-          export GNUPGHOME="$scratch/gnupg"
-          mkdir -m 700 "$GNUPGHOME"
-          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
-          unset SIGNING_KEY
-          git config user.signingkey '<misaf.1990@gmail.com>'
-          git tag -s -m "Release $GITHUB_REF_NAME" -- "$GITHUB_REF_NAME" "$commit"
+          tag_ref="refs/tags/$GITHUB_REF_NAME"
+          git -c user.signingkey="$SIGNING_FINGERPRINT" tag -s -m "Release $GITHUB_REF_NAME" -- "$GITHUB_REF_NAME" "$commit"
           git push "$repository" "$tag_ref" || git ls-remote --exit-code "$repository" "$tag_ref" > /dev/null
 
       - name: Verify GPG-signed package tag

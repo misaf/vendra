@@ -41,8 +41,9 @@ Package namespace convention: `Misaf\Vendra<Name>\` → `packages/vendra-<name>/
 For a `3.x` release, sync the split package branches before running
 `./vendor/bin/monorepo-builder release v<version>` on `3.x`. The split workflow
 creates any missing package tags if `PACKAGE_TAG_SIGNING_KEY` is configured with
-an ASCII-armored, passphrase-free CI signing key. Register its public key with
-the `misaf` GitHub account and use the workflow's tagger email on the key.
+an ASCII-armored CI signing key. If the key has a passphrase, set
+`PACKAGE_TAG_SIGNING_PASSPHRASE` as well. Register the public key with the `misaf`
+GitHub account and use the workflow's tagger email on the key.
 You can also push matching GPG-signed package tags before the monorepo release.
 The workflow verifies every tag's signature and tree before publishing releases.
 
