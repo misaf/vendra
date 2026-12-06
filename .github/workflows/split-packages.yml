@@ -90,19 +90,21 @@ jobs:
           fi
 
       - name: Import package tag signing key
-        id: package_signing_key
         if: steps.package_tag.outputs.missing == 'true'
         uses: crazy-max/ghaction-import-gpg@2dc316deee8e90f13e1a351ab510b4d5bc0c82cd # v7.0.0
         with:
           gpg_private_key: ${{ secrets.PACKAGE_TAG_SIGNING_KEY }}
           passphrase: ${{ secrets.PACKAGE_TAG_SIGNING_PASSPHRASE }}
+          git_config_global: true
+          git_user_signingkey: true
+          git_tag_gpgsign: true
+          git_push_gpgsign: 'false'
 
       - name: Split package
         if: github.ref_type == 'branch' || steps.package_tag.outputs.missing == 'true'
         env:
           GH_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
           PACKAGE: ${{ matrix.package }}
-          SIGNING_FINGERPRINT: ${{ steps.package_signing_key.outputs.fingerprint }}
         run: |
           set -euo pipefail
 
@@ -141,7 +143,7 @@ jobs:
           fi
 
           tag_ref="refs/tags/$GITHUB_REF_NAME"
-          git -c user.signingkey="$SIGNING_FINGERPRINT" tag -s -m "Release $GITHUB_REF_NAME" -- "$GITHUB_REF_NAME" "$commit"
+          git tag -m "Release $GITHUB_REF_NAME" -- "$GITHUB_REF_NAME" "$commit"
           git push "$repository" "$tag_ref" || git ls-remote --exit-code "$repository" "$tag_ref" > /dev/null
 
       - name: Verify GPG-signed package tag
