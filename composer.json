@@ -145,14 +145,6 @@
     },
     "repositories": [
         {
-            "type": "git",
-            "url": "https://github.com/misaf/laravel-docker-engine.git"
-        },
-        {
-            "type": "git",
-            "url": "https://github.com/misaf/docker-engine-php.git"
-        },
-        {
             "type": "path",
             "url": "packages/*",
             "options": {
