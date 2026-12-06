@@ -37,8 +37,6 @@ Run package tests, analysis, and formatting through the host-level commands abov
 
 **Composer monorepo.** The host app (`app/`) plus ~40 first-party packages in
 `packages/vendra-*`, wired as path repositories with `"self.version"` constraints.
-Package releases start with a monorepo tag from Monorepo Builder, whose default
-release branch is `2.x`. The split workflow then creates matching package tags.
 Package namespace convention: `Misaf\Vendra<Name>\` → `packages/vendra-<name>/src`.
 
 Package layering:
