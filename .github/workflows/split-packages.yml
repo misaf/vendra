@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package:
+        package: &packages
           - vendra-activity-log
           - vendra-address
           - vendra-affiliate
