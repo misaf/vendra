@@ -42,7 +42,7 @@ Install USD in code.
 use Misaf\VendraCurrency\Models\Currency;
 use Misaf\VendraCurrency\Support\CurrencyRegistry;
 
-Currency::query()->create([
+$currency = Currency::query()->create([
     'code' => 'USD',
     'name' => CurrencyRegistry::nameFor('USD'),
     'symbol' => '$',
