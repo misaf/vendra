@@ -55,7 +55,7 @@ start from `origin/1.x`.
 
 ```bash
 git fetch origin
-git switch -c backport-123-to-1.x origin/2.x
+git switch -c backport-123-to-1.x origin/1.x
 git cherry-pick -x <commit-sha>
 # Resolve any conflicts, stage the resolved files, then run git cherry-pick --continue.
 git push -u origin HEAD
