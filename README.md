@@ -242,6 +242,20 @@ and record confidence yourself. Start compatible fixes on the default release br
 breaking changes on `master`, and branch-specific fixes on the affected
 older branch. Maintainers decide whether to backport the implementation.
 
+## Ask Claude to work on an issue
+
+Apply `ai-fix` to an open issue to use the repository's default branch. Use
+`ai-fix/2.x`, `ai-fix/3.x`, or `ai-fix/master` to select an existing branch
+explicitly. Create the corresponding labels before using them. The workflow
+opens a draft PR for code changes or posts an answer on the triggering issue.
+Tests for proposed changes run in PR CI.
+
+Install a dedicated GitHub App on this repository with **Contents**, **Issues**,
+and **Pull requests** set to read/write. Keep the app outside branch ruleset
+bypass lists. Set the repository Actions variable `CLAUDE_ISSUE_APP_CLIENT_ID`
+and secret `CLAUDE_ISSUE_APP_PRIVATE_KEY`. Claude still authenticates to
+Anthropic with `CLAUDE_CODE_OAUTH_TOKEN`.
+
 ## Backporting changes
 
 Before merging a PR, add a `backport/<major>.x` label for each release branch
@@ -251,12 +265,22 @@ can target any release branch. A PR merged into a release branch can target
 only lower major versions. For example, `backport/9.x` can backport a PR merged
 into `10.x` when `9.x` exists.
 
-After the merge, the workflow opens a separate PR for each selected branch and
-posts a summary on the original PR. Review each backport and wait for its
-required `Summary` check before merging it manually. Reruns skip targets that
-already have a backport PR, including closed PRs. Branch names starting with
-`backport-` are reserved for backports and excluded from triggering another
-backport.
+After a push to a protected `master` or release branch, the workflow uses the
+GitHub API to verify that the push came from one merged PR targeting that
+branch. It reports ambiguous pushes in the run summary. For each selected
+branch, it opens a separate PR and posts a summary on the original PR. Review
+each backport and wait for its required `Summary` check before merging it
+manually. Reruns skip targets that already have a backport PR, including closed
+PRs. Branch names starting with `backport-` are reserved for backports and
+excluded from triggering another backport.
+
+The workflow checks the protected push, matches its tip to the merged PR, and
+verifies the entire pushed range for a multi-commit rebase. It filters the
+verified PR's labels by branch age and existence, then checks for existing PRs
+in every state. The action's native label matcher adds captured targets to
+`target_branches` without these checks, so the workflow passes only the
+filtered list. The action handles commit selection, cherry-picking, and failure
+reporting on the source PR. [Pinned backport action](https://github.com/korthout/backport-action/tree/ad272ff24e4a8593bf18a951a154ae6af93b26b8)
 
 ### Resolve a conflict or backport manually
 
@@ -279,7 +303,31 @@ use `git cherry-pick -x -m 1 <merge-commit-sha>`. Use
 `git cherry-pick --abort` and open a version-specific PR if the original change
 needs a different implementation on the target branch. Link the original PR
 from either type of manual backport. If a backport branch already exists, review
-it before reusing it.
+it before reusing it. The automated action picks the original PR commits for a
+merge commit. Use the manual first-parent cherry-pick when you need changes made
+only in the merge commit itself.
+
+### Commit signatures
+
+The GitHub App token authenticates pushes and PR creation. The action creates
+the cherry-picked commits with local Git and defaults to the
+`github-actions[bot]` committer. GitHub reports the head of backport PR #150 as
+`unsigned`. GitHub's server-side bot signing requires a supported authenticated
+request without custom author, committer, or signature metadata. [Backport PR #150](https://github.com/misaf/vendra/pull/150/commits) · [GitHub bot signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification#signature-verification-for-bots)
+
+The GPG import action can set `user.signingkey` and `commit.gpgsign`. The
+backport action's cherry-picks can use that Git configuration, but the action
+sets the committer identity from its own inputs. GitHub verification would need
+a dedicated signing account, its public key registered on GitHub, and a
+`git_committer_email` matching both the key identity and the account's verified
+email. A future signing rollout should prove this on a disposable backport and
+check `commit.verification.verified` for every generated commit before enabling
+it on release branches. [GPG import action](https://github.com/crazy-max/ghaction-import-gpg) · [GitHub GPG email requirements](https://docs.github.com/en/authentication/troubleshooting-commit-signature-verification/using-a-verified-email-address-in-your-gpg-key)
+
+If a backport requires verified signatures now, use the manual process with a
+maintainer's registered signing key. Add `-S` to each `git cherry-pick` command,
+set `commit.gpgsign=true` before continuing any conflict resolution, and confirm
+that GitHub shows **Verified** on each commit in the PR before merging.
 
 ### Configure and verify the workflow
 
@@ -292,15 +340,20 @@ workflow files, which require additional permission to push.
 
 Create a matching `backport/<major>.x` label for each release branch you plan
 to target. To add another major, create its branch and label. The workflow
-picks them up automatically. Keep the workflow on the repository's default
-branch when changing the default.
+picks them up automatically. Enable it on each source branch by protecting the
+branch and adding the workflow file to it.
 
-Once the workflow is on the default branch and the app is configured, merge a
-harmless, applicable change with one older-branch label. Confirm that GitHub
-opens one PR against the labeled branch, runs its `Summary` check, and leaves
-the PR open for manual review. Rerun the workflow and confirm that it leaves
-the existing backport unchanged. Complete this test before using automated
-backports for releases.
+Once the workflow is on a protected source branch and the app is configured,
+verify it with disposable PRs in a repository with the same branch rules.
+
+| Scenario | Expected result |
+| --- | --- |
+| Squash, merge commit, and multi-commit rebase with an applicable older-branch label | One PR per eligible target with the expected changes, a `Summary` check, and a manual merge. |
+| Cherry-pick conflict | The workflow fails and the source PR summary identifies the target and recovery steps. |
+| Rerun with an open, closed, or merged backport PR | The existing PR and its branch are left alone. |
+| Same-version, newer-version, missing-branch, or malformed labels | No PR is created for those labels. |
+| Push to an unprotected branch, force push, or push with an unrelated commit in the range | The workflow skips the push. |
+| Merge a generated backport that carries another backport label | The workflow skips it. |
 
 ## Troubleshooting
 

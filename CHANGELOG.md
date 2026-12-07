@@ -2,13 +2,17 @@
 
 ## Unreleased
 
+### Fixed
+
+- Installed Git in the Docker vendor stage so Composer source dependencies can be fetched during image builds. [#138](https://github.com/misaf/vendra/pull/138)
+
 ### Maintenance
 
-- Added affected-version triage and label-driven backport pull requests with dynamic release branch discovery. [#130](https://github.com/misaf/vendra/pull/130), [#132](https://github.com/misaf/vendra/pull/132), [#133](https://github.com/misaf/vendra/pull/133)
-- Enabled verified push-triggered backports on master, documented how to verify labeled backports, and shortened automatic pull request title prefixes. [#141](https://github.com/misaf/vendra/pull/141), [#143](https://github.com/misaf/vendra/pull/143), [#148](https://github.com/misaf/vendra/pull/148)
+- Refreshed Composer dependencies and removed the explicit Git repository overrides for the Docker Engine packages. [#151](https://github.com/misaf/vendra/pull/151)
+- Added affected-version triage and automatic backport pull requests. Backports discover release branches dynamically, verify pushed merges, and use the target branch as the title prefix. [#130](https://github.com/misaf/vendra/pull/130), [#132](https://github.com/misaf/vendra/pull/132), [#133](https://github.com/misaf/vendra/pull/133), [#137](https://github.com/misaf/vendra/pull/137), [#147](https://github.com/misaf/vendra/pull/147)
 - Made lint part of the CI summary and consolidated the formatting checks. [#128](https://github.com/misaf/vendra/pull/128)
 
-[Compare v3.0.0 with master](https://github.com/misaf/vendra/compare/v3.0.0...master)
+[Compare v3.0.0 with 3.x](https://github.com/misaf/vendra/compare/v3.0.0...3.x)
 
 ## v3.0.0 - 2026-12-05
 
@@ -32,39 +36,3 @@
 - Repeated checkout requests with the same idempotency key can recover the committed result. [#114](https://github.com/misaf/vendra/pull/114)
 
 [Compare v2.0.0 with v3.0.0](https://github.com/misaf/vendra/compare/v2.0.0...v3.0.0)
-
-## v2.0.0 - 2026-12-05
-
-### Added
-
-- Added order checkout, delivery options, customer wishlists, storefront inquiries, and tenant-scoped newsletter subscriptions.
-- Added store domain aliases, per-store settings, the storefront image catalog, and storefront operations in the console.
-- Added reseller wallet credit, self-service plan changes, PDF tax invoices, and plan limit enforcement.
-
-### Changed
-
-- Consolidated console and reseller authentication on the shared user model. Resellers have one main account, with username-based identification in this release.
-- Moved storefront provisioning to the Laravel Docker Engine integration and isolated runtime operations on the storefront worker.
-- Refreshed Laravel and Filament dependencies and assets and consolidated CI into one summary check.
-
-### Fixed
-
-- Reject checkout for expired carts or nonpositive quantities and restore stock on cancellation without requiring the order API package.
-- Hardened tenant isolation for media and attributes and improved store provisioning and suspension recovery.
-
-[Compare v1.12.3 with v2.0.0](https://github.com/misaf/vendra/compare/v1.12.3...v2.0.0)
-
-## v1.12.3 and v1.12.2 - 2026-08-23
-
-- Updated email validation and emailable dependencies to v1.4.3. Both tags point to the same commit.
-
-## v1.12.1 - 2026-08-23
-
-- Fixed Docker startup when the first tenant lookup returns no result and quieted warnings when reading double-quoted dotenv values.
-
-## v1.12.0 - 2026-08-23
-
-- Raised the PHP requirement to 8.4 and centralized package development tooling in the host app.
-- Added localized rich-text API responses, resource-tag filtering for OpenAPI documentation, and an opt-out from managed storefront provisioning.
-
-[Earlier tags](https://github.com/misaf/vendra/tags)

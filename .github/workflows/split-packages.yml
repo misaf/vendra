@@ -3,7 +3,10 @@ name: Split packages
 on:
   push:
     branches:
-      - master
+      - 3.x
+    tags:
+      - 'v3.*.*'
+      - '3.*.*'
 
 permissions:
   contents: read
@@ -69,14 +72,38 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Split branch
+      - name: Split package
         uses: danharrin/monorepo-split-github-action@14e42e2437f674b8987c1f50ca3689116aea1893 # v2.4.5
         env:
           GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
         with:
-          branch: master
+          branch: 3.x
+          tag: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           package_directory: packages/${{ matrix.package }}
           repository_organization: misaf
           repository_name: ${{ matrix.package }}
           user_name: misaf
           user_email: misaf.1990@gmail.com
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: split
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: *packages
+
+    steps:
+      - name: Create package release
+        env:
+          GITHUB_TOKEN: ${{ secrets.MONOREPO_SPLIT_TOKEN }}
+        run: |
+          if gh release view "${{ github.ref_name }}" --repo "misaf/${{ matrix.package }}" >/dev/null 2>&1; then
+            exit 0
+          fi
+
+          gh release create "${{ github.ref_name }}" \
+            --repo "misaf/${{ matrix.package }}" \
+            --verify-tag \
+            --generate-notes
