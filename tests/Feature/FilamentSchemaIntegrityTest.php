@@ -45,7 +45,12 @@ beforeEach(function (): void {
 
 it('counts relation manager badges without preloaded relations', function (): void {
     $attribute = AttributeFactory::new()->createOne();
-    AttributeValueFactory::new()->count(2)->forAttribute($attribute)->forAttributable($attribute)->create();
+    AttributeValueFactory::new()
+        ->forAttribute($attribute)
+        ->forAttributable($attribute)
+        ->count(2)
+        ->sequence(['value' => 'First option'], ['value' => 'Second option'])
+        ->create();
 
     $customPageCategory = CustomPageCategoryFactory::new()->createOne();
     CustomPageFactory::new()->count(3)->forCategory($customPageCategory)->create();
