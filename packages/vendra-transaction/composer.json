@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-transaction",
     "description": "Wallet and ledger based financial transaction system with multi-gateway support, state-machine lifecycle and per-currency balances",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "transaction"
     ],
-    "homepage": "https://github.com/misaf/vendra-transaction",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,7 +17,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-transaction",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-transaction/issues",
+        "source": "https://github.com/misaf/vendra-transaction"
+    },
     "require": {
         "php": "^8.4",
         "flowframe/laravel-trend": "^0.5.0",
@@ -31,6 +35,11 @@
         "spatie/laravel-queueable-action": "^2.17",
         "spatie/laravel-sluggable": "^4.0.2"
     },
+    "suggest": {
+        "misaf/vendra-currency": "Install this in the host application to manage active currencies used by wallet provisioning and transaction forms."
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraTransaction\\": "src/",
@@ -42,16 +51,6 @@
             "Misaf\\VendraTransaction\\Database\\Factories\\": "database/factories/"
         }
     },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraTransaction\\Providers\\TransactionServiceProvider"
-            ]
-        }
-    },
-    "suggest": {
-        "misaf/vendra-currency": "Install this in the host application to manage active currencies used by wallet provisioning and transaction forms."
-    },
     "config": {
         "allow-plugins": {
             "pestphp/pest-plugin": true,
@@ -62,11 +61,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-transaction/issues",
-        "source": "https://github.com/misaf/vendra-transaction"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraTransaction\\Providers\\TransactionServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }
