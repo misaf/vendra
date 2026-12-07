@@ -87,8 +87,8 @@ it('creates a discovered translation override for active locales', function (): 
             'group' => 'navigation',
             'key' => 'language',
             'text' => [
-                'en' => 'Tenant Languages',
-                'de' => '',
+                ['key' => 'en', 'value' => 'Tenant Languages'],
+                ['key' => 'de', 'value' => ''],
             ],
         ])
         ->call('create')
@@ -139,7 +139,7 @@ it('requires at least one non-blank translation override', function (): void {
             'namespace' => 'vendra-language',
             'group' => 'navigation',
             'key' => 'language',
-            'text' => ['en' => '  '],
+            'text' => [['key' => 'en', 'value' => '  ']],
         ])
         ->call('create')
         ->assertHasFormErrors(['text']);
@@ -153,7 +153,7 @@ it('rejects translation groups that are not discovered from translation files', 
             'namespace' => 'vendra-language',
             'group' => 'not-a-translation-file',
             'key' => 'language',
-            'text' => ['en' => 'Tenant Languages'],
+            'text' => [['key' => 'en', 'value' => 'Tenant Languages']],
         ])
         ->call('create')
         ->assertHasFormErrors(['group']);
