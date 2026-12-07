@@ -11,6 +11,42 @@ updates:
         patterns:
           - "*"
 
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "1.x"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 5
+    # Agentic workflow lock files must be regenerated with gh aw.
+    exclude-paths:
+      - ".github/workflows/*.lock.yml"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "2.x"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 5
+    # Agentic workflow lock files must be regenerated with gh aw.
+    exclude-paths:
+      - ".github/workflows/*.lock.yml"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
   - package-ecosystem: "composer"
     directory: "/"
     schedule:
