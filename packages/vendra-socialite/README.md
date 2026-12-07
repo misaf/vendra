@@ -17,11 +17,8 @@ credentials are set.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- `misaf/vendra-support`
-- `misaf/vendra-user`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -33,7 +30,7 @@ php artisan migrate
 
 The service provider registers social login on the configured Filament panels.
 
-## Configuration
+## Usage
 
 Publish the package configuration and set the OAuth credentials in
 `config/services.php` / `.env`:
@@ -58,14 +55,9 @@ Optional environment values:
   an account (default `false`: only existing users, matched by email, may sign in).
 - `VENDRA_SOCIALITE_DOMAINS=example.com,foo.com` — restrict sign-in by email domain.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-socialite
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-socialite`.
 
 ## License
 
