@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-wishlist-api",
     "description": "API Platform services for the Vendra Wishlist module",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "wishlist-api"
     ],
-    "homepage": "https://github.com/misaf/vendra-wishlist-api",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,7 +17,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-wishlist-api",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-wishlist-api/issues",
+        "source": "https://github.com/misaf/vendra-wishlist-api"
+    },
     "require": {
         "php": "^8.4",
         "illuminate/support": "^13.0",
@@ -27,16 +31,11 @@
         "misaf/vendra-wishlist": "self.version",
         "spatie/laravel-package-tools": "^1.93.1"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraWishlistApi\\": "src/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraWishlistApi\\Providers\\WishlistApiServiceProvider"
-            ]
         }
     },
     "config": {
@@ -49,11 +48,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-wishlist-api/issues",
-        "source": "https://github.com/misaf/vendra-wishlist-api"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraWishlistApi\\Providers\\WishlistApiServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }

@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-address",
     "description": "Country-adaptable user profile addresses for Vendra",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "address"
     ],
-    "homepage": "https://github.com/misaf/vendra-address",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,13 +17,19 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-address",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-address/issues",
+        "source": "https://github.com/misaf/vendra-address"
+    },
     "require": {
         "php": "^8.4",
         "misaf/vendra-support": "self.version",
         "misaf/vendra-user-profile": "self.version",
         "spatie/laravel-package-tools": "^1.93.1"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraAddress\\": "src/",
@@ -33,13 +39,6 @@
     "autoload-dev": {
         "psr-4": {
             "Misaf\\VendraAddress\\Database\\Factories\\": "database/factories/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraAddress\\Providers\\AddressServiceProvider"
-            ]
         }
     },
     "config": {
@@ -52,11 +51,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-address/issues",
-        "source": "https://github.com/misaf/vendra-address"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraAddress\\Providers\\AddressServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }
