@@ -12,13 +12,8 @@ Tenant-aware user profiles and Filament profile management for Vendra applicatio
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- Laravel Pennant 1
-- `misaf/vendra-user`
-- `misaf/vendra-permission`
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -42,7 +37,7 @@ existing unscoped records.
 
 The service provider and Filament plugin are auto-registered.
 
-## Feature Flag
+## Usage
 
 The resource is enabled by default through a class-based, tenant-scoped Pennant
 feature. Disable feature resolution or the module globally in the published
@@ -56,14 +51,9 @@ configuration when needed:
 Set `features_discover` to `true` when the host needs this package's feature
 class included in `Feature::all()` before it has been checked.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-user-profile
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-user-profile`.
 
 ## License
 

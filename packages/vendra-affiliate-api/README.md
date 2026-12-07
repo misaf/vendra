@@ -15,10 +15,8 @@ no user, commission, or payout data is ever serialized.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-affiliate`
-- `misaf/vendra-api`
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -28,7 +26,7 @@ composer require misaf/vendra-affiliate-api
 
 The service provider registers its resources, provider, and processor automatically.
 
-## Endpoints
+## Usage
 
 | Method | URI | Description |
 | --- | --- | --- |
@@ -36,14 +34,9 @@ The service provider registers its resources, provider, and processor automatica
 | GET | `/api/marketing/affiliates/{id}` | Show one active referral code. |
 | POST | `/api/marketing/affiliate-clicks` | Record a validated referral visit. |
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-affiliate-api
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-affiliate-api`.
 
 ## License
 

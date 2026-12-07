@@ -42,12 +42,8 @@ Affiliate, commission, and payout status columns are constrained to their domain
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- `misaf/vendra-support`
-- `misaf/vendra-transaction`
-- `misaf/vendra-user`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -65,7 +61,7 @@ php artisan vendor:publish --tag=vendra-affiliate-config
 php artisan vendor:publish --tag=vendra-affiliate-translations
 ```
 
-## Optional tags
+## Usage
 
 Install `misaf/vendra-tagger` to assign `affiliate`-typed tags from the affiliate form and display them in the table. Affiliate imports neither Vendra Tagger nor Spatie Tags; the optional relationship is resolved through `misaf/vendra-support`.
 
@@ -77,14 +73,9 @@ Tagger::findOrCreate('Top performer', type: 'affiliate', locale: 'en');
 
 Demo seeders use bundled JSON fixtures in production and when their declared factory classes are unavailable. Local monorepo development continues to use factories when they are autoloadable.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-affiliate
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-affiliate`.
 
 ## License
 

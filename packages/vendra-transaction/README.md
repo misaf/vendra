@@ -49,13 +49,10 @@ through the provider-neutral capability in `misaf/vendra-support`.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- `misaf/vendra-support`
-- `misaf/vendra-multimedia`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
-Optional:
+Optional integrations
 
 - `misaf/vendra-currency` — supplies managed active/default currency options to
   the shared Support resolver
@@ -74,7 +71,7 @@ Optional translations publish:
 php artisan vendor:publish --tag=vendra-transaction-translations
 ```
 
-## Balance verification
+## Usage
 
 Recompute cached wallet balances from the ledger and report (or repair)
 drift:
@@ -84,14 +81,9 @@ php artisan vendra-transaction:verify-balances
 php artisan vendra-transaction:verify-balances --repair
 ```
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-transaction
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-transaction`.
 
 ## License
 

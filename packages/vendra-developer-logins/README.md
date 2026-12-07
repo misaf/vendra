@@ -11,12 +11,8 @@ Local-only developer login shortcuts for Vendra Filament panels.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- `misaf/vendra-user`
-- `misaf/vendra-permission`
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -25,16 +21,13 @@ composer require --dev misaf/vendra-developer-logins
 php artisan vendor:publish --tag=vendra-developer-logins-config
 ```
 
+## Usage
+
 Configure the eligible panels, role, credential column, and label column in `config/vendra-developer-logins.php`.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-developer-logins
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-developer-logins`.
 
 ## License
 

@@ -13,10 +13,8 @@ from the storefront, and whether a person has written back.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -33,7 +31,7 @@ php artisan vendor:publish --tag=vendra-inquiry-config
 php artisan vendor:publish --tag=vendra-inquiry-translations
 ```
 
-## Recording an enquiry
+## Usage
 
 ```php
 use Misaf\VendraInquiry\Actions\SubmitInquiryAction;
@@ -54,12 +52,9 @@ The occasions a storefront may send are a store setting
 This is a contact inbox, not a ticketing system: no threads, assignees, or
 SLAs. A person answers by email and marks the enquiry answered.
 
-## Testing
+## Development checks
 
-```bash
-php artisan test --compact --testsuite=vendra-inquiry
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-inquiry`.
 
 ## License
 
