@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-support",
     "description": "Shared support classes for Vendra modules",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "vendra-support"
     ],
-    "homepage": "https://github.com/misaf/vendra-support",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,7 +17,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-support",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-support/issues",
+        "source": "https://github.com/misaf/vendra-support"
+    },
     "require": {
         "php": "^8.4",
         "filament/filament": "^5.6.8",
@@ -30,16 +34,11 @@
         "spatie/laravel-settings": "^3.9",
         "symfony/intl": "^7.4 || ^8.0"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraSupport\\": "src/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraSupport\\Providers\\SupportServiceProvider"
-            ]
         }
     },
     "config": {
@@ -52,11 +51,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-support/issues",
-        "source": "https://github.com/misaf/vendra-support"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraSupport\\Providers\\SupportServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }

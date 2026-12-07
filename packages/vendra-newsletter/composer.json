@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-newsletter",
     "description": "Tenant-aware newsletter publishing and subscriber management for Vendra",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "newsletter"
     ],
-    "homepage": "https://github.com/misaf/vendra-newsletter",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,13 +17,19 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-newsletter",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-newsletter/issues",
+        "source": "https://github.com/misaf/vendra-newsletter"
+    },
     "require": {
         "php": "^8.4",
         "misaf/filament-jalali": "^5.1.4",
         "misaf/vendra-support": "self.version",
         "spatie/laravel-package-tools": "^1.93.1"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraNewsletter\\": "src/",
@@ -33,13 +39,6 @@
     "autoload-dev": {
         "psr-4": {
             "Misaf\\VendraNewsletter\\Database\\Factories\\": "database/factories/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraNewsletter\\Providers\\NewsletterServiceProvider"
-            ]
         }
     },
     "config": {
@@ -52,11 +51,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-newsletter/issues",
-        "source": "https://github.com/misaf/vendra-newsletter"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraNewsletter\\Providers\\NewsletterServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }
