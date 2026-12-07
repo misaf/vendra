@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-localization",
     "description": "Request locale resolution for Laravel applications.",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "localization",
@@ -8,8 +10,6 @@
         "misaf",
         "vendra"
     ],
-    "homepage": "https://github.com/misaf/vendra-localization",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,7 +17,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-localization",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-localization/issues",
+        "source": "https://github.com/misaf/vendra-localization"
+    },
     "require": {
         "php": "^8.4",
         "illuminate/contracts": "^13.0",
@@ -25,16 +29,11 @@
         "illuminate/support": "^13.0",
         "spatie/laravel-package-tools": "^1.93.1"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraLocalization\\": "src/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraLocalization\\Providers\\LocalizationServiceProvider"
-            ]
         }
     },
     "config": {
@@ -47,11 +46,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-localization/issues",
-        "source": "https://github.com/misaf/vendra-localization"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraLocalization\\Providers\\LocalizationServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }

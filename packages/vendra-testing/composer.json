@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-testing",
     "description": "Shared testing utilities for Vendra modules",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "testing"
     ],
-    "homepage": "https://github.com/misaf/vendra-testing",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,12 +17,18 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-testing",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-testing/issues",
+        "source": "https://github.com/misaf/vendra-testing"
+    },
     "require": {
         "php": "^8.4",
         "misaf/vendra-support": "self.version",
         "symfony/finder": "^8.1.1"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraTesting\\": "src/"
@@ -42,11 +48,5 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-testing/issues",
-        "source": "https://github.com/misaf/vendra-testing"
-    },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }

@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-multimedia",
     "description": "Media library integration and Filament media management for Vendra",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "multimedia"
     ],
-    "homepage": "https://github.com/misaf/vendra-multimedia",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,7 +17,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-multimedia",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-multimedia/issues",
+        "source": "https://github.com/misaf/vendra-multimedia"
+    },
     "require": {
         "php": "^8.4",
         "awcodes/filament-badgeable-column": "^4.0",
@@ -27,17 +31,12 @@
         "spatie/laravel-medialibrary": "^11.23.2",
         "spatie/laravel-package-tools": "^1.93.1"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraMultimedia\\": "src/",
             "Misaf\\VendraMultimedia\\Database\\Seeders\\": "database/seeders/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraMultimedia\\Providers\\MultimediaServiceProvider"
-            ]
         }
     },
     "config": {
@@ -50,11 +49,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-multimedia/issues",
-        "source": "https://github.com/misaf/vendra-multimedia"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraMultimedia\\Providers\\MultimediaServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }

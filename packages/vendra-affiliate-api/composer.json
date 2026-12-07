@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-affiliate-api",
     "description": "API services for the vendra-affiliate module",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "affiliate-api"
     ],
-    "homepage": "https://github.com/misaf/vendra-affiliate-api",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,7 +17,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-affiliate-api",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-affiliate-api/issues",
+        "source": "https://github.com/misaf/vendra-affiliate-api"
+    },
     "require": {
         "php": "^8.4",
         "illuminate/support": "^13.0",
@@ -25,16 +29,11 @@
         "misaf/vendra-api": "self.version",
         "spatie/laravel-package-tools": "^1.93.1"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraAffiliateApi\\": "src/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraAffiliateApi\\Providers\\AffiliateApiServiceProvider"
-            ]
         }
     },
     "config": {
@@ -47,11 +46,12 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-affiliate-api/issues",
-        "source": "https://github.com/misaf/vendra-affiliate-api"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraAffiliateApi\\Providers\\AffiliateApiServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }
