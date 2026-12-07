@@ -13,11 +13,8 @@ Country-adaptable user profile addresses for Vendra applications.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- `misaf/vendra-user-profile`
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -34,7 +31,7 @@ existing unscoped records.
 
 The service provider and the user-profile relation manager are auto-registered.
 
-## Seeding
+## Usage
 
 Address permissions seed automatically when a tenant is provisioned. To seed them manually:
 
@@ -42,14 +39,9 @@ Address permissions seed automatically when a tenant is provisioned. To seed the
 php artisan vendra-address:seed {tenant}
 ```
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-address
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-address`.
 
 ## License
 

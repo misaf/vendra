@@ -4,7 +4,7 @@ API Platform resources for the Vendra Delivery module: the storefront reads the
 delivery bands, asks what a dropped pin costs, and lists the dates and windows a
 customer can still choose.
 
-## Endpoints
+## Features
 
 | Method | URI | Description |
 | --- | --- | --- |
@@ -13,11 +13,28 @@ customer can still choose.
 | `GET` | `/api/delivery/schedule` | Bookable dates and delivery windows |
 | `POST` | `/api/delivery/quotes` | Price a latitude/longitude |
 
-## Quoting a pin
+## Requirements
+
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
+
+## Installation
+
+```bash
+composer require misaf/vendra-delivery-api
+```
+
+The service provider registers the resources and processors automatically.
+
+## Usage
+
+Send coordinates to `POST /api/delivery/quotes`.
 
 ```json
 { "latitude": 35.7219, "longitude": 51.3347, "currencyCode": "USD" }
 ```
+
+The response includes the matching zone and fee in minor units.
 
 ```json
 {
@@ -34,26 +51,9 @@ Quoting writes nothing and reserves nothing, so a storefront may call it on
 every drag of the map pin. A `requiresQuote` answer means the studio prices that
 address by hand: checkout will refuse it rather than invent a fee.
 
-## Requirements
+## Development checks
 
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-api`
-- `misaf/vendra-delivery`
-
-## Installation
-
-```bash
-composer require misaf/vendra-delivery-api
-```
-
-The service provider registers the resources and processors automatically.
-
-## Testing
-
-```bash
-php artisan test --compact --testsuite=vendra-delivery-api
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-delivery-api`.
 
 ## License
 

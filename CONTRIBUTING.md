@@ -1,10 +1,78 @@
 # Contributing to Vendra
 
+## Develop a package
+
+After following the [quick start](README.md#quick-start), edit the package
+under `packages/`. The host uses Composer path repositories for local changes.
+If the package is new, add it to the host's [Composer manifest](composer.json).
+Run `composer dump-autoload` after autoload changes, or
+`composer update vendor/package` when its dependency metadata needs refreshing.
+
+Update the package README when its setup, configuration, or usage changes.
+See [repository guidance](AGENTS.md) for the documentation contract.
+
+## Run checks
+
+Run focused checks from the monorepo root. Use the package name as its test
+suite, or pass `--filter` for one behavior. Package READMEs give the suite to use.
+
+```bash
+php artisan test --parallel --compact --testsuite=vendra-product
+composer stan
+vendor/bin/pint --dirty --format agent
+```
+
+Expand to the full suite with `composer test` as needed. Run serially when
+debugging or testing shared resources that cannot be isolated.
+
+If provider discovery is stale, run `php artisan package:discover`. Clear
+cached configuration with `php artisan config:clear`. Use `npm run dev` or
+`npm run build` for frontend changes.
+
+## Choose a target branch
+
+Use the default release branch for compatible fixes, the affected release
+branch for branch-specific fixes, and `master` for the next major version.
+Check the deployed tag if a report depends on a specific version. The
+[triage guide](docs/github-automation.md#triage-affected-versions) covers
+checking affected branches and maintaining version labels.
+
 ## Verify a backport
 
-Use backports to move a fix from a newer release branch to an older one. Do not backport from `master`: it is for the next major version.
+Backport fixes from a newer release branch to an older one. Use `master` for
+the next major version.
 
 1. On the source pull request, add `backport/<major>.x` for an older release branch before merging.
 2. After merging, check that exactly one backport pull request opens for that target branch.
 3. Wait for the target branch's `Summary` check and review the diff before merging manually.
 4. If you rerun the source workflow, verify that it skips the existing backport instead of opening a duplicate.
+
+## Resolve a conflict or backport manually
+
+Use the source PR's backport summary and workflow logs to identify the failed
+target and the commits to apply. If PR #123 needs a manual backport to `1.x`,
+start from `origin/1.x`.
+
+```bash
+git fetch origin
+git switch -c backport-123-to-1.x origin/2.x
+git cherry-pick -x <commit-sha>
+# Resolve any conflicts, stage the resolved files, then run git cherry-pick --continue.
+git push -u origin HEAD
+gh pr create --base 1.x --head backport-123-to-1.x
+```
+
+For a squash merge, pick the squash commit. For a rebase merge, pick the
+rebased commits in order. To bring over the complete change from a merge commit,
+use `git cherry-pick -x -m 1 <merge-commit-sha>`. Use
+`git cherry-pick --abort` and open a version-specific PR if the original change
+needs a different implementation on the target branch. Link the original PR
+from either type of manual backport. If a backport branch already exists, review
+it before reusing it. The automated action picks the original PR commits for a
+merge commit. Use the manual first-parent cherry-pick when you need changes made
+only in the merge commit itself.
+
+For a signed backport, add `-S` to each `git cherry-pick` command, enable
+`commit.gpgsign` before continuing any conflict resolution, and confirm GitHub
+shows **Verified** on each commit. See the [maintainer setup](docs/github-automation.md#backporting-changes)
+for app access and signature behavior.

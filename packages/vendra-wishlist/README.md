@@ -14,10 +14,8 @@ button on a product card writes to.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -34,7 +32,7 @@ php artisan vendor:publish --tag=vendra-wishlist-config
 php artisan vendor:publish --tag=vendra-wishlist-translations
 ```
 
-## Saving something
+## Usage
 
 ```php
 use Misaf\VendraWishlist\Actions\AddWishlistItemAction;
@@ -56,12 +54,9 @@ edited on the wishlist settings page.
 A wishlist is not a cart: nothing here is reserved, priced, or expiring. Carts
 belong to `misaf/vendra-cart` and orders to `misaf/vendra-order`.
 
-## Testing
+## Development checks
 
-```bash
-php artisan test --compact --testsuite=vendra-wishlist
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-wishlist`.
 
 ## License
 

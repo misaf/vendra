@@ -10,16 +10,10 @@ Tenant-aware blog management for Vendra applications.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- Livewire 4
-- Pest 4
-- Tailwind CSS 4
-- `misaf/vendra-multimedia`
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
-Optional:
+Optional integrations
 
 - `misaf/vendra-tagger` — enables assigning `blog`-typed tags to posts through `misaf/vendra-support`
 
@@ -75,7 +69,7 @@ Tagger::findOrCreate('Announcement', type: 'blog', locale: 'en');
 
 Blog imports neither Vendra Tagger nor Spatie Tags; the optional relationship is resolved through Support.
 
-## Filament
+### Filament
 
 Resources are available in the shared `Content` cluster on the `admin` panel:
 
@@ -84,14 +78,9 @@ Resources are available in the shared `Content` cluster on the `admin` panel:
 
 Demo seeders use bundled JSON fixtures in production and when their declared factory classes are unavailable. Local monorepo development continues to use factories when they are autoloadable.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-blog
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-blog`.
 
 ## License
 

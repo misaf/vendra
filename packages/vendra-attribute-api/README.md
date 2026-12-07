@@ -11,10 +11,8 @@ Read-only API Platform resources for the `misaf/vendra-attribute` domain module.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-attribute`
-- `misaf/vendra-api`
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -24,47 +22,44 @@ composer require misaf/vendra-attribute-api
 
 The service provider registers the resources and provider automatically.
 
-## Resources
+## Usage
 
-### `attributes` — read-only
+### Resources
+
+#### `attributes` — read-only
 
 Fields: `id`, `name`, `description`, `unit`, `position`, `active`,
 `created_at`, and `updated_at`. Only active attributes are returned.
 
 Filters: `id`, `exclude` (by ID).
 
-### `attribute-values` — read-only
+#### `attribute-values` — read-only
 
 Fields: `id`, `attribute_id`, `value`, and read-only `position`. Values whose
 attribute is inactive are not returned.
 
 Filters: `id`, `exclude` (by ID).
 
-## Cross-module Integration
+### Cross-module Integration
 
 When both API modules are installed, `misaf/vendra-product-api` obtains the
 catalog-option resource class through the provider-neutral Support contract.
 Product resources expose stable references without importing this package.
 
-## API Routes
+### API Routes
 
 - `GET /api/catalog/attributes`
 - `GET /api/catalog/attributes/{id}`
 - `GET /api/catalog/attribute-values`
 - `GET /api/catalog/attribute-values/{id}`
 
-## Tenant Awareness
+### Tenant Awareness
 
 Tenancy is inherited from `misaf/vendra-attribute` domain models, which derive tenant behavior from `misaf/vendra-support`. The API module stays tenant-agnostic and never references a concrete tenant provider.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-attribute-api
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-attribute-api`.
 
 ## License
 
