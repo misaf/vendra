@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       number: ${{ steps.merge.outputs.number }}
-      pull: ${{ steps.merge.outputs.pull }}
+      candidates: ${{ steps.merge.outputs.candidates }}
     steps:
       - name: Verify the pushed merge
         id: merge
@@ -45,13 +45,23 @@ jobs:
           [[ $(jq 'length' <<< "$matches") == 1 ]] ||
             skip 'Push tip does not identify exactly one PR merged into this branch.'
 
-          pull=$(jq -c '.[0] | {number, base: .base.ref, head: .head.ref, labels: [.labels[].name]}' <<< "$matches")
+          pull=$(jq -c '.[0]' <<< "$matches")
           number=$(jq -r '.number' <<< "$pull")
-          if jq -e '.head | startswith("backport-")' <<< "$pull" >/dev/null; then
+          if jq -e '.head.ref | startswith("backport-")' <<< "$pull" >/dev/null; then
             skip "PR #$number is a backport."
           fi
-          jq -e 'any(.labels[]; test("^backport/[1-9][0-9]*\\.x$"))' <<< "$pull" >/dev/null ||
-            skip "PR #$number has no backport labels."
+
+          # Compare positive major numbers by length and then by digits.
+          candidates=$(jq -r '
+            def version_order: [length, .];
+            . as $pr
+            | [.labels[].name
+                | capture("^backport/(?<branch>[1-9][0-9]*\\.x)$").branch
+                | select(. != $pr.head.ref)
+                | select($pr.base.ref == "master" or version_order < ($pr.base.ref | version_order))]
+            | unique | sort_by(version_order) | reverse | join(" ")
+          ' <<< "$pull")
+          [[ -n "$candidates" ]] || skip "PR #$number has no eligible backport labels."
 
           parents=$(gh api "$repo/git/commits/$GITHUB_SHA" --jq '[.parents[].sha]')
           if [[ $(jq -r '.[0]' <<< "$parents") != "$BEFORE" ]]; then
@@ -77,7 +87,7 @@ jobs:
             done <<< "$commits"
           fi
 
-          printf 'number=%s\npull=%s\n' "$number" "$pull" >> "$GITHUB_OUTPUT"
+          printf 'number=%s\ncandidates=%s\n' "$number" "$candidates" >> "$GITHUB_OUTPUT"
 
   backport:
     needs: source
@@ -93,30 +103,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_PR: ${{ needs.source.outputs.number }}
-          SOURCE_PULL: ${{ needs.source.outputs.pull }}
+          CANDIDATES: ${{ needs.source.outputs.candidates }}
         shell: bash
         run: |
+          branches=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/branches?per_page=100" --jq '.[].name')
+          read -ra candidates <<< "$CANDIDATES"
           targets=()
-          eligible=$(
-            gh api --paginate "repos/${GITHUB_REPOSITORY}/branches?per_page=100" |
-              jq -rs --argjson pr "$SOURCE_PULL" '
-                def major: capture("^(?<major>[1-9][0-9]*)\\.x$").major | tonumber;
 
-                ($pr.base | if . == "master" then null else major end) as $source_major
-                | [
-                    .[][] | .name as $branch
-                    | select($branch != $pr.head)
-                    | ($branch | major) as $target_major
-                    | select($source_major == null or $target_major < $source_major)
-                    | select($pr.labels | index("backport/" + $branch))
-                    | {branch: $branch, major: $target_major}
-                  ]
-                | sort_by(.major) | reverse | .[].branch
-              '
-          )
-
-          while IFS= read -r target; do
-            [[ -n "$target" ]] || continue
+          for target in "${candidates[@]}"; do
+            grep -Fxq -- "$target" <<< "$branches" || continue
             head="backport-${SOURCE_PR}-to-${target}"
             existing=$(gh api --method GET "repos/${GITHUB_REPOSITORY}/pulls" \
               -f state=all -f "head=${GITHUB_REPOSITORY_OWNER}:${head}" -f "base=${target}" \
@@ -126,7 +121,7 @@ jobs:
             else
               targets+=("$target")
             fi
-          done <<< "$eligible"
+          done
 
           printf 'branches=%s\n' "${targets[*]}" >> "$GITHUB_OUTPUT"
 
@@ -156,6 +151,7 @@ jobs:
           github_token: ${{ steps.token.outputs.token }}
           source_pr_number: ${{ needs.source.outputs.number }}
           target_branches: ${{ steps.targets.outputs.branches }}
+          # Native label matches are added to target_branches and could bypass the checks above.
           label_pattern: ''
           branch_name: backport-${pull_number}-to-${target_branch}
           pull_title: '[${target_branch}] ${pull_title}'
@@ -163,7 +159,9 @@ jobs:
           comment_style: summary
 
       - name: Report unsuccessful backports
-        if: steps.targets.outputs.branches != '' && steps.backport.outputs.was_successful != 'true'
+        if: >-
+          !cancelled() && steps.backport.outcome != 'skipped' &&
+          steps.backport.outputs.was_successful != 'true'
         run: |
           echo '::error::One or more backports did not complete. See the summary comment on the source PR and the backport step logs.'
           exit 1
