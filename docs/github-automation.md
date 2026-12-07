@@ -77,20 +77,6 @@ branches and `master` and inspect each with `git grep` and `git show` at its com
 Compare the affected entry point, configuration and tests, then apply labels
 and record confidence yourself. See [target branch guidance](../CONTRIBUTING.md#choose-a-target-branch).
 
-## Ask Claude to work on an issue
-
-Apply `ai-fix` to an open issue to use the repository's default branch. Use
-`ai-fix/2.x`, `ai-fix/3.x`, or `ai-fix/master` to select an existing branch
-explicitly. Create the corresponding labels before using them. The workflow
-opens a draft PR for code changes or posts an answer on the triggering issue.
-Tests for proposed changes run in PR CI.
-
-Install a dedicated GitHub App on this repository with **Contents**, **Issues**,
-and **Pull requests** set to read/write. Keep the app outside branch ruleset
-bypass lists. Set the repository Actions variable `CLAUDE_ISSUE_APP_CLIENT_ID`
-and secret `CLAUDE_ISSUE_APP_PRIVATE_KEY`. Claude still authenticates to
-Anthropic with `CLAUDE_CODE_OAUTH_TOKEN`.
-
 ## Backporting changes
 
 The [backport workflow](../.github/workflows/backport.yml) acts on verified
