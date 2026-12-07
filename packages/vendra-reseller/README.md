@@ -33,7 +33,7 @@ tenantless main account and starts a subscription on the selected plan.
 ```php
 use Misaf\VendraReseller\Actions\CreateResellerAction;
 
-$reseller = app(CreateResellerAction::class)->execute(
+['reseller' => $reseller] = app(CreateResellerAction::class)->execute(
     plan: $plan,
     email: 'user@acme.test',
     password: $password,

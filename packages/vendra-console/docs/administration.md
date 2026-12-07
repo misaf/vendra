@@ -108,9 +108,8 @@ counts every store per status and failed storefronts, and
 `Resellers\Widgets\ResellerSubscriptionOverview` counts resellers by subscription
 health and over-plan; each stat opens the list with the matching filter. The
 store view page shows `Misaf\VendraStore\Filament\Widgets\StorePlanUsage` for a
-store whose plan sets limits. The reseller view shows every column of the reseller
-list, and its user account section mirrors the user list (username, email,
-email verification, created and updated).
+store whose plan sets limits. The reseller view shows the main account's
+email, verification date, and timestamps.
 
 The console dashboard (`Filament\Pages\Dashboard`) lists its widgets by
 urgency. `NeedsAttention` shows only what a console user should act on — stores
@@ -162,10 +161,9 @@ takes a scheduled downgrade unless the stores have outgrown it (the modal says
 so and the renewal stays on the current plan), keeps the auto-renew choice, and
 continues from the old end date while within grace. The reseller table and
 overview show whether the active plan includes priority support, and the table
-filters by it. Like the user list, the table shows the main account's username,
-email and email verification (reusing `vendra-user`'s columns) and filters by
-them with a query builder over the `user` relationship. The
-`Credit wallet` row action records a payment the reseller made outside the
+filters by it. The table shows the main account's email and verification
+status and lets you filter by those fields. The `Credit wallet` row action
+records a payment the reseller made outside the
 platform through `Misaf\VendraReseller\Actions\CreditResellerWalletAction`
 (amount in minor units, a platform currency or one the reseller already
 holds, and a required note), and the reseller

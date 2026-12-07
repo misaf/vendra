@@ -46,7 +46,7 @@ per call, changing `app.url` at runtime does not move the panel.
 ```php
 use Misaf\VendraReseller\Actions\CreateResellerAction;
 
-$reseller = app(CreateResellerAction::class)->execute(
+['reseller' => $reseller] = app(CreateResellerAction::class)->execute(
     plan: $plan,
     email: 'user@acme.test',
     password: $password,
