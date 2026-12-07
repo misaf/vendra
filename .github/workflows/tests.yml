@@ -2,10 +2,9 @@ name: tests
 
 on:
   push:
-    branches:
-      - 1.x
-      - '*.x'
+    branches: [1.x]
   pull_request:
+    branches: [1.x]
 
 permissions:
   contents: read
@@ -48,16 +47,46 @@ jobs:
     name: tests
     uses: misaf/.github/.github/workflows/static-analysis.yml@93ce6a4e49ccc35f63ececdafb2ca5a04cd5e705 # master
 
+  lint:
+    # Keep the existing check name during rollout.
+    name: lint / lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP lint tools
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2, laravel/pint, composer-normalize:2.59.0
+          extensions: json, dom, curl, libxml, mbstring
+          coverage: none
+
+      - name: Check PHP style
+        run: pint --test
+
+      - name: Check Composer manifest formatting
+        shell: bash
+        run: |
+          find . -path '*/vendor' -prune -o -name composer.json -print0 |
+            while IFS= read -r -d '' manifest; do
+              composer-normalize normalize --dry-run "$manifest" || exit 1
+            done
+
   summary:
     name: Summary
     if: ${{ always() }}
-    needs: [tests, static-analysis]
+    needs: [tests, static-analysis, lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     env:
       TESTS: ${{ needs.tests.result }}
       STATIC_ANALYSIS: ${{ needs.static-analysis.result }}
+      LINT: ${{ needs.lint.result }}
     steps:
       - name: Require each CI job to pass
         shell: bash
@@ -67,8 +96,36 @@ jobs:
             printf '| Check | Result |\n| --- | --- |\n'
             printf '| Laravel tests | %s |\n' "$TESTS"
             printf '| PHPStan | %s |\n' "$STATIC_ANALYSIS"
+            printf '| Pint and Composer lint | %s |\n' "$LINT"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$TESTS" != success || "$STATIC_ANALYSIS" != success ]]; then
-            echo '::error::Laravel tests and PHPStan must both succeed.'
+          if [[ "$TESTS" != success || "$STATIC_ANALYSIS" != success || "$LINT" != success ]]; then
+            echo '::error::Laravel tests, PHPStan, and lint must all succeed.'
             exit 1
           fi
+
+  dependabot-auto-merge:
+    name: Merge Dependabot Actions updates
+    needs: summary
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+          github.event.pull_request.user.login == 'dependabot[bot]' &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Read Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Squash-merge the tested pull request head
+        if: >-
+          ${{ steps.metadata.outputs.package-ecosystem == 'github_actions' &&
+              contains(fromJSON('["version-update:semver-minor", "version-update:semver-patch"]'), steps.metadata.outputs.update-type) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          TESTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh pr merge --squash --match-head-commit "$TESTED_HEAD_SHA" "$PR_URL"
