@@ -12,17 +12,8 @@ Tenant-aware activity logging for Vendra applications.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- Livewire 4
-- Pest 4
-- Tailwind CSS 4
-- `awcodes/filament-badgeable-column`
-- `misaf/filament-jalali`
-- `misaf/vendra-support`
-- `spatie/laravel-activitylog`
-- `spatie/laravel-settings`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -45,7 +36,9 @@ Optional translations publish:
 php artisan vendor:publish --tag=vendra-activity-log-translations
 ```
 
-## Permissions
+## Usage
+
+### Permissions
 
 Seed activity log permissions for a tenant by ID or slug:
 
@@ -59,7 +52,7 @@ To run every activity log seeder:
 php artisan vendra-activity-log:seed {tenant} all
 ```
 
-## Usage
+### Record activity
 
 Use Spatie activity logging as usual:
 
@@ -73,14 +66,9 @@ activity()
 
 In Filament, logs are available on the `admin` panel.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-activity-log
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-activity-log`.
 
 ## License
 

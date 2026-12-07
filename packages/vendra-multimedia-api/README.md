@@ -18,7 +18,20 @@ and `counter-display` for 2400-pixel product photos. Media without these
 conversions continues to expose its original URL and existing conversion data.
 Localized alternative text is exposed in the `alt` map when available.
 
-## Customer uploads
+## Requirements
+
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
+
+## Installation
+
+```bash
+composer require misaf/vendra-multimedia-api
+```
+
+The service provider registers the resource and provider automatically.
+
+## Usage
 
 Use `POST /api/customer/media` with a multipart `file` part and the normal
 storefront customer authentication. The active tenant's customer can upload
@@ -30,29 +43,9 @@ authenticated customer in the active tenant. The original and its conversions
 are stored on the private local disk. The UUID can be passed as a media
 reference without giving another customer access to the file.
 
-## Requirements
+## Development checks
 
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-api`
-- `misaf/vendra-multimedia`
-
-## Installation
-
-```bash
-composer require misaf/vendra-multimedia-api
-```
-
-The service provider registers the resource and provider automatically.
-
-## Testing
-
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-multimedia-api
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-multimedia-api`.
 
 ## License
 

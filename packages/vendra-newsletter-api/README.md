@@ -1,6 +1,16 @@
 # Vendra Newsletter API
 
-Public newsletter subscriptions through API Platform. Requires PHP 8.4+, Laravel 13, `misaf/vendra-api`, `misaf/vendra-newsletter`, and `misaf/vendra-support`.
+Public newsletter subscriptions through API Platform.
+
+## Features
+
+- Public subscription endpoint with tenant-scoped writes.
+- Consistent response for new, repeat, and restored subscriptions.
+
+## Requirements
+
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -10,7 +20,7 @@ composer require misaf/vendra-newsletter-api
 
 The service provider is auto-discovered. Publish and run Newsletter's migrations when installing the domain package for the first time; this API package has no migrations.
 
-## Subscription
+## Usage
 
 ```http
 POST /api/marketing/newsletter-subscriptions
@@ -27,14 +37,10 @@ The host resolves the current tenant through the shared API middleware; the clie
 
 Use Newsletter's existing token-based web unsubscribe link to opt out. Newsletter management, sending, and scheduling remain in the domain package's admin UI.
 
-## Verification
+## Development checks
 
-Run from the monorepo host:
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-newsletter-api`.
 
-```bash
-composer test -- --testsuite=vendra-newsletter-api,vendra-newsletter
-composer stan
-vendor/bin/rector process packages/vendra-newsletter-api
-vendor/bin/pint --dirty --format agent
-git diff --check
-```
+## License
+
+MIT. See [LICENSE](LICENSE).

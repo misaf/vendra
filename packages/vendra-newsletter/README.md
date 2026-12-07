@@ -12,13 +12,8 @@ The newsletter status column is constrained to `NewsletterStatusEnum`.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- Livewire 4
-- Pest 4
-- Tailwind CSS 4
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -63,7 +58,7 @@ NewsletterSubscriber::query()->create([
 ]);
 ```
 
-## Configuration
+### Configuration
 
 `config/vendra-newsletter.php` controls the Filament panels, navigation group, and the queue/batch settings used when sending a newsletter:
 
@@ -72,7 +67,7 @@ NewsletterSubscriber::query()->create([
 - `queue.timeout` — batch fan-out job timeout (`NEWSLETTER_QUEUE_TIMEOUT`)
 - `queue.email_timeout` — per-recipient delivery job timeout (`NEWSLETTER_EMAIL_QUEUE_TIMEOUT`)
 
-## Filament
+### Filament
 
 Resources are available in the shared `Marketing` cluster on the `admin` panel:
 
@@ -81,14 +76,9 @@ Resources are available in the shared `Marketing` cluster on the `admin` panel:
 
 Demo seeders use bundled JSON fixtures in production and when their declared factory classes are unavailable. Local monorepo development continues to use factories when they are autoloadable.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-newsletter
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-newsletter`.
 
 ## License
 

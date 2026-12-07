@@ -1,13 +1,29 @@
 # Vendra Inquiry API
 
-API Platform resource for the Vendra Inquiry module: the storefront contact
-form.
+API Platform resource for sending storefront contact forms to Vendra Inquiry.
 
-## Endpoint
+## Features
 
 | Method | URI | Description |
 | --- | --- | --- |
-| `POST` | `/api/support/inquiries` | Send a contact enquiry to the studio |
+| `POST` | `/api/support/inquiries` | Send a contact enquiry to the store |
+
+## Requirements
+
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
+
+## Installation
+
+```bash
+composer require misaf/vendra-inquiry-api
+```
+
+The service provider registers the resources and processors automatically.
+
+## Usage
+
+Send a JSON body to `POST /api/support/inquiries`.
 
 ```json
 {
@@ -20,33 +36,14 @@ form.
 }
 ```
 
-Anyone may write to a shop, so the endpoint is unauthenticated and throttled to
-10 requests a minute. It answers `204`: an enquiry is inbox material for the
-studio, not a resource the sender reads back. The source and the sender's
-locale are taken from the request rather than the body, so neither can be
-spoofed. An `occasion` must be one of the store's occasion slugs
-(`Misaf\VendraInquiry\Settings\InquirySettings`); anything else answers `422`.
+The public endpoint accepts up to 10 requests a minute and returns HTTP 204
+on success. The source is always `storefront`. Omit `preferredLocale` to use
+the request's preferred language. An optional `occasion` must match one of
+the store's configured slugs. Invalid input returns HTTP 422.
 
-## Requirements
+## Development checks
 
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-api`
-- `misaf/vendra-inquiry`
-
-## Installation
-
-```bash
-composer require misaf/vendra-inquiry-api
-```
-
-The service provider registers the resources and processors automatically.
-
-## Testing
-
-```bash
-php artisan test --compact --testsuite=vendra-inquiry-api
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-inquiry-api`.
 
 ## License
 

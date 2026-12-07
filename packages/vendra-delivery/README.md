@@ -15,10 +15,8 @@ the scheduled delivery attached to a placed order.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- `misaf/vendra-support`, `misaf/vendra-order`, `misaf/vendra-address`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -35,7 +33,7 @@ php artisan vendor:publish --tag=vendra-delivery-config
 php artisan vendor:publish --tag=vendra-delivery-translations
 ```
 
-## Pricing a pin
+## Usage
 
 ```php
 use Misaf\VendraDelivery\Actions\ScheduleDeliveryAction;
@@ -63,12 +61,9 @@ UI. The calendar rules, how far ahead customers may book and the same-day
 cutoff hour, are store settings (`Settings\DeliverySettings`) edited on the
 delivery settings page.
 
-## Testing
+## Development checks
 
-```bash
-php artisan test --compact --testsuite=vendra-delivery
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-delivery`.
 
 ## License
 
