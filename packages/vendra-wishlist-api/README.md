@@ -3,7 +3,7 @@
 API Platform resources for the Vendra Wishlist module: customers read their own
 lists and toggle the heart on a product card.
 
-## Endpoints
+## Features
 
 | Method | URI | Description |
 | --- | --- | --- |
@@ -14,7 +14,22 @@ lists and toggle the heart on a product card.
 
 All operations require `auth:sanctum`.
 
-## Saving
+## Requirements
+
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
+
+## Installation
+
+```bash
+composer require misaf/vendra-wishlist-api
+```
+
+The service provider registers the resources and processors automatically.
+
+## Usage
+
+Send the product identifier to `POST /api/customers/saved-items`.
 
 ```json
 { "sellableType": "product", "sellableId": 12 }
@@ -27,27 +42,9 @@ round trip. Saving twice is not an error and does not duplicate the row.
 An identifier that belongs to somebody else's list is indistinguishable from
 one that does not exist: both answer `404`.
 
-## Requirements
+## Development checks
 
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-api`
-- `misaf/vendra-product`
-- `misaf/vendra-wishlist`
-
-## Installation
-
-```bash
-composer require misaf/vendra-wishlist-api
-```
-
-The service provider registers the resources and processors automatically.
-
-## Testing
-
-```bash
-php artisan test --compact --testsuite=vendra-wishlist-api
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-wishlist-api`.
 
 ## License
 
