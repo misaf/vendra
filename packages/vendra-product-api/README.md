@@ -9,16 +9,10 @@ Read-only API Platform resources for the Vendra product catalog.
 - `GET /api/catalog/product-prices`
 - Read-only category, pricing, multimedia, and optional attribute-value relationships
 
-Dedicated DTO resources expose translated catalog data and stable references for groups, prices, multimedia, and optional attribute options. Providers own Eloquent querying, filters, and pagination.
-
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-api`
-- `misaf/vendra-multimedia-api`
-- `misaf/vendra-product`
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -28,14 +22,17 @@ composer require misaf/vendra-product-api
 
 The service provider registers the resources and provider automatically.
 
-## Testing
+## Usage
 
-Run the package checks from the project root:
+Use `GET /api/catalog/products` for the public catalog and
+`GET /api/catalog/products/{id}` for a product. Use
+`GET /api/catalog/product-prices` to read prices for the catalog. Responses
+include translated data and stable references for categories, prices,
+multimedia, and optional attribute values.
 
-```bash
-php artisan test --compact --testsuite=vendra-product-api
-composer stan
-```
+## Development checks
+
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-product-api`.
 
 ## License
 

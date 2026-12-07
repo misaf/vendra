@@ -10,14 +10,8 @@ Tenant-aware custom page management for Vendra applications.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- Livewire 4
-- Pest 4
-- Tailwind CSS 4
-- `misaf/vendra-multimedia`
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -75,7 +69,7 @@ $pages = CustomPage::query()
     ->get();
 ```
 
-## Filament
+### Filament
 
 Resources are available in the shared `Content` cluster on the `admin` panel:
 
@@ -84,14 +78,9 @@ Resources are available in the shared `Content` cluster on the `admin` panel:
 
 Demo seeders use bundled JSON fixtures in production and when their declared factory classes are unavailable. Local monorepo development continues to use factories when they are autoloadable.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-custom-page
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-custom-page`.
 
 ## License
 

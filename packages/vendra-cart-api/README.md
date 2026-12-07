@@ -10,10 +10,8 @@ Authenticated API Platform resources for tenant-scoped Vendra carts.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-api`
-- `misaf/vendra-cart`
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -21,18 +19,18 @@ Authenticated API Platform resources for tenant-scoped Vendra carts.
 composer require misaf/vendra-cart-api
 ```
 
+## Usage
+
+Send an authenticated `GET /api/sales/carts` request for the current owner’s
+carts. Cart lines are embedded in each cart response.
+
 The package registers `/api/sales/carts`. Cart lines are embedded DTOs rather
 than standalone resources. Sanctum authentication, the resource policy, owner
 query constraints, and the domain model's tenant scope protect every operation.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-cart-api
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-cart-api`.
 
 ## License
 
