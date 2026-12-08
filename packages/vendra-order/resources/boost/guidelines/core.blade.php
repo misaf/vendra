@@ -2,18 +2,6 @@
 
 The `misaf/vendra-order` package owns placed orders, their immutable line snapshots, cart-to-order conversion, the order lifecycle, and the Filament administration UI for inspecting and progressing orders.
 
-### Translatable Persistence
-
-- Making a persisted model field translatable is an explicit domain choice unless this package already requires it.
-- Every field listed in a model's `$translatable` array must definitely use a JSON database column. Keep its model traits/casts, factories, validation, Filament locale UI, API serialization, and tests translation-aware.
-- A field not listed in `$translatable` must use the appropriate scalar database type and must not use Spatie Translatable, translatable slug traits, locale switchers, translated callbacks, or translation-shaped array data.
-
-### Vendra Transitive API Policy
-
-- Treat a Vendra dependency intentionally exposed through the public API of a directly required Vendra platform package as part of the supported public contract of that package.
-- Do not add a redundant direct Composer requirement solely because source code imports a type from that exposed dependency.
-- Apply this only to Vendra platform packages listed under `require`; never extend it to `require-dev`, `suggest`, incidental implementation dependencies, or third-party packages. Removing or replacing an exposed dependency is a breaking change; keep `self.version` alignment across the Vendra package graph.
-
 - Register every table whose migration calls `TenantSchema::addTenantColumn()` with `TenantTableRegistry` in this package's service provider, preserving configured table names and connections, so `vendra-tenant:enable {tenant}` can retrofit schemas migrated before tenancy was enabled.
 - Store rules a store administrator may change (the order number prefix) live in `Settings\OrderSettings` (group `order`, tenant repository), registered with `RegistersSettings` in the service provider and seeded as the platform default by `database/settings`. `Filament\Pages\ManageOrderSettings` edits them in the admin System cluster; read them with `resolve(OrderSettings::class)`, never from config. The class implements `ShouldLogActivity`, so each change is logged with its old and new values.
 
@@ -27,7 +15,6 @@ The `misaf/vendra-order` package owns placed orders, their immutable line snapsh
 - Every cancellation, including `Order::cancel()`, runs `States\CancelOrderTransition`, which locks the order and dispatches `Events\OrderCancelled` inside its transaction (not after commit) so stock listeners share the outcome. Never assign `Cancelled` to the status directly. `stock_deducted`, set through `PlaceOrderAction`'s `stockDeducted`, tells listeners the order holds stock.
 - Treat placed orders as financial records: lines, amounts, and currency codes are written once by `PlaceOrderAction` and never edited afterwards. `OrderLinePolicy` denies create, update, and delete.
 - Keep `OrderResource` in the shared `SalesCluster` under `src/Filament/Clusters/Resources`, with forms in `Schemas`, tables in `Tables`, lifecycle buttons in `Actions`, and lines exposed through the read-only relation manager.
-- Keep the complete resource tree under `src/Filament/Clusters/Resources/`, use the matching `Misaf\VendraOrder\Filament\Clusters\Resources` namespace, and keep plugin registration aligned. Any future resource without a `$cluster` must instead live under `src/Filament/Resources/`.
 - Keep `OrderResource` ungrouped and assign `$navigationSort` from `NavigationPriority::Orders`; never hardcode numeric resource sort values.
 - Provide separate singular and plural resource labels in `en`, `de`, and `fa`: model labels use the singular key, while navigation and plural model labels use the plural key. Keep navigation labels at 24 characters or fewer.
 - Display resolved customer records through a human-readable label (`username`, `name`, or `email`) and eager-load the polymorphic customer instead of exposing raw morph type and ID columns.

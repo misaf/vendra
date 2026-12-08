@@ -7,24 +7,11 @@ description: "Create, modify, review, or test the Vendra Transaction package in 
 
 ## Workflow
 
-- Inspect `composer.json`, sibling files, and existing tests before changing the package.
-- Use Laravel Boost `application-info` and `search-docs` before code changes.
+- Read this package's `resources/boost/guidelines/core.blade.php` in the package checkout or installed Composer package.
+- Use Boost `application-info` and `search-docs` when available. Otherwise, inspect Composer metadata, installed source and existing tests.
 - Apply `laravel-best-practices` to Laravel PHP and `pest-testing` whenever tests change.
 - Apply `tailwindcss-development` only when changing Blade markup or Tailwind classes.
-- Keep changes inside this package's boundary and preserve its public contracts.
 - Add or update focused Pest coverage, then run `php artisan test --compact --testsuite=vendra-transaction` and `composer stan`.
-
-## Translatable Persistence
-
-- Making a persisted model field translatable is an explicit domain choice unless this package already requires it.
-- Every field listed in a model's `$translatable` array must definitely use a JSON database column. Keep its model traits/casts, factories, validation, Filament locale UI, API serialization, and tests translation-aware.
-- A field not listed in `$translatable` must use the appropriate scalar database type and must not use Spatie Translatable, translatable slug traits, locale switchers, translated callbacks, or translation-shaped array data.
-
-## Vendra Transitive API Policy
-
-- Treat a Vendra dependency intentionally exposed through the public API of a directly required Vendra platform package as part of the supported public contract of that package.
-- Do not add a redundant direct Composer requirement solely because source code imports a type from that exposed dependency.
-- Apply this only to Vendra platform packages listed under `require`; never extend it to `require-dev`, `suggest`, incidental implementation dependencies, or third-party packages. Removing or replacing an exposed dependency is a breaking change; keep `self.version` alignment across the Vendra package graph.
 
 - Register every table whose migration calls `TenantSchema::addTenantColumn()` with `TenantTableRegistry` in this package's service provider, preserving configured table names and connections, so `vendra-tenant:enable {tenant}` can retrofit schemas migrated before tenancy was enabled — except tables where a null tenant id is a legitimate end state, which this package's ledger tables now are (see Module Boundary).
 
@@ -34,7 +21,6 @@ Treat `packages/vendra-transaction` as the source of the wallet/ledger financial
 
 - Use namespace `Misaf\VendraTransaction`.
 - Keep domain models, factories, policies, states, services, events, exceptions, console commands, Filament classes, migrations, translations, and tests inside this module.
-- Keep cross-module dependencies explicit in `composer.json`; do not introduce a dependency without approval. Production depends on `misaf/vendra-multimedia` and `misaf/vendra-support`. `misaf/vendra-currency` is an optional provider listed in `suggest` and used only for package development under `require-dev`; production code must never import it. Never import `Misaf\VendraUser` or `Misaf\VendraTenant`.
 
 ## Domain Standards
 
@@ -49,7 +35,6 @@ The ledger is the single source of balance truth.
 - Resolve currency defaults and options through Support's `CurrencyIntegration`; persist only scalar `currency_code` values. The null resolver keeps the module functional without `misaf/vendra-currency`, while an installed provider supplies managed active/default currencies.
 - Gateways are admin-managed labels: translatable `name`/`description`, scalar `slug` (lookup key; internal slug is `TransactionGatewayRegistry::INTERNAL_GATEWAY_SLUG`), media logo, sortable position. No payment-processing logic here.
 - Keep the module tenant-agnostic (`BelongsToTenant`, `TenantSchema`); never reference `Misaf\VendraTenant`. `transaction_gateways`, `wallets` and `transactions` carry a nullable tenant id: a null tenant is the platform ledger (tenantless reseller wallets and the platform internal gateway seeded by `Database\Seeders\PlatformGatewaySeeder`), kept unique by the `platform_*_guard` virtual columns. They are therefore not registered with `TenantTableRegistry`, whose retrofit would backfill and force NOT NULL. Outside a tenant, `TransactionGatewayRegistry` resolves only tenantless gateways, never another tenant's by slug.
-- Tag-consuming models must use `Misaf\VendraSupport\Capabilities\HasOptionalTags` as the single source of their `tags()` relationship and pivot metadata. Keep the package tag-agnostic: define a stable package-owned tag type, use `TagIntegration` for availability and UI integration, never import the concrete Vendra Tagger model/provider or define the relationship through Spatie `HasTags`, and list Tagger only under Composer `suggest`.
 
 ## Filament Standards
 

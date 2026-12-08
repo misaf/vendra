@@ -1,22 +1,30 @@
 ---
 paths:
+  - 'app/Models/**'
   - 'packages/*/src/Models/**'
+  - 'packages/*/src/Observers/**'
+  - '**/database/migrations/**'
 ---
 
-# Models
+# Models and migrations
 
-## Configure models with PHP attributes, not properties
-Declare model configuration with PHP attributes — `#[Fillable([...])]`, `#[Hidden([...])]`, `#[ObservedBy([...])]`, `#[UseFactory(...)]` — instead of the `$fillable`, `$hidden`, `$guarded` properties.
-Every model carries a full `@property` docblock covering its columns and casts.
-Tenant-scoped models use the `Misaf\VendraSupport\Tenancy\BelongsToTenant` trait, which stamps, casts, hides and scopes the tenant foreign key for them — the column name comes from `vendra-tenant.foreign_key` (`tenant_id` in Vendra), never from the model. Store-owned records are the exception: they carry `store_id` instead. `StoreDomain` also uses `Misaf\VendraStore\Concerns\BelongsToStore`, which adds a global `StoreScope`. `StorefrontDeployment` deliberately does not — the fleet-wide commands (`vendra-store:reconcile`, `:redeploy`, `:retry-failed`, `:status`) sweep every store's deployments, and a global store scope would hide all but the current one.
+Use model configuration attributes such as `#[Fillable]`, `#[Hidden]`, `#[ObservedBy]` and `#[UseFactory]`. Document columns and casts with `@property`.
 
-## Lifecycle logic lives in an observer; `booted()` is only for self-attribute defaults
-A `booted()` closure may set a default on the model being saved — a token, an expiry — and nothing else. Anything that writes another record, enforces an invariant by throwing, cascades a delete, or needs a collaborator goes in an `Observers/` class wired with `#[ObservedBy([...])]`, where it is testable, discoverable from the model's attributes, and able to take constructor injection.
+Use `Misaf\VendraSupport\Tenancy\BelongsToTenant` for domain rows scoped to a tenant. It stamps, casts, hides and scopes the configured foreign key. See the Store package guidelines for records that describe a Store directly. Register each table created with `TenantSchema::addTenantColumn()` in `TenantTableRegistry`, preserving custom table names and connections for tenancy retrofits.
 
-Observer methods a model's own logic drives must be `public`: a private method is reachable from a same-class `booted()` closure but not from an observer.
+Use `booted()` for defaults on the model being saved. Put guards, cascades and writes to other records in attribute-registered observers. Model methods called by observers must be public. Document whether each observer runs synchronously or on the queue.
 
-Pick queued vs synchronous deliberately, and say which in the class docblock:
-- **Synchronous** (plain class) is required for `creating`/`saving` (they mutate before the write), for guards that throw to abort, for `forceDeleting` (the related rows are about to disappear), and for anything reading `wasChanged()` or `isForceDeleting()` — that state does not survive serialization.
-- **Queued** (`implements ShouldQueue`, `$afterCommit = true`) suits after-the-fact cleanup such as a `deleted` cascade.
+- Run pre-write hooks, deletion guards and hooks reading `wasChanged()` or `isForceDeleting()` synchronously.
+- Use queued observers with `$afterCommit = true` for cleanup that can run after commit. Split observers when they need different timing.
 
-When a model needs both, register two observers rather than forcing one to be synchronous — see `Product`, which pairs the queued `ProductObserver` with the synchronous `ProductLifecycleObserver`.
+## Translatable Persistence
+
+- Making a persisted model field translatable is an explicit domain choice unless this package already requires it.
+- Every field listed in a model's `$translatable` array must use a JSON database column. Keep its model traits/casts, factories, validation, Filament locale UI, API serialization, and tests translation-aware.
+- A field not listed in `$translatable` must use the appropriate scalar database type and must not use Spatie Translatable, translatable slug traits, locale switchers, translated callbacks, or translation-shaped array data.
+
+## is_default vs is_primary designation flags
+Name a "one of many" designation flag with the `is_` prefix, never bare `default`/`primary`: both are reserved words in MySQL, and bare names would clash with `primary()`/`default()` scopes. Plain state booleans stay bare (`active`, `in_stock`).
+- `is_default`: the fallback the system picks when nothing is chosen (currency, language, transaction gateway, plan, wishlist, user profile, address). Use the IsDefault* support components; enforce a tenant-wide default among `active` rows with MaintainsSingleActiveDefault and a per-owner one (address, user profile) with MaintainsSingleFlagPerOwner.
+- `is_primary`: the canonical one among an owner's own identifiers, where the others remain valid and in use (store domain, phone number). Use the IsPrimary* support components and MaintainsSingleFlagPerOwner.
+Enforce one per owner in both cases.
