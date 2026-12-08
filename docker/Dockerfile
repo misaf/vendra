@@ -57,13 +57,16 @@ RUN --mount=type=cache,target=/root/.composer/cache \
 
 # ---------------------------------------------------------------------------
 
-FROM node:22-alpine AS assets
+FROM node:24-alpine AS assets
 
 WORKDIR /app
 
 # Tailwind scans blade templates in app/, packages/, and vendor/, so the
 # asset build needs the composer-installed tree, not just resources/.
 COPY --from=vendor /app /app
+
+RUN test "$(node -p 'process.versions.node.split(".")[0]')" = "$(cat .nvmrc)" || \
+    { echo "The Docker asset stage must use the Node.js major from .nvmrc." >&2; exit 1; }
 
 RUN npm ci --ignore-scripts && npm run build
 
