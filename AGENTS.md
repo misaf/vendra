@@ -3,9 +3,9 @@
 Read [.ai/project-context.md](.ai/project-context.md) for the application and package boundaries.
 Before planning or editing, read every applicable rule in [.ai/rules/index.md](.ai/rules/index.md).
 
-For package work, read the owning package's `resources/boost/guidelines/` and relevant
-`resources/boost/skills/*/SKILL.md` under `packages/`. These sources work in a checkout
-without Boost MCP or agent-specific skill installation.
+For package work, read the relevant `resources/boost/skills/*/SKILL.md` in the owning
+package. When editing guidance, update the package source and regenerate `AGENTS.md`
+with Boost.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md#maintain-ai-guidance) for the Laravel Boost refresh
 workflow. Keep handwritten guidance outside the generated block.
