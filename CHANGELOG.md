@@ -1,17 +1,20 @@
 # Changelog
 
-## Unreleased
+## v2.0.1 - 2026-12-08
 
 ### Fixed
 
-- Installed Git in the Docker vendor stage so Composer source dependencies can be fetched during image builds. [#139](https://github.com/misaf/vendra/pull/139)
+- Install Git in the Docker vendor stage so Composer can fetch source-only dependencies. [#139](https://github.com/misaf/vendra/pull/139)
+- Use Node.js 24 for Docker frontend assets and run the locked npm install and production build in CI. [#231](https://github.com/misaf/vendra/pull/231)
+- Reserve the shared Docker `latest` tag for stable 3.x releases while preserving version-specific images. [#232](https://github.com/misaf/vendra/pull/232)
 
 ### Maintenance
 
-- Enabled push-triggered backports that verify the upstream merge and documented how to verify a labeled backport. [#142](https://github.com/misaf/vendra/pull/142), [#144](https://github.com/misaf/vendra/pull/144)
-- Shortened automatic backport pull request titles to use the target branch as the prefix. [#150](https://github.com/misaf/vendra/pull/150)
+- Run container validation on pushes to this branch. [#230](https://github.com/misaf/vendra/pull/230)
+- Publish split packages to the 2.x branches. [#156](https://github.com/misaf/vendra/pull/156)
+- Retire outbound backports to the end-of-life 1.x line. [#216](https://github.com/misaf/vendra/pull/216), [#219](https://github.com/misaf/vendra/pull/219)
 
-[Compare v2.0.0 with 2.x](https://github.com/misaf/vendra/compare/v2.0.0...2.x)
+[Compare v2.0.0 with v2.0.1](https://github.com/misaf/vendra/compare/v2.0.0...v2.0.1)
 
 ## v2.0.0 - 2026-12-05
 
