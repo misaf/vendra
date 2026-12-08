@@ -3,8 +3,9 @@ name: Validate application container
 on:
   pull_request:
   push:
-    branches:
-      - 1.x
+    # Validate branch pushes, including future release branches. Tag pushes
+    # are handled by the release workflows.
+    branches: ['**']
 
 jobs:
   entrypoint:
