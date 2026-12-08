@@ -10,16 +10,10 @@ Tenant-aware FAQ management for Vendra applications.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- Livewire 4
-- Pest 4
-- Tailwind CSS 4
-- `misaf/vendra-multimedia`
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
-Optional:
+Optional integrations
 
 - `misaf/vendra-tagger` — enables assigning `faq`-typed tags through the shared Support resolver
 
@@ -41,7 +35,10 @@ The service provider and Filament plugin are auto-registered.
 
 ## Usage
 
-Create an FAQ category:
+Use **FAQ Categories** and **FAQs** in the Filament Content cluster. With
+Tagger installed, FAQ forms and tables expose tags of type `faq`.
+
+Create a category in code.
 
 ```php
 use Misaf\VendraFaq\Models\FaqCategory;
@@ -55,7 +52,7 @@ $category = FaqCategory::query()->create([
 ]);
 ```
 
-Create an FAQ:
+Create a question and answer in that category.
 
 ```php
 use Misaf\VendraFaq\Models\Faq;
@@ -70,42 +67,12 @@ Faq::query()->create([
 ]);
 ```
 
-Load FAQs with their category:
+Use `Faq::query()->with('faqCategory')` to load questions with their categories.
+The demo seeder uses bundled fixtures when model factories are unavailable.
 
-```php
-$faqs = Faq::query()
-    ->with('faqCategory')
-    ->where('active', true)
-    ->get();
-```
+## Development checks
 
-When Tagger is installed, FAQ forms and tables expose tags automatically. Create tags with the reserved `faq` type:
-
-```php
-use Misaf\VendraTagger\Models\Tagger;
-
-Tagger::findOrCreate('Account', type: 'faq', locale: 'en');
-```
-
-FAQ imports neither Vendra Tagger nor Spatie Tags.
-
-## Filament
-
-Resources are available in the shared `Content` cluster on the `admin` panel:
-
-- FAQ Categories
-- FAQs
-
-Demo seeders use bundled JSON fixtures in production and when their declared factory classes are unavailable. Local monorepo development continues to use factories when they are autoloadable.
-
-## Testing
-
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-faq
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-faq`.
 
 ## License
 

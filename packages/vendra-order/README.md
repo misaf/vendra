@@ -18,10 +18,8 @@ administration, and permission seeding.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Filament 5
-- `misaf/vendra-support`, `misaf/vendra-cart`, `misaf/vendra-transaction`
+PHP 8.4+ and Laravel 13, with Filament 5 for panel integration.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -52,7 +50,7 @@ that returns stock commits or rolls back with the cancellation. Pass
 lines; the order's `stock_deducted` flag tells listeners there is stock to
 return.
 
-## Placing an order
+## Usage
 
 The module never reads the catalog. Callers price the lines and hand the action
 ready-made drafts, so the order stores a snapshot that survives later catalog
@@ -81,14 +79,9 @@ $order = app(PlaceOrderAction::class)->execute(
 
 Cart conversion locks and rechecks the persisted cart before creating an order. Empty or already consumed carts are rejected, including stale model instances. The cart token can be reused after adding new items.
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-order
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-order`.
 
 ## License
 

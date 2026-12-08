@@ -5,7 +5,7 @@ orders and convert their cart into one through a single checkout operation.
 
 Cancellation stock restoration belongs to `Misaf\VendraOrder\Listeners\RestockCancelledOrder`, using the shared `StockRestorer` contract and Product’s adapter. This API package does not register a stock listener. Cancellation works with Order and Product installed even when Order API is absent.
 
-## Endpoints
+## Features
 
 | Method | URI | Description |
 | --- | --- | --- |
@@ -15,7 +15,25 @@ Cancellation stock restoration belongs to `Misaf\VendraOrder\Listeners\RestockCa
 
 All operations require `auth:sanctum`.
 
-## Checkout
+## Requirements
+
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
+
+## Installation
+
+```bash
+composer require misaf/vendra-order-api
+php artisan vendor:publish --tag=vendra-order-api-migrations
+php artisan migrate
+```
+
+The service provider registers the resources and processors automatically.
+The Vendra monorepo already includes the checkout migration.
+
+## Usage
+
+### Checkout
 
 Send an optional `Idempotency-Key` header and reuse it with the same checkout
 payload when retrying an uncertain submission. Keys are scoped to the current
@@ -49,33 +67,13 @@ refused rather than charged a guessed fee. Without a pin the order is placed
 with a zero delivery amount and nothing is scheduled. `addressId` must belong
 to one of the caller's own profiles.
 
-## Requirements
-
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-api`
-- `misaf/vendra-delivery`
-- `misaf/vendra-order`
-- `misaf/vendra-product`
-
-## Installation
-
-```bash
-composer require misaf/vendra-order-api
-php artisan vendor:publish --tag=vendra-order-api-migrations
-php artisan migrate
-```
-
-The service provider registers the resources and processors automatically.
-The Vendra monorepo already includes the checkout migration.
+### Checkout and stock
 
 Checkout locks the cart before loading its current items and commits the order, cart clearing, and delivery together. Invalid delivery slots, addresses, or booking dates leave the cart intact. Products must belong to an active category, matching catalog visibility; eligibility and unit prices come from `ProductPurchaseQuoter` in `vendra-product`, which loads the whole cart's products in one query. Checkout then takes the ordered stock through `DeductProductStockAction` in the same transaction, refusing the cart with `out_of_stock` if another checkout took it first, and records `stock_deducted` on the order. `Misaf\VendraOrder\Listeners\RestockCancelledOrder` returns the stock through the shared `StockRestorer` contract when the order is cancelled, only for orders with that flag, and clears it afterwards; this listener is registered by Order, independently of the API.
 
-## Testing
+## Development checks
 
-```bash
-php artisan test --compact --testsuite=vendra-order-api
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-order-api`.
 
 ## License
 
