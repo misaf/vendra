@@ -2,18 +2,6 @@
 
 The `misaf/vendra-cart` package owns temporary shopping selections before checkout and the Filament administration UI for inspecting carts and their items.
 
-### Translatable Persistence
-
-- Making a persisted model field translatable is an explicit domain choice unless this package already requires it.
-- Every field listed in a model's `$translatable` array must definitely use a JSON database column. Keep its model traits/casts, factories, validation, Filament locale UI, API serialization, and tests translation-aware.
-- A field not listed in `$translatable` must use the appropriate scalar database type and must not use Spatie Translatable, translatable slug traits, locale switchers, translated callbacks, or translation-shaped array data.
-
-### Vendra Transitive API Policy
-
-- Treat a Vendra dependency intentionally exposed through the public API of a directly required Vendra platform package as part of the supported public contract of that package.
-- Do not add a redundant direct Composer requirement solely because source code imports a type from that exposed dependency.
-- Apply this only to Vendra platform packages listed under `require`; never extend it to `require-dev`, `suggest`, incidental implementation dependencies, or third-party packages. Removing or replacing an exposed dependency is a breaking change; keep `self.version` alignment across the Vendra package graph.
-
 - Register every table whose migration calls `TenantSchema::addTenantColumn()` with `TenantTableRegistry` in this package's service provider, preserving configured table names and connections, so `vendra-tenant:enable {tenant}` can retrofit schemas migrated before tenancy was enabled.
 - Store rules a store administrator may change (how many days a new cart lives, or null for no expiry) live in `Settings\CartSettings` (group `cart`, tenant repository), registered with `RegistersSettings` in the service provider and seeded as the platform default by `database/settings`. `Filament\Pages\ManageCartSettings` edits them in the admin System cluster; read them with `resolve(CartSettings::class)`, never from config. The class implements `ShouldLogActivity`, so each change is logged with its old and new values.
 
@@ -25,7 +13,6 @@ The `misaf/vendra-cart` package owns temporary shopping selections before checko
 - Preserve the unique cart-item identity of `cart_id`, `sellable_type`, and `sellable_id`. Adding the same sellable should change quantity rather than create duplicate rows.
 - Treat carts as temporary state. Keep expiration explicit and avoid turning carts into orders, payments, stock reservations, or immutable pricing snapshots; those concerns belong to checkout/order modules.
 - Keep `CartResource` in the shared `SalesCluster` under `src/Filament/Clusters/Resources`, with forms in `Schemas`, tables in `Tables`, and items managed through the cart relation manager. The administration UI may inspect and delete carts/items but must not edit external sellables.
-- Keep the complete resource tree under `src/Filament/Clusters/Resources/`, use the matching `Misaf\VendraCart\Filament\Clusters\Resources` namespace, and keep plugin registration aligned. Any future resource without a `$cluster` must instead live under `src/Filament/Resources/`.
 - Keep `CartResource` ungrouped and assign `$navigationSort` from `NavigationPriority::Carts`; never hardcode numeric resource sort values.
 - Provide separate singular and plural resource labels in `en`, `de`, and `fa`: model labels use the singular key, while navigation and plural model labels use the plural key. Keep navigation labels at 24 characters or fewer.
 - Display resolved owner records through a human-readable label (`username`, `name`, or `email`) and eager-load the polymorphic owner instead of exposing raw morph type and ID columns.

@@ -29,6 +29,41 @@ If provider discovery is stale, run `php artisan package:discover`. Clear
 cached configuration with `php artisan config:clear`. Use `npm run dev` or
 `npm run build` for frontend changes.
 
+## Maintain AI guidance
+
+Use [project context](.ai/project-context.md) for the architecture overview and
+[shared rules](.ai/rules/index.md) for conventions that apply across the
+monorepo. Package architecture and public contracts belong in that package's
+`resources/boost/guidelines/`. Put task steps and verification in its
+`resources/boost/skills/`. Both directories travel with the package when it is
+split. In an installed package, read them under `vendor/misaf/vendra-<name>/`.
+Boost discovers resources for direct dependencies. When MCP or agent skill
+installation is unavailable, read the files directly and use the local source,
+Composer metadata and tests.
+
+After installing Composer dependencies, set up Boost once:
+
+```bash
+php artisan boost:install --guidelines --skills
+```
+
+For the committed baseline, select all `misaf/vendra-*` packages and Codex
+(the agent that writes `AGENTS.md`). Boost stores these selections in local
+`boost.json`. Use `php artisan boost:list-skills` to check package skill
+discovery. After changing rule paths, package resources or Boost dependencies,
+refresh from the monorepo root:
+
+```bash
+php artisan boost:index-rules
+php artisan boost:update --no-interaction --no-discover
+git diff -- AGENTS.md .ai/rules/index.md
+```
+
+If the package set changes, rerun `boost:install` to update the selection before
+refreshing. Review and commit the complete generated block in `AGENTS.md`
+with its sources. Keep personal Boost configuration and generated agent skill
+directories local.
+
 ## Choose a target branch
 
 Use the default release branch for compatible fixes, the affected release

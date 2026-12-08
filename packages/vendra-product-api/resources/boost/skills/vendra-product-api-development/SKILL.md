@@ -7,24 +7,11 @@ description: "Create, modify, review, or test the Vendra Product API module in p
 
 ## Workflow
 
-- Inspect `composer.json`, sibling files, and existing tests before changing the package.
-- Use Laravel Boost `application-info` and `search-docs` before code changes.
+- Read this package's `resources/boost/guidelines/core.blade.php` in the package checkout or installed Composer package.
+- Use Boost `application-info` and `search-docs` when available. Otherwise, inspect Composer metadata, installed source and existing tests.
 - Apply `laravel-best-practices` to Laravel PHP and `pest-testing` whenever tests change.
 - Apply `tailwindcss-development` only when changing Blade markup or Tailwind classes.
-- Keep changes inside this package's boundary and preserve its public contracts.
 - Add or update focused Pest coverage, then run `php artisan test --compact --testsuite=vendra-product-api` and `composer stan`.
-
-## Translatable Persistence
-
-- Making a persisted model field translatable is an explicit domain choice unless this package already requires it.
-- Every field listed in a model's `$translatable` array must definitely use a JSON database column. Keep its model traits/casts, factories, validation, Filament locale UI, API serialization, and tests translation-aware.
-- A field not listed in `$translatable` must use the appropriate scalar database type and must not use Spatie Translatable, translatable slug traits, locale switchers, translated callbacks, or translation-shaped array data.
-
-## Vendra Transitive API Policy
-
-- Treat a Vendra dependency intentionally exposed through the public API of a directly required Vendra platform package as part of the supported public contract of that package.
-- Do not add a redundant direct Composer requirement solely because source code imports a type from that exposed dependency.
-- Apply this only to Vendra platform packages listed under `require`; never extend it to `require-dev`, `suggest`, incidental implementation dependencies, or third-party packages. Removing or replacing an exposed dependency is a breaking change; keep `self.version` alignment across the Vendra package graph.
 
 ## Module Boundary
 
@@ -80,12 +67,8 @@ Keep package bootstrapping minimal and predictable.
 
 Use Pest tests to protect API contracts.
 
-- Keep tests purposeful and prevent unnecessary ones: cover behavior, contracts, and edge cases — not framework internals or trivially typed code. Do not duplicate coverage a focused test already proves, and do not add throwaway verification scripts (or `tinker`) when a test fits.
 - Add tests for every new resource operation and its query parameters.
 - Add tests when resource shape, `shortName`, or URI paths change.
 - Add tests when query parameters, filters, or pagination change.
 - Keep Pest architecture tests in `tests/ArchTest.php`: the `php`, `security`, and `laravel` presets, plus an expectation that the module stays tenant-agnostic, e.g. `arch()->expect('Misaf\VendraProductApi')->not->toUse('Misaf\VendraTenant')`. The API module may depend on `Misaf\VendraProduct`, but not on any concrete tenant provider.
 - Run checks from the host app: `php artisan test --compact --testsuite=vendra-product-api` and `composer stan`.
-- If PHP files changed, run Pint for the touched code: `vendor/bin/pint --dirty --format agent` from the host app.
-
-- Use the category name translations as fallback alt text for embedded category media. Preserve any supplied localized alt text from the asset.
