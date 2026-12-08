@@ -5,6 +5,17 @@ management. This Composer monorepo contains the host application and its
 packages. The host includes a store administration panel, a cross-tenant
 platform console, a reseller panel, and APIs for storefront clients.
 
+## Version support
+
+Vendra `1.x` reached end of support on December 8, 2026.
+[`v1.12.3`](https://github.com/misaf/vendra/releases/tag/v1.12.3) is the
+final 1.x release. The branch and published tags remain available for
+reference, but 1.x no longer receives bug fixes, security updates, or backports.
+
+To upgrade, review the [2.0 release notes](https://github.com/misaf/vendra/releases/tag/v2.0.0)
+and the [3.0 upgrade notes](CHANGELOG.md). Back up your database and test the
+upgrade from your deployed version in staging before upgrading production.
+
 ## Requirements
 
 - PHP 8.4+ and Composer
