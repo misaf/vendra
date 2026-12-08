@@ -7,26 +7,11 @@ description: "Create, modify, review, or test the Vendra Newsletter domain/admin
 
 ## Workflow
 
-- Inspect `composer.json`, sibling files, and existing tests before changing the package.
-- Use Laravel Boost `application-info` and `search-docs` before code changes.
+- Read this package's `resources/boost/guidelines/core.blade.php` in the package checkout or installed Composer package.
+- Use Boost `application-info` and `search-docs` when available. Otherwise, inspect Composer metadata, installed source and existing tests.
 - Apply `laravel-best-practices` to Laravel PHP and `pest-testing` whenever tests change.
 - Apply `tailwindcss-development` only when changing Blade markup or Tailwind classes.
-- Keep changes inside this package's boundary and preserve its public contracts.
 - Add or update focused Pest coverage, then run `php artisan test --compact --testsuite=vendra-newsletter` and `composer stan`.
-
-## Translatable Persistence
-
-- Making a persisted model field translatable is an explicit domain choice unless this package already requires it.
-- Every field listed in a model's `$translatable` array must definitely use a JSON database column. Keep its model traits/casts, factories, validation, Filament locale UI, API serialization, and tests translation-aware.
-- A field not listed in `$translatable` must use the appropriate scalar database type and must not use Spatie Translatable, translatable slug traits, locale switchers, translated callbacks, or translation-shaped array data.
-
-## Vendra Transitive API Policy
-
-- Treat a Vendra dependency intentionally exposed through the public API of a directly required Vendra platform package as part of the supported public contract of that package.
-- Do not add a redundant direct Composer requirement solely because source code imports a type from that exposed dependency.
-- Apply this only to Vendra platform packages listed under `require`; never extend it to `require-dev`, `suggest`, incidental implementation dependencies, or third-party packages. Removing or replacing an exposed dependency is a breaking change; keep `self.version` alignment across the Vendra package graph.
-
-- Register every table whose migration calls `TenantSchema::addTenantColumn()` with `TenantTableRegistry` in this package's service provider, preserving configured table names and connections, so `vendra-tenant:enable {tenant}` can retrofit schemas migrated before tenancy was enabled.
 
 ## Module Boundary
 
@@ -35,7 +20,6 @@ Treat `packages/vendra-newsletter` as the source of newsletter domain behavior, 
 - Use namespace `Misaf\VendraNewsletter`.
 - Keep domain models, factories, seeders, policies, mail, jobs, actions, HTTP controllers/routes, console commands, Filament classes, config, migrations, translations, views, and tests inside this module.
 - Do not place newsletter domain code in the host app unless the host app is only integrating the module.
-- Keep cross-module dependencies explicit in `composer.json`; do not introduce a dependency without approval.
 
 ## Domain Model Standards
 
@@ -78,7 +62,6 @@ Keep every resource that declares a `$cluster`, including its complete supportin
 
 - Register module UI through `NewsletterPlugin` and `NewsletterServiceProvider`; do not manually wire resources in unrelated panel providers.
 - Keep resource classes thin. Delegate form schemas to `Schemas/*Form.php` and table configuration to `Tables/*Table.php`, and keep custom actions in `Actions/`.
-- Use Filament v5 namespaces: form fields from `Filament\Forms\Components`, layout from `Filament\Schemas\Components`, table columns from `Filament\Tables\Columns`, filters from `Filament\Tables\Filters`, actions from `Filament\Actions`, notifications from `Filament\Notifications`, and icons from `Filament\Support\Icons\Heroicon`.
 - Use translation keys from `vendra-newsletter::attributes`, `vendra-newsletter::navigation`, `vendra-newsletter::actions`, `vendra-newsletter::mail`, and `vendra-newsletter::newsletter_status_enum` for labels, breadcrumbs, navigation, action buttons, and email copy.
 
 ## Permissions And Navigation
@@ -90,7 +73,6 @@ Use policy enums and policies as the permission source.
 - Keep policy method names aligned with Filament actions: `viewAny`, `view`, `create`, `update`, `delete`, `deleteAny`, `restore`, `restoreAny`, `forceDelete`, `forceDeleteAny`, and `replicate` as applicable.
 - Update `PermissionPolicySeeder` when new permissions are introduced.
 - Keep the cluster in the `Marketing` navigation group. Keep its resources ungrouped and assign `$navigationSort` from their package-specific `NavigationPriority` cases; never hardcode numeric resource sort values.
-- Provide separate singular and plural resource labels in `en`, `de`, and `fa`: model labels use the singular key, while navigation and plural model labels use the plural key. Keep navigation labels at 24 characters or fewer.
 
 ## Data And Localization
 
@@ -109,8 +91,3 @@ Prefer focused Pest tests in the module.
 - Fake the queue and mail (`Queue::fake()`, `Mail::fake()`) when asserting the send pipeline; use the vendra-testing `makeCurrentTestTenant()` helper in feature tests that need a real tenant context.
 - Keep Pest architecture tests in `tests/ArchTest.php`: the `php`, `security`, and `laravel` presets, plus `arch()->expect('Misaf\VendraNewsletter')->not->toUse('Misaf\VendraTenant')`.
 - Run checks from the host app: `php artisan test --compact --testsuite=vendra-newsletter` and `composer stan`.
-- If PHP files changed, run Pint for the touched code: `vendor/bin/pint --dirty --format agent`.
-
-- Demo seeders declare their factory dependencies in `FACTORIES`; the shared base uses bundled fixtures when any declared factory is unavailable, including standalone Composer installs. Keep factories in development autoloading.
-
-- The optional `misaf/vendra-newsletter-api` package owns the public `POST /api/marketing/newsletter-subscriptions` endpoint. It delegates to this package’s subscribe and resubscribe actions, including restoring deleted subscribers; its 204 response exposes no subscriber data. Keep the existing token-based unsubscribe web flow and all sending behavior in this domain package.

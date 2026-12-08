@@ -1,5 +1,6 @@
 ---
 paths:
+  - 'app/Filament/**'
   - 'packages/*/src/Filament/**'
 ---
 
@@ -18,3 +19,13 @@ Filament actions live under src/Filament/.../<Resource>/Actions/ as one independ
 
 ## Status fields use badges, booleans use icons
 Status/state enum values (`status`, `*_status`, `desired_state`) render as `TextEntry`/`TextColumn` `->badge()`. Boolean values render as `IconEntry`/`IconColumn` `->boolean()` (or a toggle column when edited inline) — never as a text badge or a prefix badge next to the name. For `active`, `is_default` and `is_primary` use the shared vendra-support components (`IsActive*`, `IsDefault*`, `IsPrimary*`) instead of hand-building them; add missing variants there.
+
+Place clustered package resources under `src/Filament/Clusters/Resources/` with
+the matching namespace. Put unclustered package resources under
+`src/Filament/Resources/`. For shared navigation and component contracts see
+the `vendra-support` guidelines. Keep translation keys in sync across en, de and fa. Eager-load table and relation-manager data to avoid N+1 queries.
+
+Scope the records in `Resource::getEloquentQuery()` so tables, record actions
+and global search all use the same boundary. Return an empty query when a
+required reseller cannot be resolved. Passing null to the reseller predicate
+would select platform-owned stores.
