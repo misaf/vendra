@@ -1,22 +1,34 @@
 ---
 paths:
+  - 'tests/**'
   - 'packages/*/tests/**'
+  - 'phpunit.xml'
 ---
 
-# Tests
+# Host and package tests
 
-## Pest tests use it(), bound to the host TestCase
-Write every test with `it('...')` — `test()` is not used anywhere. Group related cases with `describe()` when a file grows.
-Package tests are bound to `Tests\TestCase` by the host's `tests/Pest.php`, and `phpunit.xml` registers one suite per package, so run them from the project root: `php artisan test --compact --testsuite=vendra-<name>`.
+Run package tests, static analysis and formatting from the host root. Use
+`php artisan test --parallel --compact --testsuite=vendra-<name>` for one package.
+See [CONTRIBUTING.md](../../CONTRIBUTING.md#run-checks) for the other checks.
 
-## Tenant-agnostic test rule only binds provider-agnostic packages
-Package tests must not import `Misaf\VendraTenant\*` — use the vendra-testing helpers (`createTestTenant()`, `makeCurrentTestTenant()`, `testTenantModel()`, `createTestUser()`, `testUserModel()`, `vendraTestingModelFactory()`) instead. `PackageManifestConsistencyTest` enforces this, but skips `vendra-tenant` and any package whose own `src/` already imports the tenant provider (store, reseller, console): a test suite cannot be looser about the provider than the code it covers. The sibling rule still applies everywhere — a package must directly `require` every Vendra module its tests import, transitive deps do not count.
+Write Pest cases with `it()` and group related cases with `describe()`.
+`phpunit.xml` registers one suite per package. `tests/Pest.php` binds the host
+`Tests\TestCase` to host and package Feature paths only. Keep Unit tests
+framework-free. Cover package behavior, contracts and edge cases through existing test entry points. Container, config, facade, Eloquent, translation,
+Filament/Livewire and database tests belong in Feature.
 
-## Keep package unit tests framework-free
-Package tests under tests/Unit use PHPUnit's default TestCase. Move tests that need Laravel, Testbench, config, facades, Eloquent, translations, Filament/Livewire, or the database to tests/Feature; the host tests/Pest.php binds Tests\TestCase only to ../packages/*/tests/Feature.
+Provider-agnostic packages use `vendra-testing` helpers such as
+`createTestTenant()`, `makeCurrentTestTenant()`, `testTenantModel()`,
+`createTestUser()`, `testUserModel()` and `vendraTestingModelFactory()`.
+`PackageManifestConsistencyTest` checks this, with exceptions for the tenancy
+engine and packages that use that provider in source. Package tests must
+declare a direct runtime dependency for Vendra modules they import outside
+their own package.
 
-## Pest tests use it(), bound to the host TestCase
-Write every test with it(); group related cases with describe(). Only package Feature paths are bound to the host Tests\TestCase; package Unit paths use Pest's default PHPUnit TestCase. phpunit.xml registers each package suite for root-level execution.
+When a tenant-aware Filament test creates records for a second tenant, call
+both `Filament::setTenant()` and `switchToTestTenant()`, then restore both
+contexts. Filament's creation observer uses the panel's current tenant.
 
-## Feature-only Laravel binding is authoritative
-Treat the feature-only convention as authoritative: only package tests/Feature paths use the host Tests\TestCase. Package tests/Unit paths always use Pest's default PHPUnit TestCase.
+Host storefront tests use `fakeDockerEngine()` from `tests/Pest.php` for the
+stateful Laravel Docker Engine transport. Include `Id` and `Name` in inspect
+payloads. For package-specific testing, use the owning package's Boost skill.
