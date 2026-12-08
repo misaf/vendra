@@ -57,6 +57,7 @@ jobs:
             . as $pr
             | [.labels[].name
                 | capture("^backport/(?<branch>[1-9][0-9]*\\.x)$").branch
+                | select(. != "1.x")
                 | select(. != $pr.head.ref)
                 | select($pr.base.ref == "master" or version_order < ($pr.base.ref | version_order))]
             | unique | sort_by(version_order) | reverse | join(" ")
