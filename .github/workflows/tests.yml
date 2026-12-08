@@ -42,6 +42,15 @@ jobs:
 
       - name: Run test suite
         run: php artisan test --parallel
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build frontend assets
+        run: npm ci --ignore-scripts && npm run build
   static-analysis:
     # Preserve the existing "tests / Static Analysis" check name during rollout.
     name: tests
