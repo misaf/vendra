@@ -1,18 +1,21 @@
 # Changelog
 
-## Unreleased
+## v3.0.1 - 2026-12-08
 
 ### Fixed
 
-- Installed Git in the Docker vendor stage so Composer source dependencies can be fetched during image builds. [#138](https://github.com/misaf/vendra/pull/138)
+- Install Git in the Docker vendor stage so Composer can fetch source-only dependencies. [#138](https://github.com/misaf/vendra/pull/138)
+- Use Node.js 24 for Docker frontend assets and run the locked npm install and production build in CI. [#222](https://github.com/misaf/vendra/pull/222)
+- Reserve the shared Docker `latest` tag for stable 3.x releases while preserving version-specific images. [#221](https://github.com/misaf/vendra/pull/221)
 
 ### Maintenance
 
-- Refreshed Composer dependencies and removed the explicit Git repository overrides for the Docker Engine packages. [#151](https://github.com/misaf/vendra/pull/151)
-- Added affected-version triage and automatic backport pull requests. Backports discover release branches dynamically, verify pushed merges, and use the target branch as the title prefix. [#130](https://github.com/misaf/vendra/pull/130), [#132](https://github.com/misaf/vendra/pull/132), [#133](https://github.com/misaf/vendra/pull/133), [#137](https://github.com/misaf/vendra/pull/137), [#147](https://github.com/misaf/vendra/pull/147)
-- Made lint part of the CI summary and consolidated the formatting checks. [#128](https://github.com/misaf/vendra/pull/128)
+- Run container validation on pushes to this branch. [#220](https://github.com/misaf/vendra/pull/220)
+- Refresh locked Composer dependencies. [#151](https://github.com/misaf/vendra/pull/151), [#169](https://github.com/misaf/vendra/pull/169)
+- Simplify split-package publishing for 3.x releases. [#161](https://github.com/misaf/vendra/pull/161)
+- Keep automatic backports to supported release branches and retire 1.x. [#137](https://github.com/misaf/vendra/pull/137), [#215](https://github.com/misaf/vendra/pull/215)
 
-[Compare v3.0.0 with 3.x](https://github.com/misaf/vendra/compare/v3.0.0...3.x)
+[Compare v3.0.0 with v3.0.1](https://github.com/misaf/vendra/compare/v3.0.0...v3.0.1)
 
 ## v3.0.0 - 2026-12-05
 
