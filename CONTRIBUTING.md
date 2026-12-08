@@ -68,14 +68,15 @@ directories local.
 
 Use the default release branch for compatible fixes, the affected release
 branch for branch-specific fixes, and `master` for the next major version.
-Check the deployed tag if a report depends on a specific version. The
+Do not target retired branches such as `1.x`. Check the deployed tag if a
+report depends on a specific version. The
 [triage guide](docs/github-automation.md#triage-affected-versions) covers
 checking affected branches and maintaining version labels.
 
 ## Verify a backport
 
-Backport fixes from a newer release branch to an older one. Use `master` for
-the next major version.
+Backport fixes from a newer release branch to an older, supported release
+branch. Do not use `backport/1.x`. Use `master` for the next major version.
 
 1. On the source pull request, add `backport/<major>.x` for an older release branch before merging.
 2. After merging, check that exactly one backport pull request opens for that target branch.
