@@ -12,11 +12,8 @@ Dedicated DTO resources expose translated content and stable section or asset re
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-api`
-- `misaf/vendra-blog`
-- `misaf/vendra-multimedia-api`
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -26,14 +23,14 @@ composer require misaf/vendra-blog-api
 
 The service provider registers the resources and provider automatically.
 
-## Testing
+## Usage
 
-Run the package checks from the project root:
+Use `GET /api/content/blog-posts` for the collection and
+`GET /api/content/blog-posts/{id}` for a single active post.
 
-```bash
-php artisan test --compact --testsuite=vendra-blog-api
-composer stan
-```
+## Development checks
+
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-blog-api`.
 
 ## License
 

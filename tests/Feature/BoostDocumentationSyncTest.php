@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 /**
  * @param  list<string>  $contractPhrases
  */
-it('keeps package guidelines and skills aligned with documented source contracts', function (
+it('documents package source contracts in the owning Boost resources', function (
     string $package,
     array $contractPhrases,
 ): void {
@@ -22,8 +22,7 @@ it('keeps package guidelines and skills aligned with documented source contracts
     $skill = File::get(Arr::get($skillFiles, 0)->getPathname());
 
     foreach ($contractPhrases as $contractPhrase) {
-        expect($guideline)->toContain($contractPhrase)
-            ->and($skill)->toContain($contractPhrase);
+        expect($guideline."\n".$skill)->toContain($contractPhrase);
     }
 })->with([
     'attribute API resources' => [

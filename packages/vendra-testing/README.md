@@ -15,16 +15,16 @@ Shared Pest utilities for Vendra package test suites.
 
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- Pest 4
-- `misaf/vendra-support`
+PHP 8.4+ and Laravel 13 with Pest 5 for the documented expectations.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
 ```bash
 composer require --dev misaf/vendra-testing
 ```
+
+## Usage
 
 Composer loads the custom expectations automatically. Use a package language directory as the expectation value:
 
@@ -48,14 +48,9 @@ To exercise every sortable table column in both directions:
 expect($listPage)->toSortByEverySortableColumn($recordsInAscendingOrder);
 ```
 
-## Testing
+## Development checks
 
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-testing
-composer stan
-```
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-testing`.
 
 ## License
 

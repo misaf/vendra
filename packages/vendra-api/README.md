@@ -9,18 +9,10 @@ Shared API Platform infrastructure for Vendra domain API modules.
 - Shared API Platform package wiring
 - Domain- and tenant-provider-agnostic foundations
 
-Domain API resources, providers, processors, filters, and operations belong in packages such as `vendra-product-api`, `vendra-blog-api`, and `vendra-custom-page-api`.
-
-Public paths follow `/api/{navigation-group}/{model}`. The group is the stable
-slug of the model's Filament cluster (`catalog`, `content`, `marketing`, or
-`sales`), while the model segment is the plural kebab-case Eloquent model name.
-For example, `Product` is exposed at `/api/catalog/products`.
-
 ## Requirements
 
-- PHP 8.4+
-- Laravel 13
-- API Platform for Laravel 4.3
+PHP 8.4+ and Laravel 13 with API Platform for Laravel 5.
+See [`composer.json`](composer.json) for dependency constraints.
 
 ## Installation
 
@@ -30,14 +22,15 @@ composer require misaf/vendra-api
 
 The service provider is auto-registered.
 
-## Testing
+## Usage
 
-Run the package checks from the project root:
+Use the shared Eloquent provider in a domain API module for filtering and
+pagination. Define the DTO resources and domain-specific operations in that
+module. The Vendra host serves its OpenAPI document at `/api/docs`.
 
-```bash
-php artisan test --compact --testsuite=vendra-api
-composer stan
-```
+## Development checks
+
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-api`.
 
 ## License
 

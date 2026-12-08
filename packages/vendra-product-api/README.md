@@ -12,6 +12,23 @@ Read-only API Platform resources for the Vendra product catalog.
 - `GET /api/catalog/product-prices`
 - Read-only category, pricing, multimedia, and optional attribute-value relationships
 
+## Requirements
+
+PHP 8.4+ and Laravel 13.
+See [`composer.json`](composer.json) for dependency constraints.
+
+## Installation
+
+```bash
+composer require misaf/vendra-product-api
+```
+
+The service provider registers the resources and provider automatically.
+
+## Usage
+
+### Catalog reads
+
 Dedicated DTO resources expose translated catalog data and stable references for groups, prices, multimedia, and optional attribute options. Providers own Eloquent querying, filters, and pagination.
 
 The featured collection returns the current tenant's public products with a
@@ -34,38 +51,16 @@ Match the stock `id` to the product `id` from the catalog. The collection
 is paginated in ascending ID order and supports an optional `categoryId`
 filter.
 
-## Requirements
-
-- PHP 8.4+
-- Laravel 13
-- `misaf/vendra-api`
-- `misaf/vendra-multimedia-api`
-- `misaf/vendra-product`
-- `misaf/vendra-support`
-
-## Installation
-
-```bash
-composer require misaf/vendra-product-api
-```
-
-The service provider registers the resources and provider automatically.
-
-## Testing
-
-Run the package checks from the project root:
-
-```bash
-php artisan test --compact --testsuite=vendra-product-api
-composer stan
-```
-
-## License
-
-MIT. See [LICENSE](LICENSE).
-
 ### Product reviews
 
 `GET /api/catalog/product-reviews?productId={id}` lists published reviews for a visible catalog product. Each review contains a rating from 1 to 5 and an optional map of localized review text. `GET /api/catalog/product-reviews/{id}` returns a published review.
 
 Product responses include `reviewCount` and `averageRating` for published reviews. Products without published reviews return a count of zero and a null average. Store administrators moderate reviews in the product editor. Existing stores can make review permissions available to custom roles with `php artisan vendra-product:seed <tenant> permission-policies`.
+
+## Development checks
+
+From the Vendra monorepo root, run `php artisan test --parallel --compact --testsuite=vendra-product-api`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
