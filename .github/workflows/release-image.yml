@@ -1,8 +1,8 @@
 name: Release image
 
 # Builds the app image and publishes it to GHCR on every version tag.
-# Tag a release with:  git tag 1.0.0 && git push origin 1.0.0
-# Produces:  ghcr.io/<owner>/vendra:1.0.0, :1.0, :latest
+# Publishes full-version and major.minor tags. Only the stable release line
+# (the repository's default major branch) can publish :latest.
 
 on:
   push:
@@ -33,14 +33,29 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Select latest tag policy
+        id: latest
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          latest=false
+          if [[ "$GITHUB_REF_TYPE" == tag && "$DEFAULT_BRANCH" =~ ^([1-9][0-9]*)\.x$ ]]; then
+            stable_major="${BASH_REMATCH[1]}"
+            if [[ "${GITHUB_REF_NAME#v}" == "$stable_major".* ]]; then
+              latest=auto
+            fi
+          fi
+          printf 'flavor=%s\n' "$latest" >> "$GITHUB_OUTPUT"
+
       - name: Image metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository_owner }}/vendra
-          # latest=auto also tags stable semver releases as :latest.
+          # Auto-tagging still excludes pre-releases within the stable major.
           flavor: |
-            latest=auto
+            latest=${{ steps.latest.outputs.flavor }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
