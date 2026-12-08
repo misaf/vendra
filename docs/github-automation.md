@@ -79,11 +79,10 @@ and record confidence yourself. See [target branch guidance](../CONTRIBUTING.md#
 
 ## Backporting changes
 
-The [backport workflow](../.github/workflows/backport.yml) acts on verified
-pull request merges to protected branches. Its trigger includes `master`.
-Follow the contributor policy and label backports on release branches.
-For labels, review, and conflict
-recovery, follow [the contributor guide](../CONTRIBUTING.md#verify-a-backport).
+The [backport workflow on 3.x](https://github.com/misaf/vendra/blob/3.x/.github/workflows/backport.yml)
+can open pull requests targeting `2.x`. The `2.x` branch does not run its
+own backport workflow because `1.x` is retired. For labels, review, and
+conflict recovery, follow [the contributor guide](../CONTRIBUTING.md#verify-a-backport).
 
 ### Commit signatures
 
