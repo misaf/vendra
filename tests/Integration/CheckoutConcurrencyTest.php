@@ -18,7 +18,7 @@ use PHPUnit\Framework\Assert;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 
-/** @return array{url: string, tokens: array{string, string}, product: Product, carts: list<Cart>} */
+/** @return array{url: string, customer: User, product: Product, carts: list<Cart>} */
 function competingCheckoutFixtures(int $stock, int $cartCount): array
 {
     $store = Store::factory()->active()->createOne();
@@ -41,11 +41,7 @@ function competingCheckoutFixtures(int $stock, int $cartCount): array
 
         return [
             'url' => "https://{$host}/api/sales/checkout",
-            // Sanctum updates the token's last-used timestamp, so give each client its own row.
-            'tokens' => [
-                $customer->createToken('checkout-first')->plainTextToken,
-                $customer->createToken('checkout-second')->plainTextToken,
-            ],
+            'customer' => $customer,
             'product' => $product,
             'carts' => $carts->all(),
         ];
@@ -58,8 +54,8 @@ function waitForCheckoutLock(Process $checkout, string $sqlPattern): void
 
     // Both clients use the same MySQL account, which can inspect its own sessions without PROCESS privileges.
     while ($checkout->isRunning() && hrtime(true) < $deadline) {
-        foreach (DB::select('SHOW FULL PROCESSLIST') as $session) {
-            if ($session->Db === DB::connection()->getDatabaseName() && preg_match($sqlPattern, (string) $session->Info) === 1) {
+        foreach (DB::select('select INFO as statement_text from information_schema.PROCESSLIST where DB = database()') as $session) {
+            if (preg_match($sqlPattern, (string) $session->statement_text) === 1) {
                 return;
             }
         }
@@ -80,18 +76,17 @@ function competingCheckoutResponse(Process $checkout): array
 }
 
 it('waits for the stock lock and rejects the second checkout for the last unit with 422', function (): void {
-    ['url' => $url, 'tokens' => [$firstToken, $secondToken], 'product' => $product, 'carts' => [$firstCart, $secondCart]] = competingCheckoutFixtures(stock: 1, cartCount: 2);
+    ['url' => $url, 'customer' => $customer, 'product' => $product, 'carts' => [$firstCart, $secondCart]] = competingCheckoutFixtures(stock: 1, cartCount: 2);
     $checkout = $this->phpProcess(['tests/Support/checkout-request.php'])->setInput(json_encode([
         'url' => $url,
-        'token' => $secondToken,
+        'customerId' => $customer->id,
         'key' => 'second-order',
         'payload' => ['cartToken' => $secondCart->token, 'currencyCode' => 'USD'],
     ], JSON_THROW_ON_ERROR));
 
     try {
-        DB::transaction(function () use ($url, $firstToken, $firstCart, $checkout): void {
-            $this->postJson($url, ['cartToken' => $firstCart->token, 'currencyCode' => 'USD'], [
-                'Authorization' => 'Bearer '.$firstToken,
+        DB::transaction(function () use ($url, $customer, $firstCart, $checkout): void {
+            $this->actingAs($customer, 'sanctum')->postJson($url, ['cartToken' => $firstCart->token, 'currencyCode' => 'USD'], [
                 'Idempotency-Key' => 'first-order',
             ])->assertCreated();
 
@@ -117,20 +112,19 @@ it('waits for the stock lock and rejects the second checkout for the last unit w
 });
 
 it('waits for the idempotency key and returns the same order to the concurrent caller', function (): void {
-    ['url' => $url, 'tokens' => [$firstToken, $secondToken], 'product' => $product, 'carts' => [$cart]] = competingCheckoutFixtures(stock: 2, cartCount: 1);
+    ['url' => $url, 'customer' => $customer, 'product' => $product, 'carts' => [$cart]] = competingCheckoutFixtures(stock: 2, cartCount: 1);
     $payload = ['cartToken' => $cart->token, 'currencyCode' => 'USD'];
     $key = 'same-order';
     $checkout = $this->phpProcess(['tests/Support/checkout-request.php'])->setInput(json_encode([
         'url' => $url,
-        'token' => $secondToken,
+        'customerId' => $customer->id,
         'key' => $key,
         'payload' => $payload,
     ], JSON_THROW_ON_ERROR));
 
     try {
-        $orderId = DB::transaction(function () use ($url, $firstToken, $payload, $key, $checkout): int {
-            $response = $this->postJson($url, $payload, [
-                'Authorization' => 'Bearer '.$firstToken,
+        $orderId = DB::transaction(function () use ($url, $customer, $payload, $key, $checkout): int {
+            $response = $this->actingAs($customer, 'sanctum')->postJson($url, $payload, [
                 'Idempotency-Key' => $key,
             ])->assertCreated();
 

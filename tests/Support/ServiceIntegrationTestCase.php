@@ -13,6 +13,9 @@ abstract class ServiceIntegrationTestCase extends TestCase
 {
     use DatabaseTruncation;
 
+    /** @var list<string> Keep the default settings installed by migrations. */
+    protected array $exceptTables = ['settings'];
+
     protected function beforeTruncatingDatabase(): void
     {
         self::assertSame('mysql', DB::connection()->getDriverName());
