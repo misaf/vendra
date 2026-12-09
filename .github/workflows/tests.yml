@@ -51,6 +51,70 @@ jobs:
 
       - name: Build frontend assets
         run: npm ci --ignore-scripts && npm run build
+
+  service-integration:
+    name: MySQL and Redis integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: integration-root
+          MYSQL_DATABASE: vendra_integration
+          MYSQL_USER: vendra
+          MYSQL_PASSWORD: integration-test
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+      redis:
+        image: redis:8.8-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, gd, intl, pcntl, pdo_mysql, redis, zip
+          coverage: none
+
+      - name: Prepare application and run service integration tests
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.mysql.ports['3306'] }}
+          DB_DATABASE: vendra_integration
+          DB_USERNAME: vendra
+          DB_PASSWORD: integration-test
+          CACHE_STORE: redis
+          QUEUE_CONNECTION: redis
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: ${{ job.services.redis.ports['6379'] }}
+          PULSE_ENABLED: 'false'
+          TELESCOPE_ENABLED: 'false'
+          NIGHTWATCH_ENABLED: 'false'
+        run: |
+          cp .env.example .env
+          composer install --prefer-dist --no-interaction --no-progress
+          php artisan key:generate --no-interaction
+          php artisan test --compact tests/Integration
+
   static-analysis:
     # Preserve the existing "tests / Static Analysis" check name during rollout.
     name: tests
@@ -88,12 +152,13 @@ jobs:
   summary:
     name: Summary
     if: ${{ always() }}
-    needs: [tests, static-analysis, lint]
+    needs: [tests, service-integration, static-analysis, lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     env:
       TESTS: ${{ needs.tests.result }}
+      SERVICE_INTEGRATION: ${{ needs.service-integration.result }}
       STATIC_ANALYSIS: ${{ needs.static-analysis.result }}
       LINT: ${{ needs.lint.result }}
     steps:
@@ -104,11 +169,12 @@ jobs:
             printf '## CI result\n\n'
             printf '| Check | Result |\n| --- | --- |\n'
             printf '| Laravel tests | %s |\n' "$TESTS"
+            printf '| MySQL and Redis integration | %s |\n' "$SERVICE_INTEGRATION"
             printf '| PHPStan | %s |\n' "$STATIC_ANALYSIS"
             printf '| Pint and Composer lint | %s |\n' "$LINT"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$TESTS" != success || "$STATIC_ANALYSIS" != success || "$LINT" != success ]]; then
-            echo '::error::Laravel tests, PHPStan, and lint must all succeed.'
+          if [[ "$TESTS" != success || "$SERVICE_INTEGRATION" != success || "$STATIC_ANALYSIS" != success || "$LINT" != success ]]; then
+            echo '::error::Laravel tests, MySQL and Redis integration, PHPStan, and lint must all succeed.'
             exit 1
           fi
 
