@@ -40,6 +40,10 @@ composer dev
 migrations, and builds frontend assets. `composer dev` starts the web server,
 queue listener, logs, and Vite.
 
+When installing frontend dependencies directly, the root `.npmrc` makes
+`npm install` and `npm ci` skip lifecycle scripts by default. npm auditing
+remains enabled. Run `npm run build` to build the frontend assets.
+
 Run `php artisan db:seed` to initialize platform plans, currencies, payment
 gateways, and the first console user. Use the [estate setup](docker/stacks/README.md)
 for local domain routing and TLS.
