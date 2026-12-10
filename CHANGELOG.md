@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.0.2 - 2026-12-10
+
+### Fixed
+
+- Retrying a completed checkout with the same idempotency key and payload returns the original order without deducting stock again. [#245](https://github.com/misaf/vendra/pull/245)
+
+### Security
+
+- Update frontend build dependencies to address npm security advisories. [#246](https://github.com/misaf/vendra/pull/246)
+
+[Compare v2.0.1 with v2.0.2](https://github.com/misaf/vendra/compare/v2.0.1...v2.0.2)
+
 ## v2.0.1 - 2026-12-08
 
 ### Fixed
