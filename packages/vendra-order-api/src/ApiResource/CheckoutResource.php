@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Misaf\VendraOrderApi\ApiResource;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\HeaderParameter;
 use ApiPlatform\Metadata\McpTool;
 use ApiPlatform\Metadata\Post;
 use Misaf\VendraOrderApi\Http\Requests\PlaceOrderRequest;
@@ -23,6 +24,12 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
             processor: PlaceOrderProcessor::class,
             rules: PlaceOrderRequest::class,
             middleware: ['auth:sanctum', 'throttle:20,1'],
+            parameters: [
+                'Idempotency-Key' => new HeaderParameter(
+                    schema: ['type' => 'string'],
+                    description: 'Replay the order placed by this customer in the current tenant with the same checkout payload.',
+                ),
+            ],
         ),
     ],
     mcp: [

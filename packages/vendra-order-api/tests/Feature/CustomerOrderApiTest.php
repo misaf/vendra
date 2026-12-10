@@ -93,6 +93,101 @@ it("converts the caller's cart into an order priced from the catalog", function 
         ->and($cart->items()->count())->toBe(0);
 });
 
+it('replays a checkout after the first response is lost', function (): void {
+    $user = createTestUser();
+    $product = orderApiProduct();
+    $cart = CartFactory::new()->forOwner($user)->createOne();
+    CartItemFactory::new()->forCart($cart)->forSellable($product)->createOne(['quantity' => 2]);
+    $payload = ['cartToken' => $cart->token, 'currencyCode' => 'USD'];
+    $headers = ['Idempotency-Key' => 'lost-checkout-response'];
+
+    // Let checkout commit independently of the test fixture transaction.
+    DB::commit();
+
+    $this->actingAs($user)->postJson('/api/sales/checkout', $payload, $headers);
+
+    $order = Order::query()->sole();
+
+    $this->postJson('/api/sales/checkout', array_reverse($payload, true), $headers)
+        ->assertCreated()
+        ->assertJsonPath('number', $order->number)
+        ->assertJsonPath('lines.0.quantity', 2);
+
+    expect(Order::query()->count())->toBe(1)
+        ->and($product->refresh()->quantity)->toBe(8)
+        ->and($cart->items()->count())->toBe(0);
+});
+
+it('returns a conflict when the same customer reuses a key with a different payload', function (): void {
+    $user = createTestUser();
+    $product = orderApiProduct();
+    $cart = CartFactory::new()->forOwner($user)->createOne();
+    $otherCart = CartFactory::new()->forOwner($user)->createOne();
+    CartItemFactory::new()->forCart($cart)->forSellable($product)->createOne(['quantity' => 1]);
+    CartItemFactory::new()->forCart($otherCart)->forSellable($product)->createOne(['quantity' => 2]);
+    $payload = ['cartToken' => $cart->token, 'currencyCode' => 'USD'];
+    $headers = ['Idempotency-Key' => 'committed-checkout'];
+
+    $this->actingAs($user)->postJson('/api/sales/checkout', $payload, $headers)->assertCreated();
+
+    $this->postJson('/api/sales/checkout', [...$payload, 'cartToken' => $otherCart->token], $headers)
+        ->assertConflict();
+
+    expect(Order::query()->count())->toBe(1)
+        ->and($product->refresh()->quantity)->toBe(9)
+        ->and($otherCart->items()->count())->toBe(1);
+});
+
+it('allows a failed checkout to retry the same key once the cart is ready', function (): void {
+    $user = createTestUser();
+    $cart = CartFactory::new()->forOwner($user)->createOne();
+    $payload = ['cartToken' => $cart->token, 'currencyCode' => 'USD'];
+    $headers = ['Idempotency-Key' => 'checkout-after-failure'];
+
+    $this->actingAs($user)->postJson('/api/sales/checkout', $payload, $headers)->assertUnprocessable();
+    expect(DB::table('checkout_requests')->count())->toBe(0);
+
+    CartItemFactory::new()->forCart($cart)->forSellable(orderApiProduct())->createOne(['quantity' => 1]);
+
+    $this->postJson('/api/sales/checkout', $payload, $headers)->assertCreated();
+    expect(Order::query()->count())->toBe(1);
+});
+
+it('rejects an invalid checkout key before consuming the cart', function (): void {
+    $user = createTestUser();
+    $cart = CartFactory::new()->forOwner($user)->createOne();
+    CartItemFactory::new()->forCart($cart)->forSellable(orderApiProduct())->createOne(['quantity' => 1]);
+
+    $this->actingAs($user)->postJson(
+        '/api/sales/checkout',
+        ['cartToken' => $cart->token, 'currencyCode' => 'USD'],
+        ['Idempotency-Key' => 'multiple,keys'],
+    )->assertUnprocessable()->assertJsonPath('violations.0.propertyPath', 'Idempotency-Key');
+
+    expect($cart->items()->count())->toBe(1);
+});
+
+it('does not replay the result for a different customer or tenant', function (): void {
+    $user = createTestUser();
+    $otherCustomer = createTestUser();
+    $cart = CartFactory::new()->forOwner($user)->createOne();
+    CartItemFactory::new()->forCart($cart)->forSellable(orderApiProduct())->createOne();
+    $payload = ['cartToken' => $cart->token, 'currencyCode' => 'USD'];
+    $headers = ['Idempotency-Key' => 'private-checkout'];
+
+    $order = $this->actingAs($user)->postJson('/api/sales/checkout', $payload, $headers)->assertCreated();
+
+    $this->actingAs($otherCustomer)->postJson('/api/sales/checkout', $payload, $headers)
+        ->assertUnprocessable()
+        ->assertJsonMissing(['number' => $order->json('number')]);
+
+    switchToTestTenant(createTestTenant());
+
+    $this->actingAs($user)->postJson('/api/sales/checkout', $payload, $headers)
+        ->assertUnprocessable()
+        ->assertJsonMissing(['number' => $order->json('number')]);
+});
+
 it('rejects checkout for a cart the caller does not own', function (): void {
     $cart = CartFactory::new()->forOwner(createTestUser())->createOne();
     CartItemFactory::new()->forCart($cart)->forSellable(orderApiProduct())->createOne();

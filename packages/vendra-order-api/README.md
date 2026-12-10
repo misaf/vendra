@@ -24,15 +24,25 @@ See [`composer.json`](composer.json) for dependency constraints.
 
 ```bash
 composer require misaf/vendra-order-api
+php artisan vendor:publish --tag=vendra-order-api-migrations
+php artisan migrate
 ```
 
 The service provider registers the resources and processors automatically.
+The Vendra monorepo already includes the checkout migration.
 
 ## Usage
 
 ### Checkout
 
 Send the cart token and requested delivery details to `POST /api/sales/checkout`.
+
+Send an optional `Idempotency-Key` header and reuse it with the same checkout
+payload when retrying an uncertain submission. Keys are scoped to the current
+tenant and customer. A successful replay returns HTTP 201 and the original order
+number. A different payload with the same committed key returns HTTP 409.
+Failed checkouts leave the key available for another attempt. Keys must contain
+1 to 255 printable ASCII characters without spaces or commas.
 
 ```json
 {
