@@ -1,5 +1,27 @@
 # Changelog
 
+## v3.0.2 - 2026-12-10
+
+### Fixed
+
+- Configure provisioned Design System storefronts to use the tenant’s live Laravel catalog. Private API certificates can be trusted through a read-only public CA mount. [#243](https://github.com/misaf/vendra/pull/243)
+
+### Upgrade note
+
+- Legacy florist images are no longer supported. Before redeploying a storefront, select a compatible Design System image that serves the configured health endpoint. This update does not automatically change the saved image selection or apply Console store name, contact, and location settings to the storefront. [#243](https://github.com/misaf/vendra/pull/243), [#244](https://github.com/misaf/vendra/issues/244)
+
+### Security
+
+- Update frontend build dependencies to address npm security advisories. [#240](https://github.com/misaf/vendra/pull/240)
+
+### Maintenance
+
+- Test checkout concurrency and tenant queue isolation against MySQL and Redis in CI. [#239](https://github.com/misaf/vendra/pull/239)
+- Skip install scripts and keep auditing enabled for local npm installs. [#241](https://github.com/misaf/vendra/pull/241)
+- Update the GitHub Actions setup dependency used by affected-version triage. [#242](https://github.com/misaf/vendra/pull/242)
+
+[Compare v3.0.1 with v3.0.2](https://github.com/misaf/vendra/compare/v3.0.1...v3.0.2)
+
 ## v3.0.1 - 2026-12-08
 
 ### Fixed
