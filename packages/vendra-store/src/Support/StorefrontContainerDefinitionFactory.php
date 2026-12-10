@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Misaf\VendraStore\Support;
 
+use Illuminate\Support\Str;
 use JsonException;
 
 /**
@@ -46,7 +47,7 @@ final readonly class StorefrontContainerDefinitionFactory
             environment: $this->environment($request),
             labels: $this->labels($request->slug, $request->domain, $request->aliases, $port),
             port: $port,
-            binds: $this->volumes(),
+            mounts: $this->mounts(),
             network: $this->settings->network,
             healthCheck: $this->healthCheck($port),
             logDriver: $this->settings->logDriver,
@@ -63,20 +64,16 @@ final readonly class StorefrontContainerDefinitionFactory
      */
     private function environment(StorefrontProvisionRequest $request): array
     {
+        $apiUrl = $this->settings->resolvedApiUrl();
+        $apiBase = rtrim($apiUrl, '/');
+
         return [
             'NODE_ENV' => 'production',
             'STOREFRONT_CONFIG_BASE64' => $request->encodedConfiguration(),
-            'VENDRA_API_URL' => $this->settings->resolvedApiUrl(),
-
-            /*
-             | When the estate terminates TLS with a certificate no public root
-             | signs, Node rejects every server-side call to the API with
-             | DEPTH_ZERO_SELF_SIGNED_CERT while the page still renders — the
-             | failure shows only as empty sections. Empty whenever the system
-             | roots already cover the API, which is the common case.
-             */
-            'NODE_EXTRA_CA_CERTS' => $this->settings->resolvedCaFile(),
-
+            'VENDRA_API_URL' => $apiUrl,
+            ...($apiBase === '' ? [] : ['VF_API_BASE' => Str::chopEnd($apiBase, '/api')]),
+            'VF_ORIGIN' => 'https://'.$request->domain,
+            ...($this->settings->caFile === '' ? [] : ['NODE_EXTRA_CA_CERTS' => $this->settings->resolvedCaFile()]),
             'STORAGE_BASE_URL' => $this->settings->storageBaseUrl,
             'NESHAN_SERVICE_KEY' => $this->settings->neshanServiceKey,
         ];
@@ -149,12 +146,17 @@ final readonly class StorefrontContainerDefinitionFactory
     }
 
     /**
-     * @return list<string>
+     * @return list<array{Type: 'bind', Source: string, Target: string, ReadOnly: true}>
      */
-    private function volumes(): array
+    private function mounts(): array
     {
-        $certificates = $this->settings->certificatesPath;
+        $source = $this->settings->caMountSource();
 
-        return $certificates === '' ? [] : [sprintf('%s:/certs:ro', $certificates)];
+        return $source === null ? [] : [[
+            'Type' => 'bind',
+            'Source' => $source,
+            'Target' => $this->settings->resolvedCaFile(),
+            'ReadOnly' => true,
+        ]];
     }
 }

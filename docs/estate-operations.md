@@ -137,10 +137,13 @@ certificate with mkcert into `<state>/certificates`. Traefik serves it as the
 default certificate. Re-run it after adding a store so the new domain is
 covered, then `vendra restart`.
 
-Storefronts also make server-side calls to the API. Under mkcert, Node rejects
-that certificate and every call fails before it is sent — the page still renders,
-so it shows only as empty sections. Set `STOREFRONT_CA_FILE` to have the CA
-mounted read-only into each storefront and trusted.
+Storefronts also make server-side calls to the API. For mkcert, copy the public
+`rootCA.pem` from `mkcert -CAROOT` to a directory on the container runtime
+host. Set `STOREFRONT_CERTIFICATES_PATH` to that directory and
+`STOREFRONT_CA_FILE=rootCA.pem` in the platform stack environment. The
+provisioner mounts that file read-only and adds it to Node's trusted roots.
+Keep CA and server private keys on the host. Redeploy existing storefronts to
+apply the settings.
 
 HSTS is off unless `CERT_RESOLVER` is set. Sending it with a certificate the
 browser does not trust pins the host to HTTPS *and* removes the "proceed anyway"

@@ -77,6 +77,38 @@ STOREFRONT_API_URL=
 STOREFRONT_CERT_RESOLVER=
 ```
 
+The provisioner passes the configured API URL as `VENDRA_API_URL` and the
+store configuration as `STOREFRONT_CONFIG_BASE64`. It also supplies
+`VF_API_BASE` for Design System images from the same API URL, dropping a
+trailing `/api` and preserving any deployment path. When no explicit URL is
+set, it uses `https://api.<STOREFRONT_BASE_DOMAIN>` if a base domain is
+configured. `VF_ORIGIN` is the canonical HTTPS origin of the deployment. The
+Design System sends it to the API for tenant resolution. Choose a build that
+serves the configured health path. Design System builds before commit
+[`a2d88e58`](https://github.com/misaf/vendra-design-system/commit/a2d88e58)
+do not serve the default `/api/health` path.
+
+For private API TLS, set `STOREFRONT_CERTIFICATES_PATH` to an absolute
+directory on the container runtime host and `STOREFRONT_CA_FILE` to the public
+PEM CA bundle's filename. The `/certs/<filename>` form also works. The selected
+file is mounted read-only and assigned to `NODE_EXTRA_CA_CERTS`. For a bundle
+already supplied by an image, set `STOREFRONT_CA_FILE` to its absolute
+in-container path and leave the directory unset. With the settings in place,
+redeploy existing storefronts to apply the environment and mount.
+
+To verify a Design System build, make its image available to a local Docker
+daemon, then run the integration test from the monorepo root:
+
+```sh
+STOREFRONT_TEST_IMAGE=ghcr.io/misaf/vendra-design-system:bf64319b9790116cae05c576ee4db5c4e2cfa240 \
+  vendor/bin/pest packages/vendra-store/tests/Feature/DesignSystemStorefrontIntegrationTest.php
+```
+
+Set `STOREFRONT_TEST_DOCKER_HOST` if the daemon uses a socket other than
+`unix:///var/run/docker.sock`. The test uses OpenSSL to create temporary TLS
+material and exercises initial provisioning and redeployment on an isolated
+Docker network.
+
 Every storefront in the fleet is capped, because one busy storefront on a shared
 host is how the rest of them get slow. `0` or an empty value lifts that cap,
 which is what a single-store box wants. The caps are applied through the Engine's

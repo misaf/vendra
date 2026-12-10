@@ -6,6 +6,7 @@ namespace Misaf\VendraStore\Support;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
+use InvalidArgumentException;
 
 /**
  * The runtime endpoint belongs to the Docker Engine driver config, not here.
@@ -89,6 +90,28 @@ final readonly class StorefrontSettings
         }
 
         return str_starts_with($this->caFile, '/') ? $this->caFile : '/certs/'.$this->caFile;
+    }
+
+    /**
+     * Resolve the file on the engine host. Paths outside /certs refer to files supplied by the image.
+     */
+    public function caMountSource(): ?string
+    {
+        $target = $this->resolvedCaFile();
+
+        if ($this->certificatesPath === '' || ! str_starts_with($target, '/certs/')) {
+            return null;
+        }
+
+        $relativePath = substr($target, strlen('/certs/'));
+
+        throw_if(
+            array_intersect(['', '.', '..'], explode('/', $relativePath)) !== [],
+            InvalidArgumentException::class,
+            'STOREFRONT_CA_FILE must name a public CA file under /certs.',
+        );
+
+        return rtrim($this->certificatesPath, '/').'/'.$relativePath;
     }
 
     /**
