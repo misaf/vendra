@@ -43,10 +43,8 @@ final readonly class ContainerStorefrontProvisioner implements StorefrontProvisi
         }
 
         /*
-         | Replace rather than update: a runtime cannot change the image, labels,
-         | or environment of an existing container, and a redeploy always changes
-         | at least the encoded configuration. Removing first is also what makes
-         | this idempotent, which reconciliation and retry both depend on.
+         | The image, labels, and environment are fixed at creation. Replacing the
+         | existing container keeps provisioning idempotent for reconciliation and retry.
          */
         $this->assertPlatformOwned($definition->name);
         $this->runtime->remove($definition->name);

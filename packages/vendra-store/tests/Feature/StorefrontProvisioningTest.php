@@ -135,7 +135,7 @@ it('retries only failed storefront deployments', function (): void {
     );
 });
 
-it('carries per-locale message overrides into the encoded configuration', function (): void {
+it('saves per-locale message overrides in the deployment configuration', function (): void {
     $tenant = createTestTenant();
 
     $deployment = resolve(RequestStorefrontDeploymentAction::class)->execute(

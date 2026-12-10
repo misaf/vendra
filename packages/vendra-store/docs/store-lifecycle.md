@@ -77,13 +77,12 @@ STOREFRONT_API_URL=
 STOREFRONT_CERT_RESOLVER=
 ```
 
-The provisioner passes the configured API URL as `VENDRA_API_URL` and the
-store configuration as `STOREFRONT_CONFIG_BASE64`. It also supplies
-`VF_API_BASE` for Design System images from the same API URL, dropping a
-trailing `/api` and preserving any deployment path. When no explicit URL is
-set, it uses `https://api.<STOREFRONT_BASE_DOMAIN>` if a base domain is
-configured. `VF_ORIGIN` is the canonical HTTPS origin of the deployment. The
-Design System sends it to the API for tenant resolution. Choose a build that
+The provisioner sets `VF_API_BASE` for Design System images from
+`STOREFRONT_API_URL`, dropping a trailing `/api` and preserving any deployment
+path. With only a base domain configured, it uses
+`https://api.<STOREFRONT_BASE_DOMAIN>`. `VF_ORIGIN` is the canonical HTTPS
+origin of the deployment. The Design System sends it to the API for tenant
+resolution. Choose a build that
 serves the configured health path. Design System builds before commit
 [`a2d88e58`](https://github.com/misaf/vendra-design-system/commit/a2d88e58)
 do not serve the default `/api/health` path.
@@ -94,7 +93,8 @@ PEM CA bundle's filename. The `/certs/<filename>` form also works. The selected
 file is mounted read-only and assigned to `NODE_EXTRA_CA_CERTS`. For a bundle
 already supplied by an image, set `STOREFRONT_CA_FILE` to its absolute
 in-container path and leave the directory unset. With the settings in place,
-redeploy existing storefronts to apply the environment and mount.
+select a compatible Design System image and redeploy existing storefronts to
+apply the environment and mount.
 
 To verify a Design System build, make its image available to a local Docker
 daemon, then run the integration test from the monorepo root:
@@ -295,10 +295,11 @@ php artisan vendra-store:lifecycle {start|stop|restart|status|logs} {slug}
 
 `vendra-store:reconcile` is cheap and safe to repeat: it corrects with the
 narrowest verb that works, so a converged estate comes through a pass untouched.
-It compares the container's `STOREFRONT_CONFIG_BASE64` environment value with
-the saved deployment configuration. Configuration, image, and domain drift
-trigger replacement before a stopped container is started; unchanged containers
-are simply started. Reading logs also requires the platform ownership label.
+It compares the container's `io.vendra.configuration-fingerprint` label with
+the fingerprint of the saved deployment configuration. Configuration, image,
+and domain drift trigger replacement before a stopped container is started.
+Unchanged containers are simply started. Reading logs also requires the
+platform ownership label.
 Reach for `vendra-store:redeploy` only for a change convergence cannot see — an
 image republished under the same reference, or an edge label that only a fresh
 container will carry. `vendra-store:lifecycle` records intent, so a storefront

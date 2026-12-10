@@ -31,8 +31,6 @@ final readonly class StorefrontSettings
         public string $certResolver,
         public string $certificatesPath,
         public string $caFile,
-        public string $storageBaseUrl,
-        public string $neshanServiceKey,
         public string $traefikMiddlewares,
     ) {}
 
@@ -60,8 +58,6 @@ final readonly class StorefrontSettings
             certResolver: self::string($storefront, 'cert_resolver'),
             certificatesPath: self::string($storefront, 'certificates_path'),
             caFile: self::string($storefront, 'ca_file'),
-            storageBaseUrl: self::string($storefront, 'storage_base_url'),
-            neshanServiceKey: self::string($storefront, 'neshan_service_key'),
             traefikMiddlewares: self::string($storefront, 'traefik_middlewares'),
         );
     }

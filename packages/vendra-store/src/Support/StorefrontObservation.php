@@ -15,7 +15,7 @@ final readonly class StorefrontObservation
         public ?string $domain = null,
         /** @var list<string>|null */
         public ?array $aliases = null,
-        public ?string $encodedConfiguration = null,
+        public ?string $configurationFingerprint = null,
     ) {}
 
     /**
@@ -29,7 +29,7 @@ final readonly class StorefrontObservation
             containerName: $container?->name,
             domain: $container?->labels[StorefrontContainerDefinitionFactory::DOMAIN_LABEL] ?? null,
             aliases: self::aliasesFrom($container?->labels[StorefrontContainerDefinitionFactory::ALIASES_LABEL] ?? null),
-            encodedConfiguration: $container?->encodedConfiguration,
+            configurationFingerprint: $container?->labels[StorefrontContainerDefinitionFactory::CONFIGURATION_FINGERPRINT_LABEL] ?? null,
         );
     }
 
@@ -50,9 +50,9 @@ final readonly class StorefrontObservation
         return $this->state === StorefrontRuntimeState::Absent;
     }
 
-    public function isConfiguredOtherThan(string $encodedConfiguration): bool
+    public function isConfiguredOtherThan(string $configurationFingerprint): bool
     {
-        return $this->encodedConfiguration !== null && $this->encodedConfiguration !== $encodedConfiguration;
+        return $this->configurationFingerprint !== null && $this->configurationFingerprint !== $configurationFingerprint;
     }
 
     /**

@@ -12,6 +12,7 @@ use Misaf\DockerEngine\Transport\StreamResponse;
 use Misaf\LaravelDockerEngine\ContainerManager;
 use Misaf\VendraConsole\Models\Console;
 use Misaf\VendraStore\Models\StorefrontImage;
+use Misaf\VendraStore\Support\StorefrontContainerDefinitionFactory;
 use Misaf\VendraUser\Models\User;
 use Tests\Support\FakeDockerTransport;
 use Tests\Support\ServiceIntegrationTestCase;
@@ -52,7 +53,7 @@ function fakeExistingStorefront(
     string $image = 'ghcr.io/misaf/vendra-storefront-florist@sha256:abc123',
     bool $present = true,
     string $logs = '',
-    ?string $encodedConfiguration = null,
+    ?string $configurationFingerprint = null,
 ): object {
     $recorder = new class
     {
@@ -62,7 +63,7 @@ function fakeExistingStorefront(
         public FakeDockerTransport $transport;
     };
 
-    $transport = bindFakeDockerEngine(function (Request $request, bool $stream) use (&$state, &$image, &$present, $logs, &$encodedConfiguration, $recorder): Response|StreamResponse {
+    $transport = bindFakeDockerEngine(function (Request $request, bool $stream) use (&$state, &$image, &$present, $logs, &$configurationFingerprint, $recorder): Response|StreamResponse {
         $path = $request->path;
 
         foreach (['/start', '/stop', '/restart', '/containers/create', '/images/create'] as $verb) {
@@ -85,11 +86,10 @@ function fakeExistingStorefront(
             $state = ['Status' => 'running', 'Health' => ['Status' => 'healthy']];
             $image = Arr::get($request->body, 'Image');
 
-            foreach (Arr::get($request->body, 'Env') as $variable) {
-                if (Str::startsWith($variable, 'STOREFRONT_CONFIG_BASE64=')) {
-                    $encodedConfiguration = Str::after($variable, 'STOREFRONT_CONFIG_BASE64=');
-                }
-            }
+            $configurationFingerprint = Arr::get(
+                Arr::get($request->body, 'Labels', []),
+                StorefrontContainerDefinitionFactory::CONFIGURATION_FINGERPRINT_LABEL,
+            );
         }
 
         return match (true) {
@@ -106,10 +106,12 @@ function fakeExistingStorefront(
                     'Name' => '/vendra-storefront-acme-flowers',
                     'Config' => [
                         'Image' => $image,
-                        'Env' => $encodedConfiguration === null ? [] : ['STOREFRONT_CONFIG_BASE64='.$encodedConfiguration],
                         'Labels' => [
                             'io.vendra.managed-by' => 'vendra',
                             'io.vendra.slug' => 'acme-flowers',
+                            ...($configurationFingerprint === null ? [] : [
+                                StorefrontContainerDefinitionFactory::CONFIGURATION_FINGERPRINT_LABEL => $configurationFingerprint,
+                            ]),
                         ],
                     ],
                     'State' => $state,

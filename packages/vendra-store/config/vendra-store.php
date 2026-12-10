@@ -76,8 +76,6 @@ return [
         'certificates_path' => env('STOREFRONT_CERTIFICATES_PATH', '') ?: '',
         'ca_file' => env('STOREFRONT_CA_FILE', '') ?: '',
 
-        'storage_base_url' => env('STOREFRONT_STORAGE_BASE_URL', '') ?: '',
-        'neshan_service_key' => env('NESHAN_SERVICE_KEY', '') ?: '',
         'traefik_middlewares' => env(
             'STOREFRONT_TRAEFIK_MIDDLEWARES',
             'www-redirect@file,security-headers@file,compression@file',

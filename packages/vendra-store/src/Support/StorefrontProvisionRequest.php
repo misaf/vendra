@@ -11,7 +11,7 @@ use Misaf\VendraStore\Models\StorefrontDeployment;
 final readonly class StorefrontProvisionRequest
 {
     /**
-     * @param  array<string, mixed>  $configuration  the configuration the storefront image boots on
+     * @param  array<string, mixed>  $configuration  the saved storefront configuration
      * @param  list<string>  $aliases  the other domains the storefront also answers on
      */
     public function __construct(
@@ -50,9 +50,9 @@ final readonly class StorefrontProvisionRequest
     /**
      * @throws JsonException
      */
-    public function encodedConfiguration(): string
+    public function configurationFingerprint(): string
     {
-        return base64_encode(json_encode(
+        return hash('sha256', json_encode(
             $this->configuration,
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         ));

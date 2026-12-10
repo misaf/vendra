@@ -103,7 +103,7 @@ describe('a storefront meant to be running', function (): void {
         $deployment = reconcilable();
         $engine = fakeExistingStorefront(
             ['Status' => 'exited', 'ExitCode' => 0],
-            encodedConfiguration: StorefrontProvisionRequest::for($deployment)->encodedConfiguration(),
+            configurationFingerprint: StorefrontProvisionRequest::for($deployment)->configurationFingerprint(),
         );
 
         expect(reconcile($deployment))->toBe(StorefrontReconciliationOutcome::Started)
@@ -116,7 +116,7 @@ describe('a storefront meant to be running', function (): void {
         $deployment = reconcilable(['desired_state' => StorefrontDesiredState::Stopped]);
         $engine = fakeExistingStorefront(
             ['Status' => $state, 'ExitCode' => 0],
-            encodedConfiguration: StorefrontProvisionRequest::for($deployment)->encodedConfiguration(),
+            configurationFingerprint: StorefrontProvisionRequest::for($deployment)->configurationFingerprint(),
         );
 
         resolve(UpdateStorefrontConfigurationAction::class)->execute($deployment, ['storefront_mobile_phone' => '09129999999']);
@@ -126,16 +126,10 @@ describe('a storefront meant to be running', function (): void {
         new ReconcileStorefrontJob($deployment->id)->handle(resolve(ReconcileStoreStorefrontAction::class));
 
         expect($engine->calls)->toContain('remove', 'containers/create');
-        assertDockerRequestSent(function ($request): bool {
-            if (! Str::endsWith($request->path, '/containers/create')) {
-                return false;
-            }
-
-            $configuration = collect(Arr::get($request->body, 'Env'))->first(fn (string $value): bool => Str::startsWith($value, 'STOREFRONT_CONFIG_BASE64='));
-            $decoded = json_decode(base64_decode(Str::after($configuration, 'STOREFRONT_CONFIG_BASE64=')), true, flags: JSON_THROW_ON_ERROR);
-
-            return Arr::get($decoded, 'contact.mobilePhone') === '09129999999';
-        });
+        $request = StorefrontProvisionRequest::for($deployment->refresh());
+        expect($request->configuration)->toHaveKey('contact.mobilePhone', '09129999999');
+        assertDockerRequestSent(fn ($sent): bool => Str::endsWith($sent->path, '/containers/create')
+            && Arr::get(Arr::get($sent->body, 'Labels', []), 'io.vendra.configuration-fingerprint') === $request->configurationFingerprint());
     })->with(['exited', 'created']);
 
     it('redeploys a stopped storefront whose image changed', function (): void {
@@ -147,7 +141,7 @@ describe('a storefront meant to be running', function (): void {
 
     it('redeploys a running storefront whose configuration changed', function (): void {
         $deployment = reconcilable();
-        $engine = fakeExistingStorefront(encodedConfiguration: base64_encode('{}'));
+        $engine = fakeExistingStorefront(configurationFingerprint: hash('sha256', '{}'));
 
         expect(reconcile($deployment))->toBe(StorefrontReconciliationOutcome::Redeployed)
             ->and($engine->calls)->toContain('remove', 'containers/create');

@@ -48,7 +48,7 @@ final readonly class ReconcileStoreStorefrontAction
         if ($observed->isServingOtherThan($this->desiredImage($deployment))
             || $observed->isServingDomainOtherThan($deployment->domain)
             || $observed->isServingAliasesOtherThan($deployment->aliasDomains())
-            || $observed->isConfiguredOtherThan(StorefrontProvisionRequest::for($deployment)->encodedConfiguration())) {
+            || $observed->isConfiguredOtherThan(StorefrontProvisionRequest::for($deployment)->configurationFingerprint())) {
             $this->redeploy($deployment);
 
             return StorefrontReconciliationOutcome::Redeployed;

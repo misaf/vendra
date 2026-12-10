@@ -32,6 +32,8 @@ final readonly class StorefrontContainerDefinitionFactory
      */
     public const string ALIASES_LABEL = 'io.vendra.aliases';
 
+    public const string CONFIGURATION_FINGERPRINT_LABEL = 'io.vendra.configuration-fingerprint';
+
     public function __construct(private StorefrontSettings $settings) {}
 
     /**
@@ -45,7 +47,7 @@ final readonly class StorefrontContainerDefinitionFactory
             name: $this->settings->containerName($request->slug),
             image: $request->image,
             environment: $this->environment($request),
-            labels: $this->labels($request->slug, $request->domain, $request->aliases, $port),
+            labels: $this->labels($request, $port),
             port: $port,
             mounts: $this->mounts(),
             network: $this->settings->network,
@@ -59,23 +61,16 @@ final readonly class StorefrontContainerDefinitionFactory
 
     /**
      * @return array<string, string>
-     *
-     * @throws JsonException
      */
     private function environment(StorefrontProvisionRequest $request): array
     {
-        $apiUrl = $this->settings->resolvedApiUrl();
-        $apiBase = rtrim($apiUrl, '/');
+        $apiBase = rtrim($this->settings->resolvedApiUrl(), '/');
 
         return [
             'NODE_ENV' => 'production',
-            'STOREFRONT_CONFIG_BASE64' => $request->encodedConfiguration(),
-            'VENDRA_API_URL' => $apiUrl,
             ...($apiBase === '' ? [] : ['VF_API_BASE' => Str::chopEnd($apiBase, '/api')]),
             'VF_ORIGIN' => 'https://'.$request->domain,
             ...($this->settings->caFile === '' ? [] : ['NODE_EXTRA_CA_CERTS' => $this->settings->resolvedCaFile()]),
-            'STORAGE_BASE_URL' => $this->settings->storageBaseUrl,
-            'NESHAN_SERVICE_KEY' => $this->settings->neshanServiceKey,
         ];
     }
 
@@ -84,11 +79,13 @@ final readonly class StorefrontContainerDefinitionFactory
      *
      * The load balancer health check stops Traefik routing to an unhealthy container.
      *
-     * @param  list<string>  $aliases
      * @return array<string, string>
+     *
+     * @throws JsonException
      */
-    private function labels(string $slug, string $domain, array $aliases, int $port): array
+    private function labels(StorefrontProvisionRequest $request, int $port): array
     {
+        $slug = $request->slug;
         $healthPath = $this->settings->healthPath;
 
         $labels = [
@@ -100,15 +97,16 @@ final readonly class StorefrontContainerDefinitionFactory
             "traefik.http.services.{$slug}.loadbalancer.healthcheck.interval" => '10s',
             "traefik.http.services.{$slug}.loadbalancer.healthcheck.timeout" => '3s',
 
-            "traefik.http.routers.{$slug}.rule" => $this->routerRule([$domain, ...$aliases]),
+            "traefik.http.routers.{$slug}.rule" => $this->routerRule([$request->domain, ...$request->aliases]),
             "traefik.http.routers.{$slug}.entrypoints" => 'websecure',
             "traefik.http.routers.{$slug}.tls" => 'true',
 
             // Ownership markers, so the platform never touches another container.
             self::MANAGED_BY_LABEL => self::MANAGED_BY,
             'io.vendra.slug' => $slug,
-            self::DOMAIN_LABEL => $domain,
-            self::ALIASES_LABEL => implode(',', $aliases),
+            self::DOMAIN_LABEL => $request->domain,
+            self::ALIASES_LABEL => implode(',', $request->aliases),
+            self::CONFIGURATION_FINGERPRINT_LABEL => $request->configurationFingerprint(),
         ];
 
         if ($this->settings->certResolver !== '') {

@@ -150,7 +150,7 @@ it('routes alias domains to the same storefront and labels them for reconciliati
     });
 });
 
-it('passes the encoded configuration and estate settings as container environment', function (): void {
+it('passes only the Design System runtime environment and records the configuration fingerprint', function (): void {
     fakeDockerEngine();
 
     $request = storefrontRequest(['aliases' => ['alias.acme.test']]);
@@ -164,12 +164,13 @@ it('passes the encoded configuration and estate settings as container environmen
 
         $data = $sent->body;
 
-        return in_array('STOREFRONT_CONFIG_BASE64='.$request->encodedConfiguration(), Arr::get($data, 'Env'), true)
-            && in_array('VENDRA_API_URL=https://api.vendra.test', Arr::get($data, 'Env'), true)
-            && in_array('VF_API_BASE=https://api.vendra.test', Arr::get($data, 'Env'), true)
-            && in_array('VF_ORIGIN=https://acme.test', Arr::get($data, 'Env'), true)
-            && in_array('NODE_EXTRA_CA_CERTS=/certs/vendra-ca.crt', Arr::get($data, 'Env'), true)
-            && in_array('NODE_ENV=production', Arr::get($data, 'Env'), true)
+        return Arr::get($data, 'Env') === [
+            'NODE_ENV=production',
+            'VF_API_BASE=https://api.vendra.test',
+            'VF_ORIGIN=https://acme.test',
+            'NODE_EXTRA_CA_CERTS=/certs/vendra-ca.crt',
+        ]
+            && Arr::get(Arr::get($data, 'Labels', []), 'io.vendra.configuration-fingerprint') === $request->configurationFingerprint()
             && [[
                 'Type' => 'bind',
                 'Source' => '/var/lib/vendra/certificates/vendra-ca.crt',
@@ -182,7 +183,7 @@ it('passes the encoded configuration and estate settings as container environmen
     });
 });
 
-it('keeps the legacy API URL and uses system trust when no private CA is selected', function (): void {
+it('normalizes the Design System API base and uses system trust when no private CA is selected', function (): void {
     Config::set('vendra-store.storefront.api_url', 'https://backend.test/store/api/');
     Config::set('vendra-store.storefront.ca_file', '');
     fakeDockerEngine();
@@ -193,7 +194,6 @@ it('keeps the legacy API URL and uses system trust when no private CA is selecte
         $environment = Arr::get($sent->body, 'Env', []);
 
         return Str::contains($sent->target(), '/containers/create')
-            && in_array('VENDRA_API_URL=https://backend.test/store/api/', $environment, true)
             && in_array('VF_API_BASE=https://backend.test/store', $environment, true)
             && collect($environment)->doesntContain(fn (string $variable): bool => Str::startsWith($variable, 'NODE_EXTRA_CA_CERTS='))
             && Arr::get($sent->body, 'HostConfig.Mounts') === [];
@@ -285,7 +285,7 @@ it('does not blame the daemon when the engine is the configured one', function (
         ->toThrow(fn (RuntimeException $exception) => expect($exception->getMessage())->not->toContain('CONTAINER_DRIVER'));
 });
 
-it('rejects a configuration the storefront image would refuse to boot on', function (): void {
+it('rejects an incomplete storefront configuration', function (): void {
     fakeDockerEngine();
     $configuration = storefrontConfiguration();
     unset($configuration['businessType'], $configuration['contact']['email']);
