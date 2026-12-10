@@ -33,6 +33,7 @@ Treat `packages/vendra-order-api` as the HTTP and MCP surface of `misaf/vendra-o
 - Resolve prices, names, and stock inside `PlaceOrderProcessor`; the request carries no money.
 - Throw `ValidationException` for an unknown cart, an empty cart, an unsupported sellable type, a missing price, insufficient stock, or an unavailable gateway.
 - Delegate the write itself to `PlaceOrderAction` so the whole conversion stays in one transaction.
+- Keep any checkout request claim and its order link in that same transaction. Replay a matching committed key before cart validation and return HTTP 409 for conflicting payloads.
 - Use final classes, readonly DTOs, explicit types, PHPDoc generics, and `declare(strict_types=1)`.
 
 ## Testing And Verification

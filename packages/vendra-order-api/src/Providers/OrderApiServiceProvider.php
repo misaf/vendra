@@ -23,7 +23,8 @@ final class OrderApiServiceProvider extends PackageServiceProvider
     {
         $package
             ->name('vendra-order-api')
-            ->hasTranslations();
+            ->hasTranslations()
+            ->hasMigration('create_checkout_requests_table');
     }
 
     public function packageRegistered(): void

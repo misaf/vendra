@@ -14,6 +14,7 @@ use Misaf\VendraConsole\Models\Console;
 use Misaf\VendraStore\Models\StorefrontImage;
 use Misaf\VendraUser\Models\User;
 use Tests\Support\FakeDockerTransport;
+use Tests\Support\ServiceIntegrationTestCase;
 use Tests\Support\StringDockerStream;
 use Tests\TestCase;
 
@@ -21,6 +22,8 @@ pest()->extend(TestCase::class)->in(
     'Feature',
     '../packages/*/tests/Feature',
 );
+
+pest()->extend(ServiceIntegrationTestCase::class)->in('Integration');
 
 /**
  * Read the password out of the credentials table a console command prints.
