@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Misaf\VendraStore\Support;
 
+use Illuminate\Support\Str;
 use JsonException;
 
 /**
@@ -31,6 +32,8 @@ final readonly class StorefrontContainerDefinitionFactory
      */
     public const string ALIASES_LABEL = 'io.vendra.aliases';
 
+    public const string CONFIGURATION_FINGERPRINT_LABEL = 'io.vendra.configuration-fingerprint';
+
     public function __construct(private StorefrontSettings $settings) {}
 
     /**
@@ -44,9 +47,9 @@ final readonly class StorefrontContainerDefinitionFactory
             name: $this->settings->containerName($request->slug),
             image: $request->image,
             environment: $this->environment($request),
-            labels: $this->labels($request->slug, $request->domain, $request->aliases, $port),
+            labels: $this->labels($request, $port),
             port: $port,
-            binds: $this->volumes(),
+            mounts: $this->mounts(),
             network: $this->settings->network,
             healthCheck: $this->healthCheck($port),
             logDriver: $this->settings->logDriver,
@@ -58,27 +61,16 @@ final readonly class StorefrontContainerDefinitionFactory
 
     /**
      * @return array<string, string>
-     *
-     * @throws JsonException
      */
     private function environment(StorefrontProvisionRequest $request): array
     {
+        $apiBase = rtrim($this->settings->resolvedApiUrl(), '/');
+
         return [
             'NODE_ENV' => 'production',
-            'STOREFRONT_CONFIG_BASE64' => $request->encodedConfiguration(),
-            'VENDRA_API_URL' => $this->settings->resolvedApiUrl(),
-
-            /*
-             | When the estate terminates TLS with a certificate no public root
-             | signs, Node rejects every server-side call to the API with
-             | DEPTH_ZERO_SELF_SIGNED_CERT while the page still renders — the
-             | failure shows only as empty sections. Empty whenever the system
-             | roots already cover the API, which is the common case.
-             */
-            'NODE_EXTRA_CA_CERTS' => $this->settings->resolvedCaFile(),
-
-            'STORAGE_BASE_URL' => $this->settings->storageBaseUrl,
-            'NESHAN_SERVICE_KEY' => $this->settings->neshanServiceKey,
+            ...($apiBase === '' ? [] : ['VF_API_BASE' => Str::chopEnd($apiBase, '/api')]),
+            'VF_ORIGIN' => 'https://'.$request->domain,
+            ...($this->settings->caFile === '' ? [] : ['NODE_EXTRA_CA_CERTS' => $this->settings->resolvedCaFile()]),
         ];
     }
 
@@ -87,11 +79,13 @@ final readonly class StorefrontContainerDefinitionFactory
      *
      * The load balancer health check stops Traefik routing to an unhealthy container.
      *
-     * @param  list<string>  $aliases
      * @return array<string, string>
+     *
+     * @throws JsonException
      */
-    private function labels(string $slug, string $domain, array $aliases, int $port): array
+    private function labels(StorefrontProvisionRequest $request, int $port): array
     {
+        $slug = $request->slug;
         $healthPath = $this->settings->healthPath;
 
         $labels = [
@@ -103,15 +97,16 @@ final readonly class StorefrontContainerDefinitionFactory
             "traefik.http.services.{$slug}.loadbalancer.healthcheck.interval" => '10s',
             "traefik.http.services.{$slug}.loadbalancer.healthcheck.timeout" => '3s',
 
-            "traefik.http.routers.{$slug}.rule" => $this->routerRule([$domain, ...$aliases]),
+            "traefik.http.routers.{$slug}.rule" => $this->routerRule([$request->domain, ...$request->aliases]),
             "traefik.http.routers.{$slug}.entrypoints" => 'websecure',
             "traefik.http.routers.{$slug}.tls" => 'true',
 
             // Ownership markers, so the platform never touches another container.
             self::MANAGED_BY_LABEL => self::MANAGED_BY,
             'io.vendra.slug' => $slug,
-            self::DOMAIN_LABEL => $domain,
-            self::ALIASES_LABEL => implode(',', $aliases),
+            self::DOMAIN_LABEL => $request->domain,
+            self::ALIASES_LABEL => implode(',', $request->aliases),
+            self::CONFIGURATION_FINGERPRINT_LABEL => $request->configurationFingerprint(),
         ];
 
         if ($this->settings->certResolver !== '') {
@@ -149,12 +144,17 @@ final readonly class StorefrontContainerDefinitionFactory
     }
 
     /**
-     * @return list<string>
+     * @return list<array{Type: 'bind', Source: string, Target: string, ReadOnly: true}>
      */
-    private function volumes(): array
+    private function mounts(): array
     {
-        $certificates = $this->settings->certificatesPath;
+        $source = $this->settings->caMountSource();
 
-        return $certificates === '' ? [] : [sprintf('%s:/certs:ro', $certificates)];
+        return $source === null ? [] : [[
+            'Type' => 'bind',
+            'Source' => $source,
+            'Target' => $this->settings->resolvedCaFile(),
+            'ReadOnly' => true,
+        ]];
     }
 }

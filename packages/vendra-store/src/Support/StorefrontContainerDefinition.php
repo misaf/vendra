@@ -13,7 +13,7 @@ final readonly class StorefrontContainerDefinition
     /**
      * @param  array<string, string>  $environment
      * @param  array<string, string>  $labels
-     * @param  list<string>  $binds
+     * @param  list<array{Type: 'bind', Source: string, Target: string, ReadOnly: true}>  $mounts
      * @param  array<string, string>  $logOptions
      * @param  list<string>  $healthCheck
      * @param  list<string>  $securityOptions
@@ -24,7 +24,7 @@ final readonly class StorefrontContainerDefinition
         public array $environment,
         public array $labels,
         public int $port,
-        public array $binds,
+        public array $mounts,
         public string $network,
         public array $healthCheck,
         public string $logDriver,
@@ -40,7 +40,7 @@ final readonly class StorefrontContainerDefinition
         $hostConfiguration = [
             'RestartPolicy' => ['Name' => 'unless-stopped'],
             'SecurityOpt' => $this->securityOptions,
-            'Binds' => $this->binds,
+            'Mounts' => $this->mounts,
             'NetworkMode' => $this->network,
             ...$this->resources->enginePayload(),
         ];

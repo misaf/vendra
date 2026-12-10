@@ -6,6 +6,7 @@ namespace Misaf\VendraStore\Support;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
+use InvalidArgumentException;
 
 /**
  * The runtime endpoint belongs to the Docker Engine driver config, not here.
@@ -30,8 +31,6 @@ final readonly class StorefrontSettings
         public string $certResolver,
         public string $certificatesPath,
         public string $caFile,
-        public string $storageBaseUrl,
-        public string $neshanServiceKey,
         public string $traefikMiddlewares,
     ) {}
 
@@ -59,8 +58,6 @@ final readonly class StorefrontSettings
             certResolver: self::string($storefront, 'cert_resolver'),
             certificatesPath: self::string($storefront, 'certificates_path'),
             caFile: self::string($storefront, 'ca_file'),
-            storageBaseUrl: self::string($storefront, 'storage_base_url'),
-            neshanServiceKey: self::string($storefront, 'neshan_service_key'),
             traefikMiddlewares: self::string($storefront, 'traefik_middlewares'),
         );
     }
@@ -89,6 +86,28 @@ final readonly class StorefrontSettings
         }
 
         return str_starts_with($this->caFile, '/') ? $this->caFile : '/certs/'.$this->caFile;
+    }
+
+    /**
+     * Resolve the file on the engine host. Paths outside /certs refer to files supplied by the image.
+     */
+    public function caMountSource(): ?string
+    {
+        $target = $this->resolvedCaFile();
+
+        if ($this->certificatesPath === '' || ! str_starts_with($target, '/certs/')) {
+            return null;
+        }
+
+        $relativePath = substr($target, strlen('/certs/'));
+
+        throw_if(
+            array_intersect(['', '.', '..'], explode('/', $relativePath)) !== [],
+            InvalidArgumentException::class,
+            'STOREFRONT_CA_FILE must name a public CA file under /certs.',
+        );
+
+        return rtrim($this->certificatesPath, '/').'/'.$relativePath;
     }
 
     /**

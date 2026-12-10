@@ -8,8 +8,8 @@ use Illuminate\Support\Arr;
 use InvalidArgumentException;
 
 /**
- * The image crash-loops on an incomplete configuration, so this fails early
- * with the missing field. {@see deploymentRules()} shares the same field lists.
+ * Validate deployment identity and the saved storefront settings.
+ * {@see deploymentRules()} shares the same field lists.
  */
 final class StorefrontConfigurationValidator
 {
@@ -25,9 +25,9 @@ final class StorefrontConfigurationValidator
     private const array IDENTITY = ['slug', 'domain', 'siteUrl'];
 
     /**
-     * The fields the image requires at boot, mirroring its schema.
+     * The required fields in the saved storefront configuration.
      *
-     * `ogImage` is optional there and sent as an empty string, so it is not required.
+     * `ogImage` is optional and may be saved as an empty string.
      *
      * @var list<string>
      */

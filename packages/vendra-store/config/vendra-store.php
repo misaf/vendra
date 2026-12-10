@@ -69,17 +69,13 @@ return [
         'cert_resolver' => env('STOREFRONT_CERT_RESOLVER', '') ?: '',
 
         /*
-         | Read-only certificate bind mount, matching the estate's state dir.
-         | Needed only while the API is served with a certificate no public root
-         | signs: Node rejects it, and every server-side call the storefront makes
-         | fails before it is sent. Empty disables the mount, which is correct
-         | under ACME.
+         | Private API trust. Select the public CA bundle in the engine host's
+         | certificate directory. The runtime mounts that file read-only for
+         | Node. Leave both settings empty when using system trust.
          */
         'certificates_path' => env('STOREFRONT_CERTIFICATES_PATH', '') ?: '',
         'ca_file' => env('STOREFRONT_CA_FILE', '') ?: '',
 
-        'storage_base_url' => env('STOREFRONT_STORAGE_BASE_URL', '') ?: '',
-        'neshan_service_key' => env('NESHAN_SERVICE_KEY', '') ?: '',
         'traefik_middlewares' => env(
             'STOREFRONT_TRAEFIK_MIDDLEWARES',
             'www-redirect@file,security-headers@file,compression@file',
