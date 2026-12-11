@@ -19,28 +19,13 @@ use Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRect
 use Rector\DeadCode\Rector\Ternary\TernaryToBooleanOrFalseToBooleanAndRector;
 use Rector\EarlyReturn\Rector\If_\ChangeIfElseValueAssignToEarlyReturnRector;
 use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
+use Rector\Php84\Rector\Param\ExplicitNullableParamTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FuncCall\AddArrayAnyAllClosureParamTypeRector;
 use Rector\TypeDeclaration\Rector\FuncCall\AddArrayFunctionClosureParamTypeRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayMapRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayReduceRector;
-use RectorLaravel\Rector\ArrayDimFetch\ArrayToArrGetRector;
 use RectorLaravel\Rector\Class_\AddHasFactoryToModelsRector;
-use RectorLaravel\Rector\Class_\RemoveModelPropertyFromFactoriesRector;
-use RectorLaravel\Rector\Class_\UseForwardsCallsTraitRector;
-use RectorLaravel\Rector\Empty_\EmptyToBlankAndFilledFuncRector;
-use RectorLaravel\Rector\FuncCall\ConfigToTypedConfigMethodCallRector;
-use RectorLaravel\Rector\FuncCall\FactoryFuncCallToStaticCallRector;
-use RectorLaravel\Rector\If_\AbortIfRector;
-use RectorLaravel\Rector\If_\ReportIfRector;
-use RectorLaravel\Rector\If_\ThrowIfRector;
-use RectorLaravel\Rector\MethodCall\DateWhereClauseToShorthandRector;
-use RectorLaravel\Rector\MethodCall\FactoryApplyingStatesRector;
-use RectorLaravel\Rector\MethodCall\ResponseHelperCallToJsonResponseRector;
-use RectorLaravel\Rector\MethodCall\WhereNullComparisonToWhereNullRector;
-use RectorLaravel\Rector\StaticCall\EloquentMagicMethodToQueryBuilderRector;
-use RectorLaravel\Rector\StaticCall\MinutesToSecondsInCacheRector;
-use RectorLaravel\Rector\StaticCall\RequestStaticValidateToInjectRector;
 use RectorLaravel\Set\LaravelSetList;
 
 return RectorConfig::configure()
@@ -53,7 +38,6 @@ return RectorConfig::configure()
         __DIR__.'/routes',
         __DIR__.'/tests',
     ])
-    ->withPhpSets()
     ->withComposerBased(
         laravel: true,
     )
@@ -73,41 +57,26 @@ return RectorConfig::configure()
         PestSetList::CODING_STYLE,
     ])
     ->withRules([
-        AbortIfRector::class,
         AddArrayAnyAllClosureParamTypeRector::class,
         AddArrayFunctionClosureParamTypeRector::class,
         AddClosureParamTypeForArrayMapRector::class,
         AddClosureParamTypeForArrayReduceRector::class,
         ChangeIfElseValueAssignToEarlyReturnRector::class,
         ClosureReturnTypeRector::class,
-        ArrayToArrGetRector::class,
         CompactToVariablesRector::class,
-        ConfigToTypedConfigMethodCallRector::class,
-        DateWhereClauseToShorthandRector::class,
-        EloquentMagicMethodToQueryBuilderRector::class,
-        EmptyToBlankAndFilledFuncRector::class,
         ExplicitNullableObjectInstanceRector::class,
-        FactoryApplyingStatesRector::class,
-        FactoryFuncCallToStaticCallRector::class,
+        ExplicitNullableParamTypeRector::class,
         InlineIfToExplicitIfRector::class,
         InlineIsAInstanceOfRector::class,
-        MinutesToSecondsInCacheRector::class,
         RemoveAlwaysElseRector::class,
         RemoveConcatAutocastRector::class,
-        RemoveModelPropertyFromFactoriesRector::class,
         RemoveNullNamedArgOnNullDefaultParamRector::class,
         RemoveNullPropertyInitializationRector::class,
-        ReportIfRector::class,
-        RequestStaticValidateToInjectRector::class,
-        ResponseHelperCallToJsonResponseRector::class,
         SimplifyEmptyCheckOnEmptyArrayRector::class,
         SimplifyIfReturnBoolRector::class,
         SimplifyUselessVariableRector::class,
         SplitDoubleAssignRector::class,
         TernaryToBooleanOrFalseToBooleanAndRector::class,
-        ThrowIfRector::class,
-        UseForwardsCallsTraitRector::class,
-        WhereNullComparisonToWhereNullRector::class,
     ])
     ->withImportNames(
         removeUnusedImports: true,
@@ -123,5 +92,4 @@ return RectorConfig::configure()
             __DIR__.'/packages/vendra-socialite/src/Models/SocialiteUser.php',
         ],
         SeparateMultiUseImportsRector::class,
-        DateWhereClauseToShorthandRector::class,
     ]);
