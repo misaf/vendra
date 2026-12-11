@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 use Misaf\VendraProduct\Database\Factories\ProductCategoryFactory;
 use Misaf\VendraProduct\Database\Factories\ProductFactory;
-use Pest\Mixins\Expectation;
 
 beforeEach(function (): void {
     // The MCP DNS-rebinding guard only permits localhost hosts.
@@ -98,7 +97,9 @@ it('advertises the product API operations with object input schemas', function (
     );
 
     // MCP rejects any tool whose input schema is not a JSON object.
-    $tools->each(fn (array $tool): Expectation => expect(Arr::get($tool, 'inputSchema.type', null))->toBe('object'));
+    $tools->each(function (array $tool): void {
+        expect(Arr::get($tool, 'inputSchema.type', null))->toBe('object');
+    });
 });
 
 it('returns active catalog products when the list_products tool is called', function (): void {
