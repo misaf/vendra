@@ -13,7 +13,6 @@ use Misaf\VendraProduct\Database\Factories\ProductCategoryFactory;
 use Misaf\VendraProduct\Database\Factories\ProductFactory;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StoreDomain;
-use Pest\Mixins\Expectation;
 
 beforeEach(function (): void {
     config(['app.url' => 'http://localhost']);
@@ -134,7 +133,9 @@ it('advertises every API operation with object input schemas', function (): void
         'list_product_prices',
     );
 
-    $tools->each(fn (array $tool): Expectation => expect(Arr::get($tool, 'inputSchema.type', null))->toBe('object'));
+    $tools->each(function (array $tool): void {
+        expect(Arr::get($tool, 'inputSchema.type', null))->toBe('object');
+    });
 });
 
 it('publishes readable API documentation as an MCP resource', function (): void {
