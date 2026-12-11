@@ -24,7 +24,7 @@ final class FailStoreProvisioningAction
                 'active' => false,
                 'provisioning_status' => TenantProvisioningStatus::Failed->value,
                 'provisioning_failed_at' => now(),
-                'provisioning_error' => $exception === null
+                'provisioning_error' => ! $exception instanceof Throwable
                     ? 'Store provisioning failed.'
                     : Str::limit($exception->getMessage(), 2000, ''),
             ]);

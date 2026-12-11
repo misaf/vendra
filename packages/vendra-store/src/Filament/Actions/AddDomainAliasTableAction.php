@@ -82,7 +82,7 @@ abstract class AddDomainAliasTableAction extends Action
 
         $authorization = $this->authorizationCallback();
 
-        if ($authorization !== null) {
+        if ($authorization instanceof Closure) {
             $this->authorize($authorization);
         }
     }

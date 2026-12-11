@@ -11,6 +11,7 @@ use Misaf\VendraTransaction\Enums\TransactionTypeEnum;
 use Misaf\VendraTransaction\Exceptions\TransactionLimitExceededException;
 use Misaf\VendraTransaction\Models\Transaction;
 use Misaf\VendraTransaction\Models\TransactionGateway;
+use Misaf\VendraTransaction\Models\TransactionLimit;
 use Misaf\VendraTransaction\Models\Wallet;
 use Misaf\VendraTransaction\Services\TransactionGatewayRegistry;
 
@@ -128,7 +129,7 @@ final readonly class CreateTransactionAction
     {
         $limit = $wallet->limitFor($transactionType);
 
-        if ($limit !== null && abs($amount) > $limit->amount) {
+        if ($limit instanceof TransactionLimit && abs($amount) > $limit->amount) {
             throw TransactionLimitExceededException::forWallet($wallet->id, $transactionType, abs($amount), $limit->amount);
         }
     }

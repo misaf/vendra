@@ -151,7 +151,7 @@ final class FeatureToggleCommand extends Command
             return PermissionFeatureEnum::cases();
         }
 
-        $resolved = array_values(array_filter(
+        return array_values(array_filter(
             PermissionFeatureEnum::cases(),
             function (PermissionFeatureEnum $feature) use ($normalizedInput): bool {
                 $normalizedCaseName = Str::lower($feature->name);
@@ -163,8 +163,6 @@ final class FeatureToggleCommand extends Command
                     || $normalizedInput === $shortValue;
             }
         ));
-
-        return $resolved;
     }
 
     private function getStringArgument(string $name): ?string

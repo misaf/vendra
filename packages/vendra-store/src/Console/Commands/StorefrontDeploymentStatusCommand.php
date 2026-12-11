@@ -86,7 +86,7 @@ final class StorefrontDeploymentStatusCommand extends Command
 
     private function describeRuntime(StorefrontDeployment $deployment, ?StorefrontRuntimeState $state): string
     {
-        if ($state === null) {
+        if (! $state instanceof StorefrontRuntimeState) {
             return '<fg=yellow>unreachable</>';
         }
 

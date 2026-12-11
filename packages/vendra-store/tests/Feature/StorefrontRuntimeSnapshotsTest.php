@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
+use Misaf\DockerEngine\Transport\Response;
 use Misaf\VendraStore\Actions\RecordStorefrontRuntimeSnapshotAction;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
 use Misaf\VendraStore\Jobs\RecordStorefrontRuntimeSnapshotJob;
@@ -103,7 +104,7 @@ it('shares central snapshots across tenant contexts and preserves the current te
 
 it('reports runtime failure without treating the storefront as absent', function (): void {
     $deployment = StorefrontDeployment::factory()->create();
-    bindFakeDockerEngine(fn ($request, bool $stream) => dockerResponse(['message' => 'Runtime unreachable'], 500));
+    bindFakeDockerEngine(fn ($request, bool $stream): Response => dockerResponse(['message' => 'Runtime unreachable'], 500));
 
     new RecordStorefrontRuntimeSnapshotJob($deployment->id)->handle(resolve(RecordStorefrontRuntimeSnapshotAction::class));
 

@@ -67,7 +67,7 @@ final readonly class TagFilteredOpenApiFactory implements OpenApiFactoryInterfac
         $components = $openApi->getComponents();
         $schemas = $components->getSchemas();
 
-        if ($schemas === null) {
+        if (! $schemas instanceof ArrayObject) {
             return $openApi;
         }
 
@@ -161,7 +161,7 @@ final readonly class TagFilteredOpenApiFactory implements OpenApiFactoryInterfac
      */
     private function matches(array $operationTags, array $requestedTags): bool
     {
-        return array_any($operationTags, fn ($operationTag) => in_array(mb_strtolower($operationTag), $requestedTags, true));
+        return array_any($operationTags, fn (string $operationTag): bool => in_array(mb_strtolower($operationTag), $requestedTags, true));
     }
 
     /**

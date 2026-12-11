@@ -81,7 +81,7 @@ it('refuses to store media past the plan storage limit', function (): void {
     capStorageAtBytes(12);
     addLimitedGalleryMedia(str_repeat('a', 10));
 
-    expect(fn () => addLimitedGalleryMedia(str_repeat('b', 5)))
+    expect(fn (): Multimedia => addLimitedGalleryMedia(str_repeat('b', 5)))
         ->toThrow(EntitlementExceededException::class, 'Storage per store (MB)')
         ->and(Multimedia::query()->count())->toBe(1);
 });

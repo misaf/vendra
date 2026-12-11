@@ -15,7 +15,7 @@ abstract class TimestampEntry extends TextEntry
         $this->when(
             app()->isLocale('fa'),
             fn (TextEntry $entry) => $entry->jalaliDateTime('Y-m-d H:i', latinNumbers: true),
-            fn (TextEntry $entry) => $entry->dateTime('Y-m-d H:i'),
+            fn (TextEntry $entry): TextEntry => $entry->dateTime('Y-m-d H:i'),
         );
     }
 }

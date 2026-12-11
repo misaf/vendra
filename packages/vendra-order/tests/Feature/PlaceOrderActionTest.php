@@ -15,7 +15,7 @@ beforeEach(function (): void {
 it('rejects a nonpositive order line quantity', function (int $quantity): void {
     $sellable = createTestUser();
 
-    expect(fn () => new OrderLineDraft($sellable, ['en' => 'Bouquet'], 3800, $quantity))
+    expect(fn (): OrderLineDraft => new OrderLineDraft($sellable, ['en' => 'Bouquet'], 3800, $quantity))
         ->toThrow(InvalidArgumentException::class);
 })->with([0, -1]);
 

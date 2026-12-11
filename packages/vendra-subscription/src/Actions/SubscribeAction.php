@@ -131,7 +131,7 @@ final readonly class SubscribeAction
 
                 $payer = $lockedSubscriber->subscriptionPayer();
 
-                if ($payer === null) {
+                if (! $payer instanceof Model) {
                     throw SubscriptionPaymentException::missingPayer($subscription);
                 }
 

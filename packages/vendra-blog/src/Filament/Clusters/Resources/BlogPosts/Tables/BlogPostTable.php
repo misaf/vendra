@@ -87,7 +87,7 @@ final class BlogPostTable
                                 ->label(__('vendra-blog::navigation.blog_post_category'))
                                 ->selectable(
                                     IsRelatedToOperator::make()
-                                        ->getOptionLabelFromRecordUsing(fn (BlogPostCategory $record, Livewire $livewire) => self::translatedAttribute($record, 'name', $livewire))
+                                        ->getOptionLabelFromRecordUsing(fn (BlogPostCategory $record, Livewire $livewire): string => self::translatedAttribute($record, 'name', $livewire))
                                         ->preload()
                                         ->searchable()
                                         ->titleAttribute('name'),

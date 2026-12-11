@@ -33,7 +33,7 @@ final readonly class AssignStoreResellerAction
 
             throw_if($lockedStore->trashed(), (new ModelNotFoundException)->setModel(Store::class));
 
-            $resellerId = $reseller === null ? null : $this->assertResellerHasRoom($reseller, $lockedStore);
+            $resellerId = ! $reseller instanceof SubscriptionSubscriber ? null : $this->assertResellerHasRoom($reseller, $lockedStore);
 
             if ($resellerId === $lockedStore->reseller_id) {
                 return $lockedStore;

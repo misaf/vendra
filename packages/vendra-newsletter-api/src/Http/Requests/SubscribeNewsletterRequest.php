@@ -9,11 +9,6 @@ use Illuminate\Support\Str;
 
 final class SubscribeNewsletterRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /** @return array<string, array<int, string>> */
     public function rules(): array
     {

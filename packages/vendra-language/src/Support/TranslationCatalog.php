@@ -38,7 +38,7 @@ final class TranslationCatalog
 
         $loader = $this->fileLoader();
 
-        if ($loader === null) {
+        if (! $loader instanceof FileLoader) {
             return $this->namespaceOptions = [];
         }
 
@@ -165,7 +165,7 @@ final class TranslationCatalog
     {
         $loader = $this->fileLoader();
 
-        if ($loader === null) {
+        if (! $loader instanceof FileLoader) {
             return [];
         }
 

@@ -6,6 +6,8 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Misaf\DockerEngine\Transport\Response;
+use Misaf\DockerEngine\Transport\StreamResponse;
 use Misaf\VendraStore\Actions\ReconcileStoreStorefrontAction;
 use Misaf\VendraStore\Actions\StartStoreStorefrontAction;
 use Misaf\VendraStore\Actions\UpdateStorefrontConfigurationAction;
@@ -205,11 +207,11 @@ it('never rewrites the intent it is converging towards', function (): void {
 });
 
 it('refuses to read an unreachable runtime as an absent storefront', function (): void {
-    bindFakeDockerEngine(fn ($request, bool $stream) => $stream
+    bindFakeDockerEngine(fn ($request, bool $stream): StreamResponse|Response => $stream
         ? dockerStreamResponse('', 500)
         : dockerResponse(['message' => 'boom'], 500));
 
-    expect(fn () => reconcile(reconcilable()))->toThrow(RuntimeException::class);
+    expect(fn (): StorefrontReconciliationOutcome => reconcile(reconcilable()))->toThrow(RuntimeException::class);
 });
 
 describe('the reconcile command', function (): void {

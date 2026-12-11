@@ -79,7 +79,7 @@ final class TransactionTable
                     ->badge()
                     ->color(fn (TransactionState $state): array => $state->getColor())
                     ->formatStateUsing(fn (TransactionState $state): string => $state->getLabel())
-                    ->icon(fn (TransactionState $state) => $state->getIcon())
+                    ->icon(fn (TransactionState $state): Heroicon => $state->getIcon())
                     ->label(__('vendra-transaction::attributes.status')),
 
                 CreatedAtColumn::make()

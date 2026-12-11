@@ -70,7 +70,7 @@ final class NewsletterSubscriberTable
                     ->when(
                         app()->isLocale('fa'),
                         fn (TextColumn $column) => $column->jalaliDateTime('Y-m-d H:i', latinNumbers: true),
-                        fn (TextColumn $column) => $column->dateTime('Y-m-d H:i')
+                        fn (TextColumn $column): TextColumn => $column->dateTime('Y-m-d H:i')
                     ),
 
                 TextColumn::make('unsubscribed_at')
@@ -84,7 +84,7 @@ final class NewsletterSubscriberTable
                     ->when(
                         app()->isLocale('fa'),
                         fn (TextColumn $column) => $column->jalaliDateTime('Y-m-d H:i', latinNumbers: true),
-                        fn (TextColumn $column) => $column->dateTime('Y-m-d H:i')
+                        fn (TextColumn $column): TextColumn => $column->dateTime('Y-m-d H:i')
                     ),
 
                 CreatedAtColumn::make(),

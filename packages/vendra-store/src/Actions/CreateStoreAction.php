@@ -56,7 +56,7 @@ final readonly class CreateStoreAction
         ): array {
             $resellerId = null;
 
-            if ($reseller !== null) {
+            if ($reseller instanceof SubscriptionSubscriber) {
                 $lockedReseller = $this->storeQuota->lockAndAssertCanCreateStore($reseller);
                 $this->storeQuota->assertCanUseDomain($lockedReseller, $domain);
                 $resellerId = $lockedReseller->getKey();

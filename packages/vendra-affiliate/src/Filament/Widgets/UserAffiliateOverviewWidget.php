@@ -14,7 +14,7 @@ final class UserAffiliateOverviewWidget extends AffiliateStatsOverviewWidget
 
     public static function canView(): bool
     {
-        return self::authenticatedAffiliate() !== null;
+        return self::authenticatedAffiliate() instanceof Affiliate;
     }
 
     protected function getAffiliateId(): ?int

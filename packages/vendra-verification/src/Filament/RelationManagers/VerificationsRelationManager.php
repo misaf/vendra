@@ -102,7 +102,7 @@ final class VerificationsRelationManager extends RelationManager
                     ->when(
                         app()->isLocale('fa'),
                         fn (TextColumn $column) => $column->jalaliDateTime('Y-m-d H:i', latinNumbers: true),
-                        fn (TextColumn $column) => $column->dateTime('Y-m-d H:i')
+                        fn (TextColumn $column): TextColumn => $column->dateTime('Y-m-d H:i')
                     ),
                 TextColumn::make('expires_at')
                     ->alignCenter()
@@ -112,7 +112,7 @@ final class VerificationsRelationManager extends RelationManager
                     ->when(
                         app()->isLocale('fa'),
                         fn (TextColumn $column) => $column->jalaliDateTime('Y-m-d H:i', latinNumbers: true),
-                        fn (TextColumn $column) => $column->dateTime('Y-m-d H:i')
+                        fn (TextColumn $column): TextColumn => $column->dateTime('Y-m-d H:i')
                     ),
             ])
             ->headerActions([CreateAction::make()])

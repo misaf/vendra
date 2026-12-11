@@ -97,7 +97,9 @@ it('advertises the product API operations with object input schemas', function (
     );
 
     // MCP rejects any tool whose input schema is not a JSON object.
-    $tools->each(fn (array $tool) => expect(Arr::get($tool, 'inputSchema.type', null))->toBe('object'));
+    $tools->each(function (array $tool): void {
+        expect(Arr::get($tool, 'inputSchema.type', null))->toBe('object');
+    });
 });
 
 it('returns active catalog products when the list_products tool is called', function (): void {

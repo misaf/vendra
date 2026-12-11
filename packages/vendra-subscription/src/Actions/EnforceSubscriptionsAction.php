@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Misaf\VendraSubscription\Actions;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Misaf\VendraSubscription\Contracts\SubscriptionSubscriber;
 use Misaf\VendraSubscription\Enums\SubscriptionStatus;
 use Misaf\VendraSubscription\Events\SubscriptionExpiringSoon;
@@ -134,14 +135,14 @@ final readonly class EnforceSubscriptionsAction
 
                     $processed[$key] = true;
 
-                    if ($subscriber->activeSubscribedUnitCount() === 0 || $subscriber->activeSubscription() !== null) {
+                    if ($subscriber->activeSubscribedUnitCount() === 0 || $subscriber->activeSubscription() instanceof Subscription) {
                         continue;
                     }
 
                     $latest = self::latestActivatedSubscription($subscription);
                     $suspendAt = $latest?->suspendAt();
 
-                    if ($latest === null || $suspendAt === null || $suspendAt->isFuture()) {
+                    if (! $latest instanceof Subscription || ! $suspendAt instanceof Carbon || $suspendAt->isFuture()) {
                         continue;
                     }
 

@@ -59,7 +59,7 @@ it('rejects nonpositive additions without changing the cart', function (int $qua
     $action = new AddCartItemAction;
     $existing = $action->execute($cart, $sellable, quantity: 2);
 
-    expect(fn () => $action->execute($cart, $sellable, quantity: $quantity))
+    expect(fn (): CartItem => $action->execute($cart, $sellable, quantity: $quantity))
         ->toThrow(InvalidArgumentException::class)
         ->and($existing->fresh()?->quantity)->toBe(2);
 })->with([0, -1]);

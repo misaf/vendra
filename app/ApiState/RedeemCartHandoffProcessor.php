@@ -39,13 +39,13 @@ final readonly class RedeemCartHandoffProcessor implements ProcessorInterface
         abort_if($redeemed === null, 404);
 
         return new RedeemedCartHandoffResource(
-            cartToken: $redeemed['cart']->token,
-            currencyCode: $redeemed['currencyCode'],
+            cartToken: Arr::get($redeemed, 'cart')->token,
+            currencyCode: Arr::get($redeemed, 'currencyCode'),
             lines: array_map(static fn (array $line): array => [
-                'productId' => $line['quote']->product->id,
-                'quantity' => $line['quantity'],
-                'unitMinorAmount' => $line['quote']->unitAmount,
-            ], $redeemed['lines']),
+                'productId' => Arr::get($line, 'quote')->product->id,
+                'quantity' => Arr::get($line, 'quantity'),
+                'unitMinorAmount' => Arr::get($line, 'quote')->unitAmount,
+            ], Arr::get($redeemed, 'lines')),
         );
     }
 }

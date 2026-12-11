@@ -66,7 +66,7 @@ it('rejects invalid customer uploads before writing any file', function (Closure
         ->assertJsonPath('violations.0.propertyPath', 'file');
 
     $this->assertDatabaseCount('media', 0);
-    expect(Storage::disk('local')->allFiles())->toBe([]);
+    expect(Storage::disk('local')->allFiles())->toBeEmpty();
 })->with([
     'non-image' => [fn () => UploadedFile::fake()->createWithContent('fake.png', 'plain text')],
     'too large' => [fn () => UploadedFile::fake()->image('large.jpg')->size(5121)],

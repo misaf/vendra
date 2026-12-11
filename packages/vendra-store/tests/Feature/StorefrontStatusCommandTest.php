@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Config;
+use Misaf\DockerEngine\Transport\Response;
+use Misaf\DockerEngine\Transport\StreamResponse;
 use Misaf\VendraStore\Enums\StorefrontDeploymentStatus;
 use Misaf\VendraStore\Enums\StorefrontDesiredState;
 use Misaf\VendraStore\Models\StorefrontDeployment;
@@ -79,7 +81,7 @@ it('does not report a storefront that is absent because it is meant to be', func
 it('still prints the recorded state when the runtime will not answer', function (): void {
     StorefrontDeployment::factory()->create(['slug' => 'acme-flowers']);
 
-    bindFakeDockerEngine(fn ($request, bool $stream) => $stream
+    bindFakeDockerEngine(fn ($request, bool $stream): StreamResponse|Response => $stream
         ? dockerStreamResponse('', 500)
         : dockerResponse(['message' => 'The fake runtime is configured as unreachable.'], 500));
 

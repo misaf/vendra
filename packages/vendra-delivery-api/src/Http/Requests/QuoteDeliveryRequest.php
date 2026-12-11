@@ -19,11 +19,6 @@ final class QuoteDeliveryRequest extends FormRequest
         'currencyCode' => ['nullable', 'string', 'size:3'],
     ];
 
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, array<int, string|object>>
      */

@@ -27,11 +27,6 @@ final class PlaceOrderRequest extends FormRequest
         'deliverySlotId' => ['nullable', 'integer', 'min:1'],
     ];
 
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, array<int, string>>
      */

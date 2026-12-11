@@ -80,7 +80,7 @@ final class ProvisionStorefrontJob implements NotTenantAware, ShouldBeUnique, Sh
     public function failed(?Throwable $exception): void
     {
         StorefrontDeployment::query()->find($this->deploymentId)?->markFailed(
-            $exception === null ? 'Storefront provisioning failed.' : $exception->getMessage(),
+            $exception?->getMessage() ?? 'Storefront provisioning failed.',
         );
     }
 }

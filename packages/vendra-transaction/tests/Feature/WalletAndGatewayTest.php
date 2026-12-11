@@ -12,6 +12,7 @@ use Misaf\VendraTransaction\Enums\TransactionTypeEnum;
 use Misaf\VendraTransaction\Exceptions\TransactionLimitExceededException;
 use Misaf\VendraTransaction\Facades\TransactionGatewayRegistry;
 use Misaf\VendraTransaction\Facades\WalletResolver;
+use Misaf\VendraTransaction\Models\TransactionGateway;
 use Misaf\VendraTransaction\States\Pending;
 use Misaf\VendraTransaction\Support\TransactionUsers;
 
@@ -113,7 +114,7 @@ it('resolves gateways by slug and ignores disabled ones', function (): void {
 
     expect(TransactionGatewayRegistry::hasActive('coinpayments'))->toBeFalse()
         ->and(TransactionGatewayRegistry::hasActive('internal-transactions'))->toBeTrue()
-        ->and(fn () => TransactionGatewayRegistry::get('coinpayments'))->toThrow(RuntimeException::class);
+        ->and(fn (): TransactionGateway => TransactionGatewayRegistry::get('coinpayments'))->toThrow(RuntimeException::class);
 });
 
 it('provisions the default wallet in the resolved default currency', function (): void {

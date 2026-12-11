@@ -35,7 +35,6 @@ describe('convergence', function (): void {
     it('treats a container with no domain label as no evidence rather than drift', function (): void {
         $observed = new StorefrontObservation(
             state: StorefrontRuntimeState::Running,
-            domain: null,
         );
 
         expect($observed->isServingDomainOtherThan('new.test'))->toBeFalse();

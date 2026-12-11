@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Misaf\DockerEngine\Transport\Response;
 use Misaf\VendraStore\Contracts\StorefrontProvisioner;
 use Misaf\VendraStore\Enums\StorefrontDesiredState;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
@@ -109,7 +110,7 @@ it('offers the escape hatch on every dispatching command', function (): void {
 it('keeps a sync pass going past a failed deployment and reports it', function (): void {
     StorefrontDeployment::factory()->create(['slug' => 'broken-one', 'desired_state' => StorefrontDesiredState::Running]);
     StorefrontDeployment::factory()->create(['slug' => 'broken-two', 'desired_state' => StorefrontDesiredState::Running]);
-    bindFakeDockerEngine(fn () => dockerResponse(['message' => 'daemon down'], 500));
+    bindFakeDockerEngine(fn (): Response => dockerResponse(['message' => 'daemon down'], 500));
 
     $this->artisan('vendra-store:reconcile --sync')
         ->expectsOutputToContain('0 storefront deployment(s) reconciled.')

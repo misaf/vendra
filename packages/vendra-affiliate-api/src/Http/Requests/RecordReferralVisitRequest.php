@@ -18,11 +18,6 @@ final class RecordReferralVisitRequest extends FormRequest
         'landingUrl' => ['nullable', 'url:http,https', 'max:255'],
     ];
 
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, array<int, string>>
      */

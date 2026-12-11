@@ -107,7 +107,6 @@ it('uses shared boolean displays and editable table toggle defaults', function (
 
     expect(BooleanIconColumn::make('enabled')->isBoolean())->toBeTrue()
         ->and(BooleanIconEntry::make('enabled')->isBoolean())->toBeTrue()
-        ->and($column->getOnIcon())->toBe(Heroicon::Bolt);
-
-    expect($column->onIcon(Heroicon::Check)->getOnIcon())->toBe(Heroicon::Check);
+        ->and($column->getOnIcon())->toBe(Heroicon::Bolt)
+        ->and($column->onIcon(Heroicon::Check)->getOnIcon())->toBe(Heroicon::Check);
 });

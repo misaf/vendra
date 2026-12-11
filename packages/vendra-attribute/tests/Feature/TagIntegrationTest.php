@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Misaf\VendraAttribute\Tests\Feature;
 
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use LogicException;
 use Misaf\VendraAttribute\Models\Attribute;
 use Misaf\VendraSupport\Capabilities\TagIntegration;
@@ -32,6 +33,6 @@ it('keeps attribute tags unavailable when no tag resolver is registered', functi
     app()->offsetUnset(TagResolver::class);
 
     expect(TagIntegration::isAvailable())->toBeFalse()
-        ->and(fn () => (new Attribute)->tags())
+        ->and(fn (): MorphToMany => (new Attribute)->tags())
         ->toThrow(LogicException::class, 'Install a tag provider to use tags.');
 });

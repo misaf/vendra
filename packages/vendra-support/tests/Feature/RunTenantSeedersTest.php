@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Artisan;
 use Misaf\VendraSupport\Contracts\TenantResolver;
 use Misaf\VendraSupport\Tenancy\Events\TenantProvisioned;
@@ -22,7 +23,7 @@ it('runs registered seeders inside the provisioned tenant without their Artisan 
     $previous = makeCurrentTestTenant();
     $provisioned = createTestTenant();
 
-    if ($previous === null || $provisioned === null) {
+    if (! $previous instanceof Model || ! $provisioned instanceof Model) {
         $this->markTestSkipped('Tenancy is disabled.');
     }
 
@@ -37,7 +38,7 @@ it('runs registered seeders inside the provisioned tenant without their Artisan 
 it('seeds nothing when provisioning skips seeding', function (): void {
     $tenant = createTestTenant();
 
-    if ($tenant === null) {
+    if (! $tenant instanceof Model) {
         $this->markTestSkipped('Tenancy is disabled.');
     }
 

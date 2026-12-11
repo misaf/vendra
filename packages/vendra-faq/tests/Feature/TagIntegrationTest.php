@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Misaf\VendraFaq\Tests\Feature;
 
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use LogicException;
 use Misaf\VendraFaq\Models\Faq;
 use Misaf\VendraSupport\Capabilities\TagIntegration;
@@ -32,6 +33,6 @@ it('keeps faq tags unavailable when no tag resolver is registered', function ():
     app()->offsetUnset(TagResolver::class);
 
     expect(TagIntegration::isAvailable())->toBeFalse()
-        ->and(fn () => (new Faq)->tags())
+        ->and(fn (): MorphToMany => (new Faq)->tags())
         ->toThrow(LogicException::class, 'Install a tag provider to use tags.');
 });

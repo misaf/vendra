@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Misaf\VendraAffiliate\Tests\Feature;
 
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use LogicException;
 use Misaf\VendraAffiliate\Models\Affiliate;
 use Misaf\VendraSupport\Capabilities\TagIntegration;
@@ -32,6 +33,6 @@ it('keeps affiliate tags unavailable when no tag resolver is registered', functi
     app()->offsetUnset(TagResolver::class);
 
     expect(TagIntegration::isAvailable())->toBeFalse()
-        ->and(fn () => (new Affiliate)->tags())
+        ->and(fn (): MorphToMany => (new Affiliate)->tags())
         ->toThrow(LogicException::class, 'Install a tag provider to use tags.');
 });

@@ -52,7 +52,7 @@ final class PermissionForm
                 TextInput::make('name')
                     ->afterStateUpdated(fn (Livewire $livewire) => $livewire->validateOnly('data.name'))
                     ->autofocus()
-                    ->columnSpan(fn (Get $get) => blank($get('roles')) ? ['lg' => 1] : 'full')
+                    ->columnSpan(fn (Get $get): array|string => blank($get('roles')) ? ['lg' => 1] : 'full')
                     ->label(__('vendra-permission::attributes.name'))
                     ->live()
                     ->maxLength(255)
@@ -92,10 +92,10 @@ final class PermissionForm
                     )
                     ->preload()
                     ->required(fn (Get $get): bool => blank($get('roles')))
-                    ->saved(fn (Get $get) => blank($get('roles')))
+                    ->saved(fn (Get $get): bool => blank($get('roles')))
                     ->searchable()
                     ->string()
-                    ->visible(fn (Get $get) => blank($get('roles'))),
+                    ->visible(fn (Get $get): bool => blank($get('roles'))),
 
                 DescriptionTextarea::make()
                     ->live()

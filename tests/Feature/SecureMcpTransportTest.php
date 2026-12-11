@@ -72,7 +72,7 @@ it('rejects invalid responses from the secure transport pipeline', function (): 
 
     $middleware = new SecureMcpTransport($router, resolve(Pipeline::class));
 
-    expect(fn () => $middleware->handle(
+    expect(fn (): Response => $middleware->handle(
         Request::create('/mcp'),
         fn (Request $request): Response => new Response,
     ))->toThrow(
