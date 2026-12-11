@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Misaf\DockerEngine\Transport\Request;
+use Misaf\DockerEngine\Transport\Response;
+use Misaf\DockerEngine\Transport\StreamResponse;
 use Misaf\VendraStore\Contracts\StorefrontProvisioner;
 use Misaf\VendraStore\Enums\StorefrontDeploymentStatus;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
@@ -308,7 +310,7 @@ it('rejects a configuration whose identity drifted from the deployment', functio
 it('resolves the digest from the pulled image when the reference is only a tag', function (): void {
     $created = false;
 
-    bindFakeDockerEngine(function (Request $request, bool $stream) use (&$created) {
+    bindFakeDockerEngine(function (Request $request, bool $stream) use (&$created): Response|StreamResponse {
         $path = $request->path;
 
         if (Str::endsWith($path, '/containers/create')) {
@@ -343,7 +345,7 @@ it('resolves the digest from the pulled image when the reference is only a tag',
 });
 
 it('surfaces a pull failure reported inside the progress stream', function (): void {
-    bindFakeDockerEngine(function (Request $request, bool $stream) {
+    bindFakeDockerEngine(function (Request $request, bool $stream): StreamResponse|Response {
         $path = $request->path;
 
         return match (true) {
@@ -483,7 +485,7 @@ describe('podman compatibility', function (): void {
     });
 
     it('surfaces an API version rejected by the configured driver', function (): void {
-        bindFakeDockerEngine(fn (Request $request, bool $stream) => $stream
+        bindFakeDockerEngine(fn (Request $request, bool $stream): StreamResponse|Response => $stream
             ? dockerStreamResponse('', 500)
             : dockerResponse(['message' => 'client version 1.55 is too new'], 400));
 
@@ -492,7 +494,7 @@ describe('podman compatibility', function (): void {
     });
 
     it('reports an unreachable socket as unreachable', function (): void {
-        bindFakeDockerEngine(fn (Request $request, bool $stream) => $stream
+        bindFakeDockerEngine(fn (Request $request, bool $stream): StreamResponse|Response => $stream
             ? dockerStreamResponse('', 500)
             : dockerResponse(['message' => 'The container runtime is not reachable.'], 500));
 
@@ -515,7 +517,7 @@ describe('podman compatibility', function (): void {
 });
 
 it('refuses to operate a foreign container that happens to carry a storefront name', function (string $operation): void {
-    bindFakeDockerEngine(fn (Request $request, bool $stream) => match (true) {
+    bindFakeDockerEngine(fn (Request $request, bool $stream): Response => match (true) {
         Str::endsWith($request->path, '/_ping') => dockerResponse('OK'),
         Str::contains($request->path, '/containers/') && Str::endsWith($request->path, '/json') => dockerResponse([
             'Id' => 'foreign',

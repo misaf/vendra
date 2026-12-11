@@ -6,6 +6,7 @@ use Misaf\VendraProduct\Actions\DeductProductStockAction;
 use Misaf\VendraProduct\Actions\RestockProductsAction;
 use Misaf\VendraProduct\Database\Factories\ProductFactory;
 use Misaf\VendraProduct\Exceptions\InsufficientProductStockException;
+use Pest\Mixins\Expectation;
 
 beforeEach(function (): void {
     makeCurrentTestTenant();
@@ -42,7 +43,7 @@ it('takes nothing when any product lacks the stock', function (int $available, b
     $short = ProductFactory::new()->createOne(['in_stock' => $inStock, 'quantity' => $available]);
 
     expect(fn () => resolve(DeductProductStockAction::class)->execute([$plenty->id => 2, $short->id => 2]))
-        ->toThrow(fn (InsufficientProductStockException $exception) => expect($exception->productId)->toBe($short->id))
+        ->toThrow(fn (InsufficientProductStockException $exception): Expectation => expect($exception->productId)->toBe($short->id))
         ->and($plenty->fresh()?->quantity)->toBe(10)
         ->and($short->fresh()?->quantity)->toBe($available);
 })->with([

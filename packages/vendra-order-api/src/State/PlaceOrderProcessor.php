@@ -11,6 +11,7 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Misaf\VendraAddress\Models\Address;
@@ -68,7 +69,7 @@ final readonly class PlaceOrderProcessor implements ProcessorInterface
             $this->reject('cartToken', __('vendra-order-api::messages.cart_not_found'));
         }
 
-        $request = $context['request'] ?? null;
+        $request = Arr::get($context, 'request', null);
         $key = $request instanceof Request ? $this->checkoutKey($request, $user) : null;
 
         return DB::transaction(function () use ($data, $user, $key): OrderResource {
@@ -106,10 +107,10 @@ final readonly class PlaceOrderProcessor implements ProcessorInterface
             $currencyCode = mb_strtoupper($data->currencyCode ?? ProductPrice::defaultCurrencyCode());
             $quote = $this->resolveDeliveryQuote($data, $currencyCode);
 
-            $slot = $quote !== null ? $this->resolveSlot($data->deliverySlotId) : null;
-            $address = $quote !== null ? $this->resolveAddress($data->addressId, $user) : null;
+            $slot = $quote instanceof DeliveryQuote ? $this->resolveSlot($data->deliverySlotId) : null;
+            $address = $quote instanceof DeliveryQuote ? $this->resolveAddress($data->addressId, $user) : null;
 
-            if ($quote !== null && $data->deliveryDate !== null && ! $this->deliverySchedule->isBookable($data->deliveryDate)) {
+            if ($quote instanceof DeliveryQuote && $data->deliveryDate !== null && ! $this->deliverySchedule->isBookable($data->deliveryDate)) {
                 $this->reject('deliveryDate', __('vendra-order-api::messages.delivery_date_unavailable'));
             }
 
@@ -129,7 +130,7 @@ final readonly class PlaceOrderProcessor implements ProcessorInterface
                 stockDeducted: true,
             );
 
-            if ($quote !== null) {
+            if ($quote instanceof DeliveryQuote) {
                 $this->scheduleDelivery->execute(
                     order: $order,
                     quote: $quote,
@@ -158,7 +159,7 @@ final readonly class PlaceOrderProcessor implements ProcessorInterface
             return null;
         }
 
-        $header = $headers[0] ?? null;
+        $header = Arr::get($headers, 0, null);
 
         if (count($headers) !== 1 || $header === null || preg_match('/\A[\x21-\x2b\x2d-\x7e]{1,255}\z/', $header) !== 1) {
             $this->reject('Idempotency-Key', __('vendra-order-api::messages.idempotency_key_invalid'));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
+use Misaf\DockerEngine\Transport\Response;
 use Misaf\VendraStore\Actions\RecordStorefrontRuntimeHealthAction;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
 use Misaf\VendraStore\Jobs\RecordStorefrontRuntimeHealthJob;
@@ -42,7 +43,7 @@ it('records a missing storefront network as unhealthy', function (): void {
 });
 
 it('records an unreachable runtime without checking the network', function (): void {
-    $transport = bindFakeDockerEngine(fn ($request, bool $stream) => dockerResponse(['message' => 'The runtime is down.'], 500));
+    $transport = bindFakeDockerEngine(fn ($request, bool $stream): Response => dockerResponse(['message' => 'The runtime is down.'], 500));
 
     $report = resolve(RecordStorefrontRuntimeHealthAction::class)->execute();
 

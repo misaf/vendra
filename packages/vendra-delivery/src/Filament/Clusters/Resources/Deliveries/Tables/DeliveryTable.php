@@ -49,7 +49,7 @@ final class DeliveryTable
                     ->when(
                         app()->isLocale('fa'),
                         fn (TextColumn $column) => $column->jalaliDate('Y-m-d', latinNumbers: true),
-                        fn (TextColumn $column) => $column->date('Y-m-d'),
+                        fn (TextColumn $column): TextColumn => $column->date('Y-m-d'),
                     ),
 
                 TextColumn::make('deliverySlot.name')

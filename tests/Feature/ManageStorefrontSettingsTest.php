@@ -63,7 +63,7 @@ it('rejects a seal URL with an unsupported scheme', function (): void {
         ->call('save')
         ->assertHasFormErrors();
 
-    expect(resolve(GeneralSettings::class)->trustSeals)->toBe([]);
+    expect(resolve(GeneralSettings::class)->trustSeals)->toBeEmpty();
 });
 
 it('lets the store administrator replace sample details and request a redeployment', function (): void {

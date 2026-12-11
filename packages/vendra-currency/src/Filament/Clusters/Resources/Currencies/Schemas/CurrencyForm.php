@@ -110,7 +110,7 @@ final class CurrencyForm
     {
         $installedCurrenciesQuery = TenantAwareness::constrainToCurrentTenant(Currency::query());
 
-        if ($record !== null) {
+        if ($record instanceof Currency) {
             $installedCurrenciesQuery->whereKeyNot($record->getKey());
         }
 

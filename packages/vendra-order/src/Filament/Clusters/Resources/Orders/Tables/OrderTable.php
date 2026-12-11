@@ -58,7 +58,7 @@ final class OrderTable
                     ->badge()
                     ->color(fn (OrderState $state): array => $state->getColor())
                     ->formatStateUsing(fn (OrderState $state): string => $state->getLabel())
-                    ->icon(fn (OrderState $state) => $state->getIcon())
+                    ->icon(fn (OrderState $state): Heroicon => $state->getIcon())
                     ->label(__('vendra-order::attributes.status')),
 
                 TextColumn::make('payment_reference')
@@ -78,7 +78,7 @@ final class OrderTable
                     ->when(
                         app()->isLocale('fa'),
                         fn (TextColumn $column) => $column->jalaliDateTime('Y-m-d H:i', latinNumbers: true),
-                        fn (TextColumn $column) => $column->dateTime('Y-m-d H:i'),
+                        fn (TextColumn $column): TextColumn => $column->dateTime('Y-m-d H:i'),
                     ),
 
                 CreatedAtColumn::make()

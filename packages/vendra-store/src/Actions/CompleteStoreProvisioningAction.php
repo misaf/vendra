@@ -6,6 +6,8 @@ namespace Misaf\VendraStore\Actions;
 
 use Misaf\VendraStore\Contracts\StoreResellerResolver;
 use Misaf\VendraStore\Models\Store;
+use Misaf\VendraSubscription\Contracts\SubscriptionSubscriber;
+use Misaf\VendraSubscription\Models\Subscription;
 use Misaf\VendraSupport\Tenancy\Events\TenantProvisioned;
 use Misaf\VendraTenant\Enums\TenantProvisioningStatus;
 use Misaf\VendraTenant\Jobs\CacheTenantRoutesJob;
@@ -80,8 +82,8 @@ final readonly class CompleteStoreProvisioningAction
 
         $reseller = $this->resellerResolver->find($store->reseller_id);
 
-        return $reseller === null
+        return ! $reseller instanceof SubscriptionSubscriber
             || ! $reseller->canHoldUnits()
-            || $reseller->activeSubscription() === null;
+            || ! $reseller->activeSubscription() instanceof Subscription;
     }
 }

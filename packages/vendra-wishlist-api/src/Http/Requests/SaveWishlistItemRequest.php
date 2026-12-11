@@ -19,11 +19,6 @@ final class SaveWishlistItemRequest extends FormRequest
         'metadata' => ['nullable', 'array'],
     ];
 
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, array<int, string>>
      */

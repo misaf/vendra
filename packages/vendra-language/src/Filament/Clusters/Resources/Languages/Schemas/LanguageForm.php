@@ -49,7 +49,7 @@ final class LanguageForm
     {
         $installedLanguagesQuery = TenantAwareness::constrainToCurrentTenant(Language::query());
 
-        if ($record !== null) {
+        if ($record instanceof Language) {
             $installedLanguagesQuery->whereKeyNot($record->getKey());
         }
 

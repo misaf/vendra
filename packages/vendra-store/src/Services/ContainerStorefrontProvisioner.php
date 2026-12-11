@@ -8,6 +8,7 @@ use Misaf\VendraStore\Contracts\StorefrontProvisioner;
 use Misaf\VendraStore\Support\StorefrontConfigurationValidator;
 use Misaf\VendraStore\Support\StorefrontContainer;
 use Misaf\VendraStore\Support\StorefrontContainerDefinitionFactory;
+use Misaf\VendraStore\Support\StorefrontNetwork;
 use Misaf\VendraStore\Support\StorefrontObservation;
 use Misaf\VendraStore\Support\StorefrontProvisionRequest;
 use Misaf\VendraStore\Support\StorefrontProvisionResult;
@@ -106,7 +107,7 @@ final readonly class ContainerStorefrontProvisioner implements StorefrontProvisi
          | A foreign container under a storefront's name is neither absent nor
          | ours: reconciliation would otherwise stop or start it.
          */
-        if ($container !== null && ! $this->isPlatformOwned($container)) {
+        if ($container instanceof StorefrontContainer && ! $this->isPlatformOwned($container)) {
             throw $this->foreignContainer($container->name);
         }
 
@@ -148,7 +149,7 @@ final readonly class ContainerStorefrontProvisioner implements StorefrontProvisi
      */
     private function assertNetworkExists(StorefrontRuntimeStatus $status): void
     {
-        if ($this->runtime->findNetwork($this->settings->network) !== null) {
+        if ($this->runtime->findNetwork($this->settings->network) instanceof StorefrontNetwork) {
             return;
         }
 
@@ -180,7 +181,7 @@ final readonly class ContainerStorefrontProvisioner implements StorefrontProvisi
     {
         $existing = $this->runtime->find($container);
 
-        if ($existing === null || $this->isPlatformOwned($existing)) {
+        if (! $existing instanceof StorefrontContainer || $this->isPlatformOwned($existing)) {
             return;
         }
 

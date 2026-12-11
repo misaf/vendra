@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StoreDomain;
@@ -62,7 +63,7 @@ it('records beacon and fetch batches against the origin storefront', function ()
     $rows = DB::table('storefront_analytics_events')->orderBy('id')->get();
     expect($rows->pluck('store_id')->all())->toBe([$first->id, $first->id, $second->id])
         ->and($rows->pluck('event')->all())->toBe(['page_view', 'purchase', 'page_view'])
-        ->and(json_decode($rows[1]->parameters, true))->toEqual(collect($purchase)->except(['event', 'at'])->all());
+        ->and(json_decode(Arr::get($rows, 1)->parameters, true))->toEqual(collect($purchase)->except(['event', 'at'])->all());
 });
 
 it('rejects invalid beacon bodies and unsupported media types', function (string $contentType, string $body, int $status): void {

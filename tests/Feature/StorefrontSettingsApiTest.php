@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Settings\GeneralSettings;
+use Illuminate\Support\Arr;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StoreDomain;
 
@@ -33,14 +34,14 @@ it('returns only the active storefront tenant seal URLs', function (): void {
     $this->getJson($url, [...$headers, 'Origin' => 'https://first.example.com'])
         ->assertOk()
         ->assertJsonCount(1, 'trustSeals')
-        ->assertJsonPath('trustSeals.0.kind', $seal['kind'])
-        ->assertJsonPath('trustSeals.0.verificationUrl', $seal['verificationUrl'])
-        ->assertJsonPath('trustSeals.0.imageUrl', $seal['imageUrl']);
+        ->assertJsonPath('trustSeals.0.kind', Arr::get($seal, 'kind'))
+        ->assertJsonPath('trustSeals.0.verificationUrl', Arr::get($seal, 'verificationUrl'))
+        ->assertJsonPath('trustSeals.0.imageUrl', Arr::get($seal, 'imageUrl'));
 
     $this->getJson($url, [...$headers, 'Origin' => 'https://second.example.com'])
         ->assertOk()
         ->assertJsonCount(1, 'trustSeals')
-        ->assertJsonPath('trustSeals.0.verificationUrl', $otherSeal['verificationUrl']);
+        ->assertJsonPath('trustSeals.0.verificationUrl', Arr::get($otherSeal, 'verificationUrl'));
 
     $this->getJson($url, [...$headers, 'Origin' => 'https://unconfigured.example.com'])
         ->assertOk()

@@ -29,7 +29,7 @@ final class DeveloperLoginsRegistrar
     {
         $role = self::role();
 
-        if ($role === null) {
+        if (! $role instanceof Role) {
             return [];
         }
 

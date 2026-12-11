@@ -33,7 +33,7 @@ it('drops unrequested head, options, and trace operations', function (): void {
         }
     };
 
-    $openApi = (new TagFilteredOpenApiFactory($decorated))(['request' => Request::create('/api/docs', parameters: ['tags' => 'Product'])]);
+    $openApi = new TagFilteredOpenApiFactory($decorated)(['request' => Request::create('/api/docs', parameters: ['tags' => 'Product'])]);
     $filtered = $openApi->getPaths()->getPaths();
     ['/products' => $products] = $filtered;
 

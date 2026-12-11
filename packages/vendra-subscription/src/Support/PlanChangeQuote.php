@@ -32,7 +32,7 @@ final readonly class PlanChangeQuote
     {
         $now = Date::now();
 
-        if ($current === null || ! $current->isActive() || $current->ends_at === null) {
+        if (! $current instanceof Subscription || ! $current->isActive() || $current->ends_at === null) {
             return new self(appliesNow: true, endsAt: null, amount: null);
         }
 
@@ -70,7 +70,7 @@ final readonly class PlanChangeQuote
      */
     public function isProrated(): bool
     {
-        return $this->endsAt !== null && $this->amount !== null;
+        return $this->endsAt instanceof Carbon && $this->amount !== null;
     }
 
     private static function changesPaidCurrency(Subscription $current, Plan $plan): bool

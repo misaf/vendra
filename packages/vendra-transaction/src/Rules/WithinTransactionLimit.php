@@ -7,6 +7,7 @@ namespace Misaf\VendraTransaction\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Misaf\VendraTransaction\Enums\TransactionTypeEnum;
+use Misaf\VendraTransaction\Models\TransactionLimit;
 use Misaf\VendraTransaction\Models\Wallet;
 
 final readonly class WithinTransactionLimit implements ValidationRule
@@ -24,7 +25,7 @@ final readonly class WithinTransactionLimit implements ValidationRule
 
         $limit = $this->wallet->limitFor($this->transactionType);
 
-        if ($limit !== null && abs((int) $value) > $limit->amount) {
+        if ($limit instanceof TransactionLimit && abs((int) $value) > $limit->amount) {
             $fail('vendra-transaction::validation.amount_exceeds_limit')->translate([
                 'limit' => $limit->amount,
             ]);

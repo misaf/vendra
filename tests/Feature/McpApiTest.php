@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
@@ -12,6 +13,7 @@ use Misaf\VendraProduct\Database\Factories\ProductCategoryFactory;
 use Misaf\VendraProduct\Database\Factories\ProductFactory;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StoreDomain;
+use Pest\Mixins\Expectation;
 
 beforeEach(function (): void {
     config(['app.url' => 'http://localhost']);
@@ -132,7 +134,7 @@ it('advertises every API operation with object input schemas', function (): void
         'list_product_prices',
     );
 
-    $tools->each(fn (array $tool) => expect(Arr::get($tool, 'inputSchema.type', null))->toBe('object'));
+    $tools->each(fn (array $tool): Expectation => expect(Arr::get($tool, 'inputSchema.type', null))->toBe('object'));
 });
 
 it('publishes readable API documentation as an MCP resource', function (): void {
@@ -217,7 +219,7 @@ it('resolves and isolates MCP calls by tenant domain', function (): void {
         'active' => true,
     ]);
 
-    $user = $tenant->execute(function () {
+    $user = $tenant->execute(function (): Model {
         $group = ProductCategoryFactory::new()->active()->create();
         ProductFactory::new()->forCategory($group)->create(['name' => ['en' => 'Visible Rose']]);
 

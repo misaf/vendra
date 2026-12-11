@@ -22,7 +22,7 @@ final readonly class StorefrontRuntimeSnapshot
     {
         return [
             'checked_at' => $this->checkedAt->toIso8601String(),
-            'observation' => $this->observation === null ? null : [
+            'observation' => ! $this->observation instanceof StorefrontObservation ? null : [
                 'state' => $this->observation->state->value,
                 'image' => $this->observation->image,
                 'container_name' => $this->observation->containerName,

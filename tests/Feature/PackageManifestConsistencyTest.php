@@ -6,7 +6,7 @@ use Illuminate\Support\Arr;
 
 function packageSourceBindsTenantProvider(string $packagePath): bool
 {
-    return array_any(glob("{$packagePath}/src/{,*/,*/*/,*/*/*/,*/*/*/*/,*/*/*/*/*/}*.php", GLOB_BRACE) ?: [], fn ($sourceFile) => preg_match('/^use Misaf\\\\VendraTenant\\\\/m', (string) file_get_contents($sourceFile)) === 1);
+    return array_any(glob("{$packagePath}/src/{,*/,*/*/,*/*/*/,*/*/*/*/,*/*/*/*/*/}*.php", GLOB_BRACE) ?: [], fn (string $sourceFile): bool => preg_match('/^use Misaf\\\\VendraTenant\\\\/m', (string) file_get_contents($sourceFile)) === 1);
 }
 
 it('keeps package manifest metadata consistent', function (): void {

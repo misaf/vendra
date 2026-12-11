@@ -6,6 +6,7 @@ namespace Misaf\VendraCart\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Misaf\VendraSupport\Tenancy\BelongsToTenant;
@@ -25,6 +26,7 @@ use Misaf\VendraSupport\Tenancy\BelongsToTenant;
 final class CartHandoff extends Model
 {
     use BelongsToTenant;
+    use HasFactory;
 
     /** @return array<string, string> */
     protected function casts(): array

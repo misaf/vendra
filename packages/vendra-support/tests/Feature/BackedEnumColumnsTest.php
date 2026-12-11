@@ -49,7 +49,6 @@ it('refuses to constrain a column containing an unrecognized legacy status', fun
     $records->insert(['status' => 'legacy']);
 
     expect(fn () => BackedEnumColumns::change($tables, constrain: true))
-        ->toThrow(RuntimeException::class, 'enum_column_test_records.status');
-
-    expect($records->sole()->status)->toBe('legacy');
+        ->toThrow(RuntimeException::class, 'enum_column_test_records.status')
+        ->and($records->sole()->status)->toBe('legacy');
 });

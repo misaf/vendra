@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Misaf\VendraStore\Services\StoreDomainFinder;
@@ -31,10 +32,10 @@ final readonly class ResolveApiTenant
         /** @var IsTenant|null $resolvedTenant */
         $resolvedTenant = null;
 
-        if ($this->tenantResolver->current() === null) {
+        if (! $this->tenantResolver->current() instanceof Model) {
             $tenant = $this->resolveTenant($request);
 
-            abort_if($tenant === null, Response::HTTP_NOT_FOUND);
+            abort_if(! $tenant instanceof IsTenant, Response::HTTP_NOT_FOUND);
 
             $tenant->makeCurrent();
             $resolvedTenant = $tenant;

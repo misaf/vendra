@@ -20,7 +20,7 @@ enum StorefrontRuntimeState: string
      */
     public static function fromContainer(?StorefrontContainer $container): self
     {
-        if ($container === null) {
+        if (! $container instanceof StorefrontContainer) {
             return self::Absent;
         }
 

@@ -80,7 +80,7 @@ final class CustomPageTable
                                 ->label(__('vendra-custom-page::navigation.custom_page_category'))
                                 ->selectable(
                                     IsRelatedToOperator::make()
-                                        ->getOptionLabelFromRecordUsing(fn (CustomPageCategory $record, Livewire $livewire) => self::translatedAttribute($record, 'name', $livewire))
+                                        ->getOptionLabelFromRecordUsing(fn (CustomPageCategory $record, Livewire $livewire): string => self::translatedAttribute($record, 'name', $livewire))
                                         ->preload()
                                         ->searchable()
                                         ->titleAttribute('name'),

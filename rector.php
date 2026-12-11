@@ -3,13 +3,31 @@
 declare(strict_types=1);
 
 use Pest\Rector\Set\PestSetList;
+use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
+use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
+use Rector\CodeQuality\Rector\FuncCall\CompactToVariablesRector;
+use Rector\CodeQuality\Rector\FuncCall\InlineIsAInstanceOfRector;
+use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
+use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
+use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
+use Rector\CodingStyle\Rector\Assign\SplitDoubleAssignRector;
 use Rector\CodingStyle\Rector\Use_\SeparateMultiUseImportsRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
+use Rector\DeadCode\Rector\MethodCall\RemoveNullNamedArgOnNullDefaultParamRector;
+use Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRector;
+use Rector\DeadCode\Rector\Ternary\TernaryToBooleanOrFalseToBooleanAndRector;
+use Rector\EarlyReturn\Rector\If_\ChangeIfElseValueAssignToEarlyReturnRector;
+use Rector\EarlyReturn\Rector\If_\RemoveAlwaysElseRector;
+use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
+use Rector\TypeDeclaration\Rector\FuncCall\AddArrayAnyAllClosureParamTypeRector;
+use Rector\TypeDeclaration\Rector\FuncCall\AddArrayFunctionClosureParamTypeRector;
+use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayMapRector;
+use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayReduceRector;
 use RectorLaravel\Rector\ArrayDimFetch\ArrayToArrGetRector;
 use RectorLaravel\Rector\Class_\AddHasFactoryToModelsRector;
 use RectorLaravel\Rector\Class_\RemoveModelPropertyFromFactoriesRector;
 use RectorLaravel\Rector\Class_\UseForwardsCallsTraitRector;
-use RectorLaravel\Rector\Coalesce\ApplyDefaultInsteadOfNullCoalesceRector;
 use RectorLaravel\Rector\Empty_\EmptyToBlankAndFilledFuncRector;
 use RectorLaravel\Rector\FuncCall\ConfigToTypedConfigMethodCallRector;
 use RectorLaravel\Rector\FuncCall\FactoryFuncCallToStaticCallRector;
@@ -17,11 +35,9 @@ use RectorLaravel\Rector\If_\AbortIfRector;
 use RectorLaravel\Rector\If_\ReportIfRector;
 use RectorLaravel\Rector\If_\ThrowIfRector;
 use RectorLaravel\Rector\MethodCall\DateWhereClauseToShorthandRector;
-use RectorLaravel\Rector\MethodCall\EloquentOrderByToLatestOrOldestRector;
 use RectorLaravel\Rector\MethodCall\FactoryApplyingStatesRector;
 use RectorLaravel\Rector\MethodCall\ResponseHelperCallToJsonResponseRector;
 use RectorLaravel\Rector\MethodCall\WhereNullComparisonToWhereNullRector;
-use RectorLaravel\Rector\PropertyFetch\OptionalToNullsafeOperatorRector;
 use RectorLaravel\Rector\StaticCall\EloquentMagicMethodToQueryBuilderRector;
 use RectorLaravel\Rector\StaticCall\MinutesToSecondsInCacheRector;
 use RectorLaravel\Rector\StaticCall\RequestStaticValidateToInjectRector;
@@ -58,22 +74,37 @@ return RectorConfig::configure()
     ])
     ->withRules([
         AbortIfRector::class,
-        AddHasFactoryToModelsRector::class,
-        ApplyDefaultInsteadOfNullCoalesceRector::class,
+        AddArrayAnyAllClosureParamTypeRector::class,
+        AddArrayFunctionClosureParamTypeRector::class,
+        AddClosureParamTypeForArrayMapRector::class,
+        AddClosureParamTypeForArrayReduceRector::class,
+        ChangeIfElseValueAssignToEarlyReturnRector::class,
+        ClosureReturnTypeRector::class,
         ArrayToArrGetRector::class,
+        CompactToVariablesRector::class,
         ConfigToTypedConfigMethodCallRector::class,
         DateWhereClauseToShorthandRector::class,
         EloquentMagicMethodToQueryBuilderRector::class,
-        EloquentOrderByToLatestOrOldestRector::class,
         EmptyToBlankAndFilledFuncRector::class,
+        ExplicitNullableObjectInstanceRector::class,
         FactoryApplyingStatesRector::class,
         FactoryFuncCallToStaticCallRector::class,
+        InlineIfToExplicitIfRector::class,
+        InlineIsAInstanceOfRector::class,
         MinutesToSecondsInCacheRector::class,
-        OptionalToNullsafeOperatorRector::class,
+        RemoveAlwaysElseRector::class,
+        RemoveConcatAutocastRector::class,
         RemoveModelPropertyFromFactoriesRector::class,
+        RemoveNullNamedArgOnNullDefaultParamRector::class,
+        RemoveNullPropertyInitializationRector::class,
         ReportIfRector::class,
         RequestStaticValidateToInjectRector::class,
         ResponseHelperCallToJsonResponseRector::class,
+        SimplifyEmptyCheckOnEmptyArrayRector::class,
+        SimplifyIfReturnBoolRector::class,
+        SimplifyUselessVariableRector::class,
+        SplitDoubleAssignRector::class,
+        TernaryToBooleanOrFalseToBooleanAndRector::class,
         ThrowIfRector::class,
         UseForwardsCallsTraitRector::class,
         WhereNullComparisonToWhereNullRector::class,

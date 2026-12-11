@@ -49,10 +49,10 @@ final class AdminPanelServiceProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->brandLogo(fn () => asset('images/vendra-logo.svg'))
+            ->brandLogo(fn (): string => asset('images/vendra-logo.svg'))
             ->brandLogoHeight('2rem')
             ->brandName(fn (): ?string => $this->brandName())
-            ->darkModeBrandLogo(fn () => asset('images/vendra-logo-dark.svg'))
+            ->darkModeBrandLogo(fn (): string => asset('images/vendra-logo-dark.svg'))
             ->databaseNotifications()
             ->databaseTransactions()
             ->discoverClusters(app_path('Filament/Admin/Clusters'), 'App\\Filament\\Admin\\Clusters')

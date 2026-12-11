@@ -22,11 +22,6 @@ final class SubmitInquiryRequest extends FormRequest
         'preferredLocale' => ['nullable', 'string', 'max:35'],
     ];
 
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, array<int, string>>
      */

@@ -87,7 +87,7 @@ final class FaqTable
                                 ->label(__('vendra-faq::navigation.faq_category'))
                                 ->selectable(
                                     IsRelatedToOperator::make()
-                                        ->getOptionLabelFromRecordUsing(fn (FaqCategory $record, Livewire $livewire) => self::translatedAttribute($record, 'name', $livewire))
+                                        ->getOptionLabelFromRecordUsing(fn (FaqCategory $record, Livewire $livewire): string => self::translatedAttribute($record, 'name', $livewire))
                                         ->preload()
                                         ->searchable()
                                         ->titleAttribute('name'),

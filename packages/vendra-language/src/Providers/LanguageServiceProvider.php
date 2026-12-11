@@ -139,7 +139,7 @@ final class LanguageServiceProvider extends PackageServiceProvider
 
     private function configureLanguageSwitch(): void
     {
-        LanguageSwitch::configureUsing(fn (LanguageSwitch $switch) => $switch
+        LanguageSwitch::configureUsing(fn (LanguageSwitch $switch): LanguageSwitch => $switch
             ->locales(fn (): array => $this->availableLocales())
             ->visible());
     }

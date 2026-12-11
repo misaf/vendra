@@ -6,6 +6,7 @@ namespace App\Actions;
 
 use App\Support\CartHandoffQuotes;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Misaf\VendraCart\Models\Cart;
@@ -36,9 +37,9 @@ final readonly class RedeemCartHandoffAction
             $cart->save();
 
             $cart->items()->createMany(array_map(static fn (array $line): array => [
-                'sellable_type' => $line['quote']->product->getMorphClass(),
-                'sellable_id' => $line['quote']->product->getKey(),
-                'quantity' => $line['quantity'],
+                'sellable_type' => Arr::get($line, 'quote')->product->getMorphClass(),
+                'sellable_id' => Arr::get($line, 'quote')->product->getKey(),
+                'quantity' => Arr::get($line, 'quantity'),
             ], $lines));
 
             $handoff->delete();

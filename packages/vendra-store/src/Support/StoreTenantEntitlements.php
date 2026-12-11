@@ -42,7 +42,7 @@ final readonly class StoreTenantEntitlements implements TenantEntitlements
     {
         $reseller = $this->billedReseller($tenant);
 
-        if ($reseller === null) {
+        if (! $reseller instanceof SubscriptionSubscriber) {
             return true;
         }
 
@@ -53,13 +53,13 @@ final readonly class StoreTenantEntitlements implements TenantEntitlements
     {
         $reseller = $this->billedReseller($tenant);
 
-        if ($reseller === null) {
+        if (! $reseller instanceof SubscriptionSubscriber) {
             return null;
         }
 
         $plan = $this->planOf($reseller);
 
-        return $plan === null ? 0 : $plan->limit($limit->value);
+        return ! $plan instanceof Plan ? 0 : $plan->limit($limit->value);
     }
 
     public function assertAllows(PlanFeature $feature, ?Model $tenant = null): void
@@ -72,7 +72,7 @@ final readonly class StoreTenantEntitlements implements TenantEntitlements
         $store = $tenant ?? $this->tenantResolver->current();
         $allowed = $this->limit($limit, $store);
 
-        if ($allowed === null || $store === null) {
+        if ($allowed === null || ! $store instanceof Model) {
             return true;
         }
 
