@@ -27,15 +27,17 @@ trap cleanup EXIT
 
 # php depends on healthy MySQL and Redis. Its image healthcheck probes /up
 # after the production entrypoint has run migrations and warmed caches.
-"${compose[@]}" up --wait --wait-timeout 360 php
+"${compose[@]}" up --detach --wait --wait-timeout 360 php
 
-container_id="$("${compose[@]}" ps --quiet php)"
-image_id="$(docker inspect --format '{{.Image}}' "$container_id")"
-actual_platform="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image_id")"
-if [[ "$actual_platform" != "$SMOKE_PLATFORM" ]]; then
-    echo "Expected $SMOKE_PLATFORM, started $actual_platform" >&2
-    exit 1
-fi
+machine="$("${compose[@]}" exec -T php uname -sm)"
+case "$SMOKE_PLATFORM:$machine" in
+    'linux/amd64:Linux x86_64'|'linux/arm64:Linux aarch64') ;;
+    *)
+        echo "Expected $SMOKE_PLATFORM, container reported $machine" >&2
+        exit 1
+        ;;
+esac
+printf 'Running %s (%s)\n' "$SMOKE_PLATFORM" "$machine"
 
 migrations="$("${compose[@]}" exec -T php php artisan migrate:status --database=mysql --no-ansi --no-interaction)"
 printf '%s\n' "$migrations"

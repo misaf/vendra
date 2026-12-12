@@ -75,14 +75,29 @@ jobs:
           cache-from: type=gha,scope=production-image
           cache-to: type=gha,mode=max,scope=production-image
 
-      - name: Smoke-test AMD64
+      - name: Resolve platform manifests
+        id: manifests
+        shell: bash
         env:
           IMAGE: ${{ env.LOCAL_IMAGE }}@${{ steps.build.outputs.digest }}
+        run: |
+          index="$(docker buildx imagetools inspect --raw "$IMAGE")"
+          for arch in amd64 arm64; do
+            digest="$(jq -er --arg arch "$arch" '
+              [.manifests[] | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest]
+              | if length == 1 then .[0] else error("Expected one linux/" + $arch + " manifest") end
+            ' <<< "$index")"
+            printf '%s=%s@%s\n' "$arch" "$LOCAL_IMAGE" "$digest" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Smoke-test AMD64
+        env:
+          IMAGE: ${{ steps.manifests.outputs.amd64 }}
         run: bash docker/smoke-test.sh "$IMAGE" linux/amd64
 
       - name: Smoke-test ARM64
         env:
-          IMAGE: ${{ env.LOCAL_IMAGE }}@${{ steps.build.outputs.digest }}
+          IMAGE: ${{ steps.manifests.outputs.arm64 }}
         run: bash docker/smoke-test.sh "$IMAGE" linux/arm64
 
       - name: Log in to GHCR
