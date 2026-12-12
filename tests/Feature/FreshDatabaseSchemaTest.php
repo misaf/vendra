@@ -202,6 +202,7 @@ it('ships every non-framework application baseline as a package migration stub',
         'create_settings_table.php',
         'create_features_table.php',
         'create_pulse_tables.php',
+        'update_mysql_pulse_key_hashes.php',
     ];
 
     $packageMigrations = collect(glob(base_path('packages/*/database/migrations/*.stub')) ?: [])
