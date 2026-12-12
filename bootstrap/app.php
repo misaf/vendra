@@ -7,11 +7,13 @@ use App\Http\Middleware\HandleStorefrontCors;
 use App\Http\Middleware\SecureMcpTransport;
 use App\Http\Middleware\UseRequestUrl;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\BootProviders;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
@@ -46,3 +48,15 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();
+
+$app->beforeBootstrapping(BootProviders::class, function (Application $app): void {
+    if ($app->runningInConsole()) {
+        return;
+    }
+
+    // Spatie selects the tenant during provider boot to load its route cache.
+    // Apply proxy trust before tenant switching captures the request origin.
+    $app->make(TrustProxies::class)->handle($app->make('request'), static fn () => null);
+});
+
+return $app;
