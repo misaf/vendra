@@ -7,7 +7,7 @@ services:
     volumes: ["${CONTAINER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro"]
     networks: [socket]
   traefik:
-    image: traefik:v3.7.5
+    image: traefik:v3.8.1
     restart: unless-stopped
     depends_on: [socket-proxy]
     # The dashboard binds to loopback, like MySQL: reachable from the host
