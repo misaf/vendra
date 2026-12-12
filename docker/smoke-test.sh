@@ -53,3 +53,15 @@ curl --fail --silent --show-error --max-time 30 \
     --header 'Accept: application/vnd.openapi+json' \
     "$endpoint/api/docs" |
     jq --exit-status '.openapi and .paths["/api/catalog/products"].get' > /dev/null
+
+# Fetch the hashed production entry points from the same web server as the app.
+manifest="$("${compose[@]}" exec -T php cat /app/public/build/manifest.json)"
+for entry in resources/css/app.css resources/js/app.js resources/css/filament/admin/theme.css; do
+    asset="$(jq --exit-status --raw-output --arg entry "$entry" '.[$entry].file | strings' <<< "$manifest")"
+    content_type="$(curl --fail --silent --show-error --max-time 20 \
+        --output /dev/null --write-out '%{content_type}' "$endpoint/build/$asset")"
+    case "$entry:$content_type" in
+        *.css:text/css*|*.js:text/javascript*|*.js:application/javascript*) ;;
+        *) echo "Unexpected content type for $asset: $content_type" >&2; exit 1 ;;
+    esac
+done

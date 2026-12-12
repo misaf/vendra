@@ -57,7 +57,7 @@ RUN --mount=type=cache,target=/root/.composer/cache \
 
 # ---------------------------------------------------------------------------
 
-FROM node:24-alpine AS assets
+FROM node:26.15.0-alpine AS assets
 
 WORKDIR /app
 
@@ -65,8 +65,8 @@ WORKDIR /app
 # asset build needs the composer-installed tree, not just resources/.
 COPY --from=vendor /app /app
 
-RUN test "$(node -p 'process.versions.node.split(".")[0]')" = "$(cat .nvmrc)" || \
-    { echo "The Docker asset stage must use the Node.js major from .nvmrc." >&2; exit 1; }
+RUN test "$(node -p 'process.versions.node')" = "$(cat .nvmrc)" || \
+    { echo "The Docker asset stage must use the Node.js version from .nvmrc." >&2; exit 1; }
 
 RUN npm ci --ignore-scripts && npm run build
 
