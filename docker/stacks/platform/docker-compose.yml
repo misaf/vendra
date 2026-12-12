@@ -101,7 +101,7 @@ services:
       retries: 12
 
   redis:
-    image: redis:8.8-alpine
+    image: redis:8.12.2-alpine
     restart: unless-stopped
     volumes: ["redis-data:/data"]
     networks: [internal]

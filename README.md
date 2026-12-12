@@ -19,7 +19,7 @@ upgrade from your deployed version in staging before upgrading production.
 ## Requirements
 
 - PHP 8.4+ and Composer
-- Node.js 24 and npm
+- Node.js 26.15.0 LTS and npm (`nvm install` reads `.nvmrc`)
 - MySQL and Redis for the default application configuration
 
 ## Quick start
