@@ -84,6 +84,24 @@ behavior.
   surviving a reboot needs `podman-restart.service` enabled. Docker's daemon does
   this for free.
 
+## MySQL 8.4 to 9.7 LTS
+
+Before upgrading an existing estate, use the [MySQL Shell upgrade checker](https://dev.mysql.com/doc/mysql-shell/en/mysql-shell-utilities-upgrade.html)
+against the source server. Rehearse a logical backup and restore on an isolated
+9.7 instance with fresh storage. Verify application migrations, tenant isolation
+and checkout against the restored database. Also rehearse restoring the backup
+to a fresh 8.4 instance so recovery is tested ahead of the cutover.
+
+At cutover, pause application writes and workers, take a final backup, and
+restore it into fresh 9.7 storage under the estate's MySQL service. Keep the
+original 8.4 data and record its image version. Run the application checks
+before resuming traffic and workers.
+
+For rollback, pause writes and workers again. Restore the verified pre-upgrade
+backup into fresh storage using the recorded 8.4 image. Verify the restored
+database and reconcile any writes made after the backup before resuming
+traffic. Keep the 9.7 data separate from the 8.4 instance.
+
 ## Storefront workers and recovery
 
 The platform creates, replaces, and health-gates storefront containers itself

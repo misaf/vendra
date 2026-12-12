@@ -80,7 +80,7 @@ x-platform-environment: &platform-environment
 
 services:
   mysql:
-    image: mysql:8.4
+    image: mysql:9.7
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?required}"
