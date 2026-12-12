@@ -56,7 +56,7 @@ $app->beforeBootstrapping(BootProviders::class, function (Application $app): voi
 
     // Spatie selects the tenant during provider boot to load its route cache.
     // Apply proxy trust before tenant switching captures the request origin.
-    $app->make(TrustProxies::class)->handle($app->make('request'), static fn () => null);
+    $app->make(TrustProxies::class)->handle($app->make(Request::class), static fn () => null);
 });
 
 return $app;
