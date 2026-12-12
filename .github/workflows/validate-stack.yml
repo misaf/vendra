@@ -1,11 +1,12 @@
 name: Validate application container
 
 on:
+  workflow_call:
   pull_request:
+    branches-ignore: [3.x]
   push:
-    # Validate branch pushes, including future release branches. Tag pushes
-    # are handled by the release workflows.
-    branches: ['**']
+    # 3.x calls this workflow from tests.yml, and releases handle tag pushes.
+    branches: ['**', '!3.x']
 
 jobs:
   production-image:

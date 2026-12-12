@@ -45,3 +45,52 @@ updates:
           - "*"
     ignore:
       - dependency-name: "misaf/*"
+
+  # GitHub reads this file from the default branch (3.x).
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      npm-compatible:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    target-branch: "2.x"
+    schedule:
+      interval: "weekly"
+    groups:
+      npm-compatible:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "docker"
+    directory: "/docker"
+    schedule:
+      interval: "weekly"
+    groups:
+      base-images:
+        patterns: ["dunglas/frankenphp", "node"]
+    ignore:
+      - dependency-name: "dunglas/frankenphp"
+        update-types: ["version-update:semver-major"]
+      # Node version bumps also need to update the exact version in .nvmrc.
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+
+  - package-ecosystem: "docker"
+    directory: "/docker"
+    target-branch: "2.x"
+    schedule:
+      interval: "weekly"
+    groups:
+      base-images:
+        patterns: ["dunglas/frankenphp", "node"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

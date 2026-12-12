@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:1-php8.4-alpine AS base
+FROM dunglas/frankenphp:1-php8.4-alpine@sha256:17810f101de4580194aefcf6489540b9328db56345c8f0b4508a90b6187d0567 AS base
 
 ARG ALPINE_MIRROR=https://dl-cdn.alpinelinux.org/alpine
 
@@ -57,7 +57,7 @@ RUN --mount=type=cache,target=/root/.composer/cache \
 
 # ---------------------------------------------------------------------------
 
-FROM node:26.15.0-alpine AS assets
+FROM node:26.15.0-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS assets
 
 WORKDIR /app
 
