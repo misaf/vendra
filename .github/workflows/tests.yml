@@ -149,10 +149,13 @@ jobs:
               composer-normalize normalize --dry-run "$manifest" || exit 1
             done
 
+  container:
+    uses: ./.github/workflows/validate-stack.yml
+
   summary:
     name: Summary
     if: ${{ always() }}
-    needs: [tests, service-integration, static-analysis, lint]
+    needs: [tests, service-integration, static-analysis, lint, container]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -161,6 +164,7 @@ jobs:
       SERVICE_INTEGRATION: ${{ needs.service-integration.result }}
       STATIC_ANALYSIS: ${{ needs.static-analysis.result }}
       LINT: ${{ needs.lint.result }}
+      CONTAINER: ${{ needs.container.result }}
     steps:
       - name: Require each CI job to pass
         shell: bash
@@ -172,9 +176,10 @@ jobs:
             printf '| MySQL and Redis integration | %s |\n' "$SERVICE_INTEGRATION"
             printf '| PHPStan | %s |\n' "$STATIC_ANALYSIS"
             printf '| Pint and Composer lint | %s |\n' "$LINT"
+            printf '| Application container validation | %s |\n' "$CONTAINER"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [[ "$TESTS" != success || "$SERVICE_INTEGRATION" != success || "$STATIC_ANALYSIS" != success || "$LINT" != success ]]; then
-            echo '::error::Laravel tests, MySQL and Redis integration, PHPStan, and lint must all succeed.'
+          if [[ "$TESTS" != success || "$SERVICE_INTEGRATION" != success || "$STATIC_ANALYSIS" != success || "$LINT" != success || "$CONTAINER" != success ]]; then
+            echo '::error::Laravel tests, MySQL and Redis integration, PHPStan, lint, and application container validation must all succeed.'
             exit 1
           fi
 
