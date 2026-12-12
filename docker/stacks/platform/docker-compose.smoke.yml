@@ -1,0 +1,13 @@
+services:
+  mysql:
+    ports: !reset []
+
+  php:
+    platform: "${SMOKE_PLATFORM:?required}"
+    restart: "no"
+    ports:
+      - "127.0.0.1::8080"
+
+networks:
+  traefik-public:
+    external: false
