@@ -8,6 +8,11 @@ on:
     branches: ['**']
 
 jobs:
+  production-image:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/production-image.yml
+
   entrypoint:
     runs-on: ubuntu-latest
     defaults:
