@@ -87,6 +87,12 @@ serves the configured health path. Design System builds before commit
 [`a2d88e58`](https://github.com/misaf/vendra-design-system/commit/a2d88e58)
 do not serve the default `/api/health` path.
 
+The provisioner also sets `VF_STOREFRONT_PROFILE` from the deployment's saved
+public settings. It carries the localized name, locality and country, contact
+details, opening hours, map query, and social channels. Use a Design System
+build that reads this variable. Settings take effect when the storefront
+container is replaced. Clearing a public field removes it from the storefront.
+
 For private API TLS, set `STOREFRONT_CERTIFICATES_PATH` to an absolute
 directory on the container runtime host and `STOREFRONT_CA_FILE` to the public
 PEM CA bundle's filename. The `/certs/<filename>` form also works. The selected
@@ -100,7 +106,7 @@ To verify a Design System build, make its image available to a local Docker
 daemon, then run the integration test from the monorepo root:
 
 ```sh
-STOREFRONT_TEST_IMAGE=ghcr.io/misaf/vendra-design-system:bf64319b9790116cae05c576ee4db5c4e2cfa240 \
+STOREFRONT_TEST_IMAGE=vendra-design-system:local \
   vendor/bin/pest packages/vendra-store/tests/Feature/DesignSystemStorefrontIntegrationTest.php
 ```
 

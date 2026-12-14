@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Misaf\VendraStore\Support;
 
+use Illuminate\Support\Arr;
 use InvalidArgumentException;
 use JsonException;
 use Misaf\VendraStore\Models\StorefrontDeployment;
@@ -48,11 +49,37 @@ final readonly class StorefrontProvisionRequest
     }
 
     /**
+     * Export only the fields the Design System renders, including explicitly cleared values.
+     *
+     * @return array{name: array<string, string>, address: array<string, string>, contact: array<string, string>, social: array<string, string>}
+     */
+    public function publicProfile(): array
+    {
+        $profile = ['name' => [], 'address' => [], 'contact' => [], 'social' => []];
+
+        foreach (Arr::array($this->configuration, 'name', []) as $locale => $name) {
+            if (is_string($locale) && preg_match('/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/iD', $locale) === 1 && is_string($name) && mb_trim($name) !== '') {
+                $profile['name'][$locale] = mb_trim($name);
+            }
+        }
+
+        foreach (StorefrontConfigurationMap::PUBLIC_PROFILE_FIELDS as $section => $fields) {
+            foreach ($fields as $field) {
+                $value = Arr::get($this->configuration, $section.'.'.$field);
+                $profile[$section][$field] = is_string($value) ? mb_trim($value) : '';
+            }
+        }
+
+        return $profile;
+    }
+
+    /**
      * @throws JsonException
      */
     public function configurationFingerprint(): string
     {
-        return hash('sha256', json_encode(
+        // Also replace containers created before the public profile was sent.
+        return hash('sha256', 'public-profile-v1:'.json_encode(
             $this->configuration,
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         ));

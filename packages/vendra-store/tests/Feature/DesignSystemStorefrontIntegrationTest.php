@@ -5,15 +5,16 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Misaf\VendraStore\Actions\RedeployStoreStorefrontAction;
+use Misaf\VendraStore\Actions\UpdateStorefrontConfigurationAction;
 use Misaf\VendraStore\Enums\StorefrontDeploymentStatus;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraStore\Models\StorefrontImage;
+use Misaf\VendraStore\Support\StorefrontConfigurationMap;
 use Symfony\Component\Process\Process;
 
-it('renders the live catalog over private TLS and stays live with an empty catalog after redeploy', function (): void {
+it('renders the live catalog over private TLS and applies saved profile edits on redeploy', function (): void {
     $image = getenv('STOREFRONT_TEST_IMAGE');
     if ($image === false || $image === '') {
         $this->markTestSkipped('Set STOREFRONT_TEST_IMAGE to a locally available Design System image.');
@@ -38,7 +39,15 @@ it('renders the live catalog over private TLS and stays live with an empty catal
     $deployment = StorefrontDeployment::factory()
         ->for(Store::factory()->active())
         ->for(StorefrontImage::factory()->state(['image' => $image]), 'storefrontImage')
-        ->create(['slug' => 'storefront', 'domain' => 'storefront.test']);
+        ->create([
+            'slug' => 'storefront',
+            'domain' => 'storefront.test',
+            'configuration' => StorefrontConfigurationMap::toConfiguration([
+                ...StorefrontConfigurationMap::sampleForm('Rose Garden', 'contact@storefront.test'),
+                'storefront_office_phone' => '+987132221100',
+                'storefront_locality' => 'Shiraz',
+            ]),
+        ]);
 
     Config::set([
         'container.drivers.docker.host' => $host,
@@ -75,14 +84,29 @@ it('renders the live catalog over private TLS and stays live with an empty catal
 
         expect($deployment->refresh()->status)->toBe(StorefrontDeploymentStatus::Ready);
         $originalContainer = $containerId();
-        expect($shop())->toContain('Private API garden roses', '/en/product/LIVE-ROSES/');
+        expect($shop())->toContain(
+            'Private API garden roses',
+            '/en/product/LIVE-ROSES/',
+            'Rose Garden',
+            'Shiraz, Iran',
+            'tel:+987132221100',
+            'mailto:contact@storefront.test',
+        );
 
-        $docker('exec', $backend, 'touch', '/tmp/catalog-empty')->mustRun();
-        resolve(RedeployStoreStorefrontAction::class)->execute($deployment);
+        resolve(UpdateStorefrontConfigurationAction::class)->execute($deployment, [
+            'storefront_name' => ['en' => 'Rose House'],
+            'storefront_office_phone' => '+987133330000',
+            'storefront_contact_email' => '',
+            'storefront_locality' => 'Tabriz',
+        ]);
 
         expect($deployment->refresh()->status)->toBe(StorefrontDeploymentStatus::Ready)
             ->and($containerId())->not->toBe($originalContainer)
-            ->and($shop())->toContain('No products are available in this selection.')->not->toContain('/en/product/LIVE-ROSES/');
+            ->and($shop())->toContain('/en/product/LIVE-ROSES/', 'Rose House', 'Tabriz, Iran', 'tel:+987133330000')->not->toContain('Rose Garden', 'tel:+987132221100', 'mailto:contact@storefront.test');
+
+        $docker('exec', $backend, 'touch', '/tmp/catalog-empty')->mustRun();
+
+        expect($shop())->toContain('No products are available in this selection.')->not->toContain('/en/product/LIVE-ROSES/');
     } finally {
         $docker('rm', '--force', $storefront, $backend)->run();
         $docker('network', 'rm', $network)->run();

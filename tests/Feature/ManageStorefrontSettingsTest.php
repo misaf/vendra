@@ -8,6 +8,8 @@ use Filament\Facades\Filament;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use Misaf\DockerEngine\Transport\Request;
 use Misaf\VendraCurrency\Actions\SetDefaultCurrencyAction;
 use Misaf\VendraCurrency\Database\Factories\CurrencyFactory;
 use Misaf\VendraLanguage\Models\Language;
@@ -68,7 +70,9 @@ it('rejects a seal URL with an unsupported scheme', function (): void {
 
 it('lets the store administrator replace sample details and request a redeployment', function (): void {
     Config::set('container.drivers.docker.host', 'http://provisioner:8080');
-    $store = Store::factory()->active()->create();
+    Config::set('vendra-store.storefront.network', 'traefik-public');
+    $runtime = fakeDockerEngine();
+    $store = Store::factory()->active()->create(['name' => 'Sample Flowers']);
     $form = storefrontRequestData();
     Queue::fake();
     $deployment = resolve(RequestStorefrontDeploymentAction::class)->execute(
@@ -78,21 +82,43 @@ it('lets the store administrator replace sample details and request a redeployme
     );
     expect(Arr::get($deployment->configuration, 'contact.mobilePhone'))->toBe('00000000000');
     Queue::assertPushed(ProvisionStorefrontJob::class, fn (ProvisionStorefrontJob $job): bool => $job->deploymentId === $deployment->id && ! $job->force);
+    app()->call([Queue::pushed(ProvisionStorefrontJob::class)->sole(), 'handle']);
     Queue::fake();
     actAsStoreAdministrator($store);
 
     livewire(ManageStorefrontSettings::class)
         ->assertFormFieldExists('storefront_mobile_phone')
         ->assertFormFieldDoesNotExist('storefront_slug')
-        ->fillForm(Arr::only($form, StorefrontConfigurationMap::EDITABLE_FIELDS))
+        ->fillForm([
+            ...Arr::only($form, StorefrontConfigurationMap::EDITABLE_FIELDS),
+            'name' => 'Rose Garden',
+            'storefront_locality' => 'Shiraz',
+            'storefront_map_query' => '',
+        ])
         ->call('save')
         ->assertHasNoFormErrors()
         ->assertNotified();
 
     expect(Arr::get($deployment->fresh()->configuration, 'contact.mobilePhone'))->toBe('09120000000')
-        ->and(Arr::get($deployment->fresh()->configuration, 'address.locality'))->toBe('Tehran')
+        ->and(Arr::get($deployment->fresh()->configuration, 'address.locality'))->toBe('Shiraz')
         ->and($deployment->fresh()->slug)->toBe('acme-flowers');
     Queue::assertPushed(ProvisionStorefrontJob::class, fn (ProvisionStorefrontJob $job): bool => $job->deploymentId === $deployment->id && $job->force);
+    app()->call([Queue::pushed(ProvisionStorefrontJob::class)->sole(), 'handle']);
+
+    $profiles = collect($runtime->requests)
+        ->filter(fn (Request $request): bool => str_ends_with($request->path, '/containers/create'))
+        ->flatMap(fn (Request $request): array => Arr::array($request->body, 'Env'))
+        ->filter(fn (string $entry): bool => str_starts_with($entry, 'VF_STOREFRONT_PROFILE='))
+        ->map(fn (string $entry): array => json_decode(Str::after($entry, '='), true, flags: JSON_THROW_ON_ERROR))
+        ->values();
+
+    expect($profiles)->toHaveCount(2)
+        ->and(Arr::get($profiles->first(), 'name.en'))->toBe('Sample Flowers')
+        ->and(Arr::get($profiles->first(), 'contact.mapQuery'))->toBe('35.7,51.4')
+        ->and(Arr::get($profiles->last(), 'name.en'))->toBe('Rose Garden')
+        ->and(Arr::get($profiles->last(), 'contact.mobilePhone'))->toBe('09120000000')
+        ->and(Arr::get($profiles->last(), 'address.locality'))->toBe('Shiraz')
+        ->and(Arr::get($profiles->last(), 'contact.mapQuery'))->toBe('');
 });
 
 it('lets the store administrator update contact details without changing another store', function (): void {
@@ -125,7 +151,8 @@ it('lets the store administrator update contact details without changing another
     Queue::assertPushed(ProvisionStorefrontJob::class, fn (ProvisionStorefrontJob $job): bool => $job->deploymentId === $deployment->id && $job->force);
 });
 
-it('rejects an empty phone without changing storefront configuration', function (): void {
+it('saves cleared public details and requests a redeployment', function (): void {
+    Config::set('container.drivers.docker.host', 'http://provisioner:8080');
     $store = Store::factory()->active()->create();
     $form = storefrontRequestData();
     $deployment = StorefrontDeployment::factory()->for($store)->create([
@@ -135,12 +162,15 @@ it('rejects an empty phone without changing storefront configuration', function 
     Queue::fake();
 
     livewire(ManageStorefrontSettings::class)
-        ->fillForm(['storefront_mobile_phone' => ''])
+        ->fillForm(['storefront_mobile_phone' => '', 'storefront_contact_email' => '', 'storefront_map_query' => ''])
         ->call('save')
-        ->assertHasFormErrors(['storefront_mobile_phone' => 'required']);
+        ->assertHasNoFormErrors();
 
-    expect(Arr::get($deployment->fresh()->configuration, 'contact.mobilePhone'))->toBe('09120000000');
-    Queue::assertNotPushed(ProvisionStorefrontJob::class);
+    $configuration = $deployment->fresh()->configuration;
+    expect(Arr::get($configuration, 'contact.mobilePhone'))->toBe('')
+        ->and(Arr::get($configuration, 'contact.email'))->toBe('')
+        ->and(Arr::get($configuration, 'contact.mapQuery'))->toBe('');
+    Queue::assertPushed(ProvisionStorefrontJob::class, fn (ProvisionStorefrontJob $job): bool => $job->deploymentId === $deployment->id && $job->force);
 });
 
 it('publishes the store default currency instead of asking for one', function (): void {

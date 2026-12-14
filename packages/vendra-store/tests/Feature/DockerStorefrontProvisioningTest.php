@@ -155,7 +155,12 @@ it('routes alias domains to the same storefront and labels them for reconciliati
 it('passes only the Design System runtime environment and records the configuration fingerprint', function (): void {
     fakeDockerEngine();
 
-    $request = storefrontRequest(['aliases' => ['alias.acme.test']]);
+    $configuration = storefrontConfiguration();
+    $configuration['contact']['email'] = '';
+    $configuration['contact']['privateEmail'] = 'private@example.test';
+    $configuration['name']['fa'] = 'گل‌فروشی آکمه';
+    $configuration['internalToken'] = 'private-token';
+    $request = storefrontRequest(['aliases' => ['alias.acme.test'], 'configuration' => $configuration]);
 
     resolve(StorefrontProvisioner::class)->provision($request);
 
@@ -165,12 +170,31 @@ it('passes only the Design System runtime environment and records the configurat
         }
 
         $data = $sent->body;
+        $environment = Arr::get($data, 'Env', []);
+        $profile = collect($environment)->first(fn (string $variable): bool => str_starts_with($variable, 'VF_STOREFRONT_PROFILE='));
 
-        return Arr::get($data, 'Env') === [
+        return is_string($profile) && $environment === [
             'NODE_ENV=production',
             'VF_API_BASE=https://api.vendra.test',
             'VF_ORIGIN=https://acme.test',
+            $profile,
             'NODE_EXTRA_CA_CERTS=/certs/vendra-ca.crt',
+        ] && json_decode(Str::after($profile, '='), true, flags: JSON_THROW_ON_ERROR) === [
+            'name' => ['en' => 'Acme Flowers', 'fa' => 'گل‌فروشی آکمه'],
+            'address' => ['locality' => 'Tehran', 'country' => 'IR'],
+            'contact' => [
+                'mobilePhone' => '09120000000',
+                'officePhone' => '02100000000',
+                'email' => '',
+                'hoursOpen' => '08:00',
+                'hoursClose' => '21:00',
+                'mapQuery' => '35.7,51.4',
+            ],
+            'social' => [
+                'whatsappPhone' => '+989120000000',
+                'telegramUsername' => 'acmeflowers',
+                'instagramUsername' => 'acmeflowers',
+            ],
         ]
             && Arr::get(Arr::get($data, 'Labels', []), 'io.vendra.configuration-fingerprint') === $request->configurationFingerprint()
             && [[
@@ -290,11 +314,11 @@ it('does not blame the daemon when the engine is the configured one', function (
 it('rejects an incomplete storefront configuration', function (): void {
     fakeDockerEngine();
     $configuration = storefrontConfiguration();
-    unset($configuration['businessType'], $configuration['contact']['email']);
+    unset($configuration['businessType'], $configuration['name']);
 
     expect(fn () => resolve(StorefrontProvisioner::class)->provision(storefrontRequest([
         'configuration' => $configuration,
-    ])))->toThrow(InvalidArgumentException::class, 'businessType, contact.email');
+    ])))->toThrow(InvalidArgumentException::class, 'businessType, name');
 
     assertNoDockerRequestsSent();
 });

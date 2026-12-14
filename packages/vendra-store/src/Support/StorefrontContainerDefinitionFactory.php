@@ -61,6 +61,8 @@ final readonly class StorefrontContainerDefinitionFactory
 
     /**
      * @return array<string, string>
+     *
+     * @throws JsonException
      */
     private function environment(StorefrontProvisionRequest $request): array
     {
@@ -70,6 +72,7 @@ final readonly class StorefrontContainerDefinitionFactory
             'NODE_ENV' => 'production',
             ...($apiBase === '' ? [] : ['VF_API_BASE' => Str::chopEnd($apiBase, '/api')]),
             'VF_ORIGIN' => 'https://'.$request->domain,
+            'VF_STOREFRONT_PROFILE' => json_encode($request->publicProfile(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             ...($this->settings->caFile === '' ? [] : ['NODE_EXTRA_CA_CERTS' => $this->settings->resolvedCaFile()]),
         ];
     }
