@@ -47,6 +47,13 @@ final class StorefrontConfigurationMap
         'storefront_instagram_username',
     ];
 
+    /** @var array<string, list<string>> */
+    public const array PUBLIC_PROFILE_FIELDS = [
+        'address' => ['locality', 'country'],
+        'contact' => ['mobilePhone', 'officePhone', 'email', 'hoursOpen', 'hoursClose', 'mapQuery'],
+        'social' => ['whatsappPhone', 'telegramUsername', 'instagramUsername'],
+    ];
+
     /**
      * @var list<string>
      */

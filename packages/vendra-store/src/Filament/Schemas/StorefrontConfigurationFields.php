@@ -234,9 +234,9 @@ final class StorefrontConfigurationFields
      */
     private static function onlyEditable(array $fields): array
     {
-        return array_values(array_filter(
-            $fields,
-            fn (Select|TextInput|Hidden $field): bool => in_array($field->getName(), StorefrontConfigurationMap::EDITABLE_FIELDS, true),
+        return array_values(array_map(
+            fn (Select|TextInput|Hidden $field): Select|TextInput|Hidden => $field->required(false),
+            array_filter($fields, fn (Select|TextInput|Hidden $field): bool => in_array($field->getName(), StorefrontConfigurationMap::EDITABLE_FIELDS, true)),
         ));
     }
 }

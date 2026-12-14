@@ -33,14 +33,6 @@ final class StorefrontConfigurationValidator
      */
     private const array REQUIRED_STRINGS = ['slug', 'domain', 'siteUrl', 'businessType', 'priceCurrency'];
 
-    /** @var array<string, list<string>> */
-    private const array REQUIRED_OBJECTS = [
-        'address' => ['locality', 'country'],
-        'contact' => ['mobilePhone', 'officePhone', 'email', 'hoursOpen', 'hoursClose', 'mapQuery'],
-        'name' => [],
-        'social' => ['whatsappPhone', 'telegramUsername', 'instagramUsername'],
-    ];
-
     /**
      * @return array<string, string>
      */
@@ -54,11 +46,13 @@ final class StorefrontConfigurationValidator
             }
         }
 
-        foreach (self::REQUIRED_OBJECTS as $key => $fields) {
-            $rules[$key] = 'required|array';
+        $rules['name'] = 'required|array';
+
+        foreach (StorefrontConfigurationMap::PUBLIC_PROFILE_FIELDS as $key => $fields) {
+            $rules[$key] = 'sometimes|array';
 
             foreach ($fields as $field) {
-                $rules[$key.'.'.$field] = 'required|string';
+                $rules[$key.'.'.$field] = 'nullable|string';
             }
         }
 
@@ -107,22 +101,8 @@ final class StorefrontConfigurationValidator
             }
         }
 
-        foreach (self::REQUIRED_OBJECTS as $key => $fields) {
-            $nested = $configuration[$key] ?? null;
-
-            if (! is_array($nested) || $nested === []) {
-                $missing[] = $key;
-
-                continue;
-            }
-
-            foreach ($fields as $field) {
-                $value = $nested[$field] ?? null;
-
-                if (! is_string($value) || mb_trim($value) === '') {
-                    $missing[] = $key.'.'.$field;
-                }
-            }
+        if (! is_array($configuration['name'] ?? null) || $configuration['name'] === []) {
+            $missing[] = 'name';
         }
 
         return $missing;
