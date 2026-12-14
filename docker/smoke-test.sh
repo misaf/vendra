@@ -54,6 +54,24 @@ curl --fail --silent --show-error --max-time 30 \
     "$endpoint/api/docs" |
     jq --exit-status '.openapi and .paths["/api/catalog/products"].get' > /dev/null
 
+# The browser docs need published Swagger UI assets in addition to the OpenAPI document.
+swagger_asset='/vendor/api-platform/swagger-ui/swagger-ui-bundle.js'
+swagger_html="$(curl --fail --silent --show-error --max-time 30 \
+    --header "Host: api.$BASE_DOMAIN" \
+    --header 'Accept: text/html' \
+    "$endpoint/api/docs")"
+if [[ "$swagger_html" != *"$swagger_asset"* ]]; then
+    echo "Expected API docs HTML to reference $swagger_asset" >&2
+    exit 1
+fi
+swagger_type="$(curl --fail --silent --show-error --max-time 20 \
+    --header "Host: api.$BASE_DOMAIN" \
+    --output /dev/null --write-out '%{content_type}' "$endpoint$swagger_asset")"
+case "$swagger_type" in
+    text/javascript*|application/javascript*) ;;
+    *) echo "Unexpected content type for $swagger_asset: $swagger_type" >&2; exit 1 ;;
+esac
+
 # Fetch the hashed production entry points from the same web server as the app.
 manifest="$("${compose[@]}" exec -T php cat /app/public/build/manifest.json)"
 for entry in resources/css/app.css resources/js/app.js resources/css/filament/admin/theme.css; do

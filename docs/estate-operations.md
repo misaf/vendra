@@ -33,12 +33,17 @@ code they have already loaded:
 docker/stacks/bin/vendra dev restart-workers
 ```
 
-Run frontend development tooling on the host so Vite writes its hot file into
-the mounted checkout:
+Install the frontend dependencies on the host before serving the admin panel.
+Run Vite in development mode so it writes its hot file into the mounted
+checkout:
 
 ```sh
+npm ci --ignore-scripts
 npm run dev
 ```
+
+For a local stack without the Vite development server, run `npm run build`
+on the host before opening the admin panel.
 
 Use `vendra dev restart` when startup configuration or the container environment
 changes. After changing Composer dependencies, run `composer install` or
