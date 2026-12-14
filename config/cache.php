@@ -138,7 +138,8 @@ return [
         Collection::class,
         CarbonImmutable::class,
 
-        // API Platform resource and property metadata.
+        // API Platform resource, property, and JSON Schema metadata.
+        ArrayObject::class,
         ApiProperty::class,
         ApiResource::class,
         Delete::class,
