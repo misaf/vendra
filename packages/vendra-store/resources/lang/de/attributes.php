@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'storefront_journal_enabled' => 'Journal aktivieren',
     'storefront_configuration' => 'Floristen-Shop',
     'storefront_contact' => 'Kontakt',
     'storefront_location_and_social' => 'Standort und Social Media',
