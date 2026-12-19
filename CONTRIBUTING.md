@@ -25,6 +25,32 @@ vendor/bin/pint --dirty --format agent
 Expand to the full suite with `composer test` as needed. Run serially when
 debugging or testing shared resources that cannot be isolated.
 
+Pest's `smoke` group covers host bootstrap and the public storefront settings
+API. Its `integrity` group covers the fresh schema and order stock restoration.
+Run either independently:
+
+```bash
+vendor/bin/pest --group=smoke
+vendor/bin/pest --group=integrity
+```
+
+GitHub Actions runs two native Pest shards as separate jobs. The required
+Summary check requires both shards and the MySQL and Redis job to pass. Use
+**Re-run failed jobs** to rerun a failed shard. Each attempt keeps its JUnit
+report for seven days. Reproduce a shard locally from the provisioned test
+environment, replacing `1/2` with the shard from the failed job:
+
+```bash
+vendor/bin/pest --parallel --shard=1/2 --exclude-group=local-only \
+  --fail-on-empty-test-suite --fail-on-incomplete --fail-on-skipped \
+  --log-junit=/tmp/vendra-pest.xml
+```
+
+The `local-only` group covers checks that need untracked inputs unavailable
+on CI runners. The Boost check needs a local `boost.json`, and the storefront
+container check needs an explicitly selected local Design System image.
+The MySQL and Redis tests run in a separate job with dedicated services.
+
 If provider discovery is stale, run `php artisan package:discover`. Clear
 cached configuration with `php artisan config:clear`. Use `npm run dev` or
 `npm run build` for frontend changes.

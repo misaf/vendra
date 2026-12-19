@@ -79,7 +79,7 @@ it('only configures Vendra package skills that have a canonical definition', fun
 
     // Every skill in boost.json must resolve to a real SKILL.md.
     expect(array_values(array_diff($configuredSkills, $canonicalSkills)))->toBeEmpty();
-})->skip(
+})->group('local-only')->skip(
     fn (): bool => ! File::exists(base_path('boost.json')),
     'boost.json is a local-only Laravel Boost artifact and is not present in CI.',
 );
