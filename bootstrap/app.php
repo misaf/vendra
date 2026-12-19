@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Http\Middleware\AddRequestContext;
 use App\Http\Middleware\HandleStorefrontCors;
+use App\Http\Middleware\ResolveApiTenant;
 use App\Http\Middleware\SecureMcpTransport;
 use App\Http\Middleware\UseRequestUrl;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             UseRequestUrl::class,
         ]);
         $middleware->append(SecureMcpTransport::class);
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, ResolveApiTenant::class);
 
         // Trust the TLS-terminating proxy, the only peer that can reach the app.
         $middleware->trustProxies(
@@ -43,6 +46,6 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request): bool => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();

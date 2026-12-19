@@ -28,8 +28,8 @@ return [
 
     'routes' => [
         'domain' => null,
-        // Global middleware applied to every API Platform routes
-        // 'middleware' => [],
+        // Operation middleware can replace the resource defaults below.
+        'middleware' => [ResolveApiTenant::class.':api-platform-resource'],
     ],
 
     // Packages register their own resource paths; add app-level ones here.
@@ -70,7 +70,6 @@ return [
         'pagination_maximum_items_per_page' => 100,
         'route_prefix' => '/api',
         'middleware' => [
-            ResolveApiTenant::class,
             NeedsTenant::class,
             SetLocale::class,
         ],

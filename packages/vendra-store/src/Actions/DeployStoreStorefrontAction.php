@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Misaf\VendraStore\Actions;
 
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use Misaf\VendraStore\Contracts\StorefrontProvisioner;
 use Misaf\VendraStore\Enums\StorefrontDeploymentStatus;
 use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraStore\Support\StorefrontProvisionRequest;
+use Misaf\VendraStore\Support\StorefrontSettings;
 
 /**
  * The provisioner replaces whatever is running, so retrying is safe. The row is
@@ -18,6 +21,7 @@ final readonly class DeployStoreStorefrontAction
 {
     public function __construct(
         private StorefrontProvisioner $provisioner,
+        private StorefrontSettings $settings,
     ) {}
 
     /**
@@ -48,7 +52,10 @@ final readonly class DeployStoreStorefrontAction
 
         $deployment->markProcessing();
 
-        $request = StorefrontProvisionRequest::for($deployment);
+        $secret = $this->settings->managesBffSecret($deployment->store_id)
+            ? $this->ensureBffSecret($deployment)
+            : null;
+        $request = StorefrontProvisionRequest::for($deployment, $secret);
         $result = $this->provisioner->provision($request);
 
         if ($result->ready) {
@@ -58,5 +65,25 @@ final readonly class DeployStoreStorefrontAction
         }
 
         return $deployment->status;
+    }
+
+    private function ensureBffSecret(StorefrontDeployment $deployment): string
+    {
+        throw_unless(
+            parse_url($this->settings->resolvedApiUrl(), PHP_URL_SCHEME) === 'https',
+            InvalidArgumentException::class,
+            'Managed storefront credentials require an HTTPS API URL.',
+        );
+
+        return DB::transaction(function () use ($deployment): string {
+            $locked = StorefrontDeployment::query()->lockForUpdate()->findOrFail($deployment->id);
+
+            if ($locked->bff_secret === null) {
+                $locked->bff_secret = bin2hex(random_bytes(32));
+                $locked->save();
+            }
+
+            return $locked->bff_secret;
+        });
     }
 }

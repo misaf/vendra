@@ -71,6 +71,7 @@ final readonly class StorefrontContainerDefinitionFactory
         return [
             'NODE_ENV' => 'production',
             ...($apiBase === '' ? [] : ['VF_API_BASE' => Str::chopEnd($apiBase, '/api')]),
+            ...($request->bffSecret === null ? [] : ['VF_BFF_SECRET' => $request->bffSecret]),
             'VF_ORIGIN' => 'https://'.$request->domain,
             'VF_STOREFRONT_PROFILE' => json_encode($request->publicProfile(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
             ...($this->settings->caFile === '' ? [] : ['NODE_EXTRA_CA_CERTS' => $this->settings->resolvedCaFile()]),

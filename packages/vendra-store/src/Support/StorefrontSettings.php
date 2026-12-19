@@ -32,6 +32,7 @@ final readonly class StorefrontSettings
         public string $certificatesPath,
         public string $caFile,
         public string $traefikMiddlewares,
+        public string $managedBffStoreIds = '',
     ) {}
 
     /**
@@ -59,12 +60,18 @@ final readonly class StorefrontSettings
             certificatesPath: self::string($storefront, 'certificates_path'),
             caFile: self::string($storefront, 'ca_file'),
             traefikMiddlewares: self::string($storefront, 'traefik_middlewares'),
+            managedBffStoreIds: self::string($storefront, 'managed_bff_store_ids'),
         );
     }
 
     public function containerName(string $slug): string
     {
         return $this->namePrefix.$slug;
+    }
+
+    public function managesBffSecret(int $storeId): bool
+    {
+        return in_array((string) $storeId, array_map(mb_trim(...), explode(',', $this->managedBffStoreIds)), true);
     }
 
     public function resolvedApiUrl(): string

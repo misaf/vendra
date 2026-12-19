@@ -66,6 +66,7 @@ return [
 
         'base_domain' => env('STOREFRONT_BASE_DOMAIN', '') ?: '',
         'api_url' => env('STOREFRONT_API_URL', '') ?: '',
+        'managed_bff_store_ids' => env('STOREFRONT_MANAGED_BFF_STORE_IDS', '') ?: '',
         'cert_resolver' => env('STOREFRONT_CERT_RESOLVER', '') ?: '',
 
         /*
