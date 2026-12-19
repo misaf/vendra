@@ -83,6 +83,7 @@ return RectorConfig::configure()
     )
     ->withSkip([
         AddHasFactoryToModelsRector::class => [
+            __DIR__.'/app/Models/StorefrontCustomerSession.php',
             __DIR__.'/packages/vendra-activity-log/src/Models/ActivityLog.php',
             __DIR__.'/packages/vendra-attribute/src/Models/AttributableModel.php',
             __DIR__.'/packages/vendra-attribute/src/Models/AttributeValueSelection.php',

@@ -33,6 +33,19 @@ final readonly class ResolveApiTenant
             return $next($request);
         }
 
+        if ($scope === 'storefront-backend') {
+            $origin = $request->headers->get('Origin');
+
+            abort_unless($request->isSecure() && $this->isCanonicalApiHost($request)
+                && is_string($origin) && str_starts_with($origin, 'https://'), Response::HTTP_NOT_FOUND);
+
+            $tenant = $this->tenantFinder->findForOrigin($origin);
+
+            abort_unless($tenant instanceof Model, Response::HTTP_NOT_FOUND);
+
+            return $this->tenantResolver->execute($tenant, fn (): Response => $next($request));
+        }
+
         /** @var IsTenant|null $resolvedTenant */
         $resolvedTenant = null;
 
