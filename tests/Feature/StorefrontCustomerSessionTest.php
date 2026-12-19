@@ -8,8 +8,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Misaf\VendraPermission\Models\Role;
+use Misaf\VendraStore\Enums\StorefrontDesiredState;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StoreDomain;
+use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraUser\Actions\UpdateUserPasswordAction;
 use Misaf\VendraUser\Models\User;
 
@@ -239,6 +241,38 @@ it('refuses browser requests and BFF secrets belonging to the other store', func
     ])->assertUnauthorized();
 
     $this->assertDatabaseCount('personal_access_tokens', 0);
+});
+
+it('authenticates managed storefronts using the credential for their running deployment', function (): void {
+    $store = storefrontCustomerSessionStore('first.example.test');
+    $other = storefrontCustomerSessionStore('second.example.test');
+    $secret = bin2hex(random_bytes(32));
+    $otherSecret = bin2hex(random_bytes(32));
+    $manual = bin2hex(random_bytes(32));
+    $deployment = StorefrontDeployment::factory()->for($store)->create();
+    $otherDeployment = StorefrontDeployment::factory()->for($other)->create();
+    $otherDeployment->bff_secret = $otherSecret;
+    $otherDeployment->save();
+    config()->set('vendra-store.storefront.managed_bff_store_ids', "{$store->id}, {$other->id}");
+    config()->set("services.storefront.bff_secret_hashes.{$store->id}", hash('sha256', $manual));
+    $url = 'https://api.vendra.test/api/customers/session/restore';
+    $headers = ['Origin' => 'https://first.example.test', 'Authorization' => 'Bearer '.$secret];
+
+    // A malformed session ID distinguishes accepted BFF authentication from rejection.
+    $this->postJson($url, [], $headers)->assertUnauthorized();
+
+    $deployment->bff_secret = $secret;
+    $deployment->save();
+    $this->postJson($url, [], $headers)->assertUnprocessable();
+    $this->postJson($url, [], [...$headers, 'Origin' => 'https://second.example.test'])->assertUnauthorized();
+    $this->postJson($url, [], [
+        'Origin' => 'https://second.example.test',
+        'Authorization' => 'Bearer '.$otherSecret,
+    ])->assertUnprocessable();
+    $this->postJson($url, [], [...$headers, 'Authorization' => 'Bearer '.$manual])->assertUnauthorized();
+
+    $deployment->markDesiredState(StorefrontDesiredState::Stopped);
+    $this->postJson($url, [], $headers)->assertUnauthorized();
 });
 
 it('rate limits repeated authentication for an account after verifying the BFF', function (): void {

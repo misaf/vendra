@@ -6,6 +6,7 @@ namespace Misaf\VendraStore\Models;
 
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +32,7 @@ use Misaf\VendraStore\Scopes\StoreScope;
  * @property string $slug
  * @property string $domain
  * @property array<string, mixed> $configuration
+ * @property string|null $bff_secret
  * @property StorefrontDeploymentStatus $status
  * @property StorefrontDesiredState $desired_state
  * @property string|null $container_name
@@ -49,6 +51,7 @@ use Misaf\VendraStore\Scopes\StoreScope;
     'failed_at', 'error',
 ])]
 #[UseFactory(StorefrontDeploymentFactory::class)]
+#[Hidden(['bff_secret'])]
 final class StorefrontDeployment extends Model
 {
     /** @use HasFactory<StorefrontDeploymentFactory> */
@@ -237,6 +240,7 @@ final class StorefrontDeployment extends Model
             'store_id' => 'integer',
             'storefront_image_id' => 'integer',
             'configuration' => 'array',
+            'bff_secret' => 'encrypted',
             'status' => StorefrontDeploymentStatus::class,
             'desired_state' => StorefrontDesiredState::class,
             'requested_at' => 'datetime',

@@ -13,6 +13,7 @@ use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraStore\Support\StorefrontObservation;
 use Misaf\VendraStore\Support\StorefrontProvisionRequest;
 use Misaf\VendraStore\Support\StorefrontReference;
+use Misaf\VendraStore\Support\StorefrontSettings;
 
 /**
  * Apply the smallest action that closes the gap, since a redeploy replaces the
@@ -24,6 +25,7 @@ final readonly class ReconcileStoreStorefrontAction
     public function __construct(
         private StorefrontProvisioner $provisioner,
         private DeployStoreStorefrontAction $deploy,
+        private StorefrontSettings $settings,
     ) {}
 
     public function execute(StorefrontDeployment $deployment): StorefrontReconciliationOutcome
@@ -45,10 +47,14 @@ final readonly class ReconcileStoreStorefrontAction
             return StorefrontReconciliationOutcome::Deployed;
         }
 
-        if ($observed->isServingOtherThan($this->desiredImage($deployment))
+        $managedCredential = $this->settings->managesBffSecret($deployment->store_id);
+        $secret = $managedCredential ? $deployment->bff_secret : null;
+
+        if (($managedCredential && $secret === null)
+            || $observed->isServingOtherThan($this->desiredImage($deployment))
             || $observed->isServingDomainOtherThan($deployment->domain)
             || $observed->isServingAliasesOtherThan($deployment->aliasDomains())
-            || $observed->isConfiguredOtherThan(StorefrontProvisionRequest::for($deployment)->configurationFingerprint())) {
+            || $observed->isConfiguredOtherThan(StorefrontProvisionRequest::for($deployment, $secret)->configurationFingerprint())) {
             $this->redeploy($deployment);
 
             return StorefrontReconciliationOutcome::Redeployed;
