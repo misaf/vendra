@@ -30,7 +30,7 @@ it('restores a real bearer session only in its store and denies unrelated API op
     $customer = $store->execute(fn (): User => User::factory()->create(['password' => Hash::make('fixture-password')]));
     $other->execute(fn (): User => User::factory()->create(['email' => $customer->email]));
     $credential = $store->execute(fn (): string => resolve(IssueStorefrontCustomerTokenAction::class)
-        ->execute($customer, 'fixture-password', now()->addHour())->plainTextToken);
+        ->execute($customer->email, 'fixture-password', now()->addHour())->plainTextToken);
     $session = 'https://api.vendra.test/api/customers/session';
     $headers = ['Authorization' => 'Bearer '.$credential, 'Origin' => 'https://first.example.test'];
 
@@ -56,7 +56,7 @@ it('denies real customer credentials after expiry or a password change', functio
     $store = storefrontCustomerSessionStore('first.example.test');
     $customer = $store->execute(fn (): User => User::factory()->create(['password' => Hash::make('fixture-password')]));
     $credential = $store->execute(fn (): string => resolve(IssueStorefrontCustomerTokenAction::class)
-        ->execute($customer, 'fixture-password', now()->addHour())->plainTextToken);
+        ->execute($customer->email, 'fixture-password', now()->addHour())->plainTextToken);
 
     if ($changePassword) {
         resolve(UpdateUserPasswordAction::class)->execute($customer, 'new-fixture-password');
@@ -80,7 +80,7 @@ it('refuses to issue credentials for unverified users or a wrong password', func
         ]);
 
         expect(fn () => resolve(IssueStorefrontCustomerTokenAction::class)
-            ->execute($customer, $verified ? 'wrong-password' : 'fixture-password', now()->addHour()))
+            ->execute($customer->email, $verified ? 'wrong-password' : 'fixture-password', now()->addHour()))
             ->toThrow(AuthenticationException::class)
             ->and($customer->tokens()->count())->toBe(0);
     });
@@ -94,7 +94,90 @@ it('refuses staff identities even when their password is correct', function (): 
         $customer->assignRole(Role::findOrCreate('store-staff', 'web'));
 
         expect(fn () => resolve(IssueStorefrontCustomerTokenAction::class)
-            ->execute($customer, 'fixture-password', now()->addHour()))
+            ->execute($customer->email, 'fixture-password', now()->addHour()))
             ->toThrow(AuthenticationException::class);
     });
+});
+
+it('issues a private customer credential through the trusted storefront backend', function (): void {
+    $store = storefrontCustomerSessionStore('first.example.test');
+    $secret = str_repeat('a', 64);
+    config()->set("services.storefront.bff_secret_hashes.{$store->id}", hash('sha256', $secret));
+    $customer = $store->execute(fn (): User => User::factory()->create([
+        'email' => 'shopper@example.test',
+        'password' => Hash::make(' fixture password '),
+    ]));
+    $session = 'https://api.vendra.test/api/customers/session';
+    $origin = ['Origin' => 'https://first.example.test'];
+
+    $issued = $this->postJson($session, [
+        'email' => ' SHOPPER@EXAMPLE.TEST ',
+        'password' => ' fixture password ',
+    ], [...$origin, 'Authorization' => 'Bearer '.$secret])
+        ->assertCreated()
+        ->assertHeader('Cache-Control', 'no-store, private')
+        ->assertJsonStructure(['accessToken', 'expiresAt']);
+
+    $token = $issued->json('accessToken');
+    $current = $this->getJson($session, [...$origin, 'Authorization' => 'Bearer '.$token])
+        ->assertOk()
+        ->assertJsonPath('id', $customer->id);
+
+    expect($issued->json('expiresAt'))->toBe($current->json('expiresAt'));
+});
+
+it('refuses browser requests and BFF secrets belonging to the other store', function (): void {
+    $first = storefrontCustomerSessionStore('first.example.test');
+    $second = storefrontCustomerSessionStore('second.example.test');
+    $secret = str_repeat('a', 64);
+    config()->set('services.storefront.bff_secret_hashes', [
+        $first->id => hash('sha256', $secret),
+        $second->id => hash('sha256', str_repeat('b', 64)),
+    ]);
+    $second->execute(fn (): User => User::factory()->create([
+        'email' => 'shopper@example.test',
+        'password' => Hash::make('fixture-password'),
+    ]));
+    $session = 'https://api.vendra.test/api/customers/session';
+    $payload = ['email' => 'shopper@example.test', 'password' => 'fixture-password'];
+
+    $this->postJson($session, $payload, ['Origin' => 'https://second.example.test'])->assertUnauthorized();
+    $this->postJson($session, $payload, [
+        'Origin' => 'https://second.example.test',
+        'Authorization' => 'Bearer '.$secret,
+    ])->assertUnauthorized();
+    $this->postJson($session, $payload, [
+        'Referer' => 'https://first.example.test/',
+        'Authorization' => 'Bearer '.$secret,
+    ])->assertNotFound();
+    $this->postJson('http://api.vendra.test/api/customers/session', $payload, [
+        'Origin' => 'https://first.example.test',
+        'Authorization' => 'Bearer '.$secret,
+    ])->assertNotFound();
+
+    config()->set("services.storefront.bff_secret_hashes.{$second->id}", hash('sha256', $secret));
+    $this->postJson($session, $payload, [
+        'Origin' => 'https://second.example.test',
+        'Authorization' => 'Bearer '.$secret,
+    ])->assertUnauthorized();
+
+    $this->assertDatabaseCount('personal_access_tokens', 0);
+});
+
+it('rate limits repeated authentication for an account after verifying the BFF', function (): void {
+    $store = storefrontCustomerSessionStore('first.example.test');
+    $secret = str_repeat('a', 64);
+    config()->set("services.storefront.bff_secret_hashes.{$store->id}", hash('sha256', $secret));
+    $session = 'https://api.vendra.test/api/customers/session';
+    $headers = ['Origin' => 'https://first.example.test', 'Authorization' => 'Bearer '.$secret];
+    $payload = ['email' => 'missing@example.test', 'password' => 'fixture-password'];
+
+    foreach (range(1, 5) as $attempt) {
+        $this->postJson($session, $payload, $headers)
+            ->assertUnauthorized()
+            ->assertJsonPath('message', __('auth.failed'));
+    }
+    $this->postJson($session, $payload, $headers)->assertTooManyRequests()->assertHeader('Retry-After');
+
+    $this->assertDatabaseCount('personal_access_tokens', 0);
 });

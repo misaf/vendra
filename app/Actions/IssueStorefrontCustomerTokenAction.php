@@ -8,24 +8,36 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Timebox;
 use InvalidArgumentException;
 use Laravel\Sanctum\NewAccessToken;
+use Misaf\VendraSupport\Tenancy\TenantAwareness;
 use Misaf\VendraUser\Models\User;
+use SensitiveParameter;
 
 final class IssueStorefrontCustomerTokenAction
 {
-    public function execute(User $customer, string $password, Carbon $expiresAt): NewAccessToken
+    public function execute(string $email, #[SensitiveParameter] string $password, Carbon $expiresAt): NewAccessToken
     {
         throw_unless($expiresAt->isFuture(), InvalidArgumentException::class, 'A storefront credential must expire in the future.');
+        throw_if(TenantAwareness::currentId() === null, AuthenticationException::class);
 
-        return DB::transaction(function () use ($customer, $password, $expiresAt): NewAccessToken {
-            $locked = User::query()->lockForUpdate()->find($customer->getKey());
+        return new Timebox()->call(fn (): NewAccessToken => DB::transaction(function () use ($email, $password, $expiresAt): NewAccessToken {
+            $customer = TenantAwareness::constrainToCurrentTenant(User::query())
+                ->identifiedBy(email: $email)
+                ->lockForUpdate()
+                ->first();
 
-            throw_unless($locked instanceof User
-                && Hash::check($password, $locked->getAuthPassword())
-                && $locked->mayUseStorefrontSession(), AuthenticationException::class);
+            if (! $customer instanceof User) {
+                Hash::make('storefront-unknown-customer');
 
-            return $locked->createToken(User::STOREFRONT_SESSION_TOKEN, [User::STOREFRONT_SESSION_ABILITY], $expiresAt);
-        });
+                throw new AuthenticationException;
+            }
+
+            throw_unless(Hash::check($password, $customer->getAuthPassword())
+                && $customer->mayUseStorefrontSession(), AuthenticationException::class);
+
+            return $customer->createToken(User::STOREFRONT_SESSION_TOKEN, [User::STOREFRONT_SESSION_ABILITY], $expiresAt);
+        }), 300_000);
     }
 }

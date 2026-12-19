@@ -16,6 +16,10 @@ return [
     |
     */
 
+    'storefront' => [
+        'bff_secret_hashes' => json_decode((string) env('STOREFRONT_BFF_SECRET_HASHES', '{}'), true),
+    ],
+
     'email' => [
         'webhooks' => [
             'default_provider' => env('EMAIL_WEBHOOKS_DEFAULT_PROVIDER', 'resend'),

@@ -14,6 +14,7 @@ browser session handling separate from the Laravel panel guards.
 
 | Operation | Result |
 | --- | --- |
+| `POST /api/customers/session` | `201` with `accessToken` and `expiresAt` after verification of the storefront service credential and the customer's email and password. |
 | `GET /api/customers/session` | `200` with `id`, `email` and `expiresAt` after Laravel validates the storefront customer credential. |
 | `DELETE /api/customers/session` | `204` and revocation of the credential authenticating the request. |
 | Missing, expired, revoked or ineligible credential | `401`. The storefront clears the affected browser session. |
@@ -29,11 +30,28 @@ credentials. The session-only ability cannot read or modify commerce resources.
 
 ## Sign-in and rollout
 
-The Laravel issuance action verifies the existing customer's password under a
-row lock. Only the server-side sign-in integration should invoke it. This
-increment exposes restoration and revocation. Registration, login, recovery,
-verification and profile editing still need storefront endpoints and release
-verification.
+On the canonical API host, send issuance requests over HTTPS with the
+configured HTTPS storefront `Origin` and the storefront service credential as
+`Authorization: Bearer …`. The JSON body contains `email` and `password`. Laravel
+binds the service credential to the resolved store and verifies the customer's
+password under a row lock. Unknown customers, invalid credentials and
+ineligible accounts receive a generic `401`. The issuer returns `429` when the
+account or request rate limit is reached. Customer credentials expire after
+one hour and are scoped to restoration and revocation.
+
+Configure a distinct random 32-byte secret encoded as 64 lowercase hex
+characters for each storefront. Supply the plaintext through the storefront
+runtime's secret injection as `VF_BFF_SECRET`. Configure Laravel's
+`STOREFRONT_BFF_SECRET_HASHES` as a JSON map keyed by store ID. Each value is the
+lowercase SHA-256 digest of the hex string. Laravel fails closed for stores
+without a configured digest or with a digest assigned to another store. Use runtime secret injection at rollout and keep
+authorization headers, request bodies and issuance responses out of access logs
+and tracing. Managed storefront provisioning still needs a source for the
+store-specific secret.
+
+The Next.js server transport can call the issuer once deployment configuration
+is available. Browser sign-in, registration, recovery, verification and profile
+editing still need their own storefront entry points and release verification.
 
 Storefront containers attach to the public reverse-proxy network. The platform's
 Redis service is on a separate internal network. A production session store must
@@ -41,7 +59,7 @@ survive storefront replacement and be reachable by every instance serving that
 store. Evaluate using a narrowly scoped Laravel service to hold BFF session
 records on the platform's private storage. This avoids extending Redis access to
 storefront containers. Verify staging topology and service authentication before
-choosing the storage implementation and session lifetime.
+choosing the browser session storage implementation.
 
 Next.js should use a Secure, HttpOnly, host-only cookie with SameSite=Lax, rotate
 the session identifier on successful authentication, and enforce same-origin
