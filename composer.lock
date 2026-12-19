@@ -9493,10 +9493,11 @@
             "dist": {
                 "type": "path",
                 "url": "packages/vendra-user",
-                "reference": "6c82b90468fcad8d6eab85037cb54433155e81e8"
+                "reference": "2ed832ecb51758b2bf44bd497dde35c84ffcf33e"
             },
             "require": {
                 "laravel/pennant": "^1.24",
+                "laravel/sanctum": "^4.3.2",
                 "misaf/filament-jalali": "^5.1.4",
                 "misaf/laravel-email-verification-emailable": "^2.0",
                 "misaf/vendra-multimedia": "self.version",

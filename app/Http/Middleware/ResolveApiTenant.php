@@ -27,8 +27,12 @@ final readonly class ResolveApiTenant
     /**
      * @param  Closure(Request): Response  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $scope = null): Response
     {
+        if ($scope === 'api-platform-resource' && ! isset($request->route()?->defaults['_api_resource_class'])) {
+            return $next($request);
+        }
+
         /** @var IsTenant|null $resolvedTenant */
         $resolvedTenant = null;
 
