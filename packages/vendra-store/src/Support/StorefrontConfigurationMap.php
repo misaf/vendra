@@ -91,7 +91,7 @@ final class StorefrontConfigurationMap
      */
     public static function toConfiguration(array $form): array
     {
-        $configuration = [];
+        $configuration = ['journalEnabled' => ($form['storefront_journal_enabled'] ?? false) === true];
 
         foreach (self::FIELDS as $field => $path) {
             Arr::set($configuration, $path, self::value($form, $field));
