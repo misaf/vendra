@@ -33,7 +33,7 @@ final readonly class ResolveApiTenant
             return $next($request);
         }
 
-        if ($scope === 'storefront-issuance') {
+        if ($scope === 'storefront-backend') {
             $origin = $request->headers->get('Origin');
 
             abort_unless($request->isSecure() && $this->isCanonicalApiHost($request)

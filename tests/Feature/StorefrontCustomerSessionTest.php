@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Actions\IssueStorefrontCustomerTokenAction;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Misaf\VendraPermission\Models\Role;
 use Misaf\VendraStore\Models\Store;
@@ -99,7 +100,7 @@ it('refuses staff identities even when their password is correct', function (): 
     });
 });
 
-it('issues a private customer credential through the trusted storefront backend', function (): void {
+it('stores a credential and restores it using only an opaque storefront session ID', function (): void {
     $store = storefrontCustomerSessionStore('first.example.test');
     $secret = str_repeat('a', 64);
     config()->set("services.storefront.bff_secret_hashes.{$store->id}", hash('sha256', $secret));
@@ -109,22 +110,98 @@ it('issues a private customer credential through the trusted storefront backend'
     ]));
     $session = 'https://api.vendra.test/api/customers/session';
     $origin = ['Origin' => 'https://first.example.test'];
+    $backend = [...$origin, 'Authorization' => 'Bearer '.$secret];
 
     $issued = $this->postJson($session, [
         'email' => ' SHOPPER@EXAMPLE.TEST ',
         'password' => ' fixture password ',
-    ], [...$origin, 'Authorization' => 'Bearer '.$secret])
+    ], $backend)
         ->assertCreated()
         ->assertHeader('Cache-Control', 'no-store, private')
-        ->assertJsonStructure(['accessToken', 'expiresAt']);
+        ->assertJsonStructure(['sessionId', 'expiresAt'])
+        ->assertJsonMissingPath('accessToken');
 
-    $token = $issued->json('accessToken');
+    $sessionId = $issued->json('sessionId');
+    $restored = $this->postJson($session.'/restore', ['sessionId' => $sessionId], $backend)
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'no-store, private')
+        ->assertJsonPath('customer.id', $customer->id)
+        ->assertJsonPath('customer.email', $customer->email)
+        ->assertJsonPath('expiresAt', $issued->json('expiresAt'));
+
+    $token = $restored->json('accessToken');
     $current = $this->getJson($session, [...$origin, 'Authorization' => 'Bearer '.$token])
         ->assertOk()
         ->assertJsonPath('id', $customer->id);
 
-    expect($issued->json('expiresAt'))->toBe($current->json('expiresAt'));
+    $stored = DB::table('storefront_customer_sessions')->sole();
+
+    expect($issued->json('expiresAt'))->toBe($current->json('expiresAt'))
+        ->and($stored->session_hash)->toBe(hash('sha256', $sessionId))
+        ->and($stored->access_token)->not->toBe($token);
 });
+
+it('isolates session restoration and revocation by store', function (): void {
+    $first = storefrontCustomerSessionStore('first.example.test');
+    $second = storefrontCustomerSessionStore('second.example.test');
+    $secret = str_repeat('a', 64);
+    $otherSecret = str_repeat('b', 64);
+    config()->set('services.storefront.bff_secret_hashes', [
+        $first->id => hash('sha256', $secret),
+        $second->id => hash('sha256', $otherSecret),
+    ]);
+    $customer = $first->execute(fn (): User => User::factory()->create(['password' => Hash::make('fixture-password')]));
+    $session = 'https://api.vendra.test/api/customers/session';
+    $backend = ['Origin' => 'https://first.example.test', 'Authorization' => 'Bearer '.$secret];
+    $other = ['Origin' => 'https://second.example.test', 'Authorization' => 'Bearer '.$otherSecret];
+    $issued = $this->postJson($session, ['email' => $customer->email, 'password' => 'fixture-password'], $backend)
+        ->assertCreated();
+    $payload = ['sessionId' => $issued->json('sessionId')];
+
+    $this->postJson($session.'/restore', $payload, ['Origin' => $backend['Origin']])->assertUnauthorized();
+    $this->postJson($session.'/restore', ['sessionId' => 'invalid'], $backend)->assertUnprocessable();
+    $this->postJson($session.'/restore', $payload, $other)->assertUnauthorized();
+    $this->deleteJson($session.'/bff', $payload, $other)->assertNoContent();
+    $restored = $this->postJson($session.'/restore', $payload, $backend)->assertOk();
+
+    $this->deleteJson($session.'/bff', $payload, $backend)->assertNoContent();
+    $this->deleteJson($session.'/bff', $payload, $backend)->assertNoContent();
+    $this->postJson($session.'/restore', $payload, $backend)->assertUnauthorized();
+    $this->getJson($session, [
+        'Origin' => $backend['Origin'],
+        'Authorization' => 'Bearer '.$restored->json('accessToken'),
+    ])->assertUnauthorized();
+    $this->assertDatabaseCount('storefront_customer_sessions', 0);
+    $this->assertDatabaseCount('personal_access_tokens', 0);
+});
+
+it('rejects expired and revoked sessions and clears their stored credentials', function (bool $changePassword): void {
+    $store = storefrontCustomerSessionStore('first.example.test');
+    $secret = str_repeat('a', 64);
+    config()->set("services.storefront.bff_secret_hashes.{$store->id}", hash('sha256', $secret));
+    $customer = $store->execute(fn (): User => User::factory()->create(['password' => Hash::make('fixture-password')]));
+    $session = 'https://api.vendra.test/api/customers/session';
+    $backend = ['Origin' => 'https://first.example.test', 'Authorization' => 'Bearer '.$secret];
+    $issued = $this->postJson($session, ['email' => $customer->email, 'password' => 'fixture-password'], $backend)
+        ->assertCreated();
+
+    if ($changePassword) {
+        resolve(UpdateUserPasswordAction::class)->execute($customer, 'new-fixture-password');
+    } else {
+        $this->travel(2)->hours();
+    }
+
+    $this->postJson($session.'/restore', ['sessionId' => $issued->json('sessionId')], $backend)
+        ->assertUnauthorized()
+        ->assertJsonMissingPath('accessToken');
+
+    if (! $changePassword) {
+        $this->travel(24)->hours();
+        $this->artisan('sanctum:prune-expired', ['--hours' => 24])->assertSuccessful();
+    }
+
+    $this->assertDatabaseCount('storefront_customer_sessions', 0);
+})->with(['expired credential' => false, 'password changed' => true]);
 
 it('refuses browser requests and BFF secrets belonging to the other store', function (): void {
     $first = storefrontCustomerSessionStore('first.example.test');

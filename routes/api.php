@@ -4,16 +4,24 @@ declare(strict_types=1);
 
 use App\Http\Controllers\CollectStorefrontAnalyticsController;
 use App\Http\Controllers\IssueStorefrontCustomerSessionController;
+use App\Http\Controllers\StoredStorefrontCustomerSessionController;
 use App\Http\Controllers\StorefrontCustomerSessionController;
+use App\Http\Middleware\AuthenticateStorefrontBackend;
 use App\Http\Middleware\ResolveApiTenant;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/storefront/analytics', CollectStorefrontAnalyticsController::class)
     ->middleware([ResolveApiTenant::class, 'throttle:60,1']);
 
-Route::post('/customers/session', IssueStorefrontCustomerSessionController::class)
-    ->middleware([ResolveApiTenant::class.':storefront-issuance', 'throttle:60,1'])
-    ->name('storefront.customer-session.issue');
+Route::middleware([ResolveApiTenant::class.':storefront-backend', AuthenticateStorefrontBackend::class])
+    ->name('storefront.customer-session.')
+    ->group(function (): void {
+        Route::post('/customers/session', IssueStorefrontCustomerSessionController::class)
+            ->middleware('throttle:60,1,storefront-customer-issue:')
+            ->name('issue');
+        Route::post('/customers/session/restore', [StoredStorefrontCustomerSessionController::class, 'show'])->name('restore');
+        Route::delete('/customers/session/bff', [StoredStorefrontCustomerSessionController::class, 'destroy'])->name('revoke');
+    });
 
 Route::middleware([ResolveApiTenant::class, 'auth:sanctum', 'throttle:60,1'])
     ->controller(StorefrontCustomerSessionController::class)
