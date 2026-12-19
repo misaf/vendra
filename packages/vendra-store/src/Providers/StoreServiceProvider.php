@@ -49,6 +49,7 @@ final class StoreServiceProvider extends PackageServiceProvider
                 'create_storefront_deployments_table',
                 'create_storefront_analytics_events_table',
                 'enforce_store_status_enums',
+                'add_bff_secret_to_storefront_deployments',
             ])
             ->hasConsoleCommands(
                 ReconcileStorefrontDeploymentsCommand::class,

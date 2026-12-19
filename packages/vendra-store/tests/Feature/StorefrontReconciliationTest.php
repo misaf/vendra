@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Misaf\DockerEngine\Transport\Response;
@@ -94,6 +95,41 @@ function reconcile(StorefrontDeployment $deployment): StorefrontReconciliationOu
 }
 
 describe('a storefront meant to be running', function (): void {
+    it('replaces an opted-in storefront and reuses its encrypted credential across redeployments', function (): void {
+        $deployment = reconcilable();
+        Config::set('vendra-store.storefront.managed_bff_store_ids', (string) $deployment->store_id);
+        Config::set('vendra-store.storefront.api_url', 'https://api.vendra.test');
+        fakeExistingStorefront(configurationFingerprint: StorefrontProvisionRequest::for($deployment)->configurationFingerprint());
+
+        expect(reconcile($deployment))->toBe(StorefrontReconciliationOutcome::Redeployed);
+
+        $secret = $deployment->refresh()->bff_secret;
+        $stored = DB::table('storefront_deployments')->where('id', $deployment->id)->value('bff_secret');
+        expect(is_string($secret) && preg_match('/\A[0-9a-f]{64}\z/', $secret) === 1)->toBeTrue()
+            ->and(is_string($stored) && $stored !== $secret)->toBeTrue()
+            ->and($deployment->toArray())->not->toHaveKey('bff_secret');
+
+        $request = StorefrontProvisionRequest::for($deployment, $secret);
+        assertDockerRequestSent(fn ($sent): bool => Str::endsWith($sent->path, '/containers/create')
+            && in_array('VF_BFF_SECRET='.$secret, Arr::array($sent->body, 'Env'), true)
+            && ! str_contains(json_encode(Arr::array($sent->body, 'Labels'), JSON_THROW_ON_ERROR), $secret)
+            && Arr::get(Arr::array($sent->body, 'Labels'), 'io.vendra.configuration-fingerprint') === $request->configurationFingerprint());
+
+        $engine = fakeExistingStorefront(configurationFingerprint: $request->configurationFingerprint());
+        expect(reconcile($deployment))->toBe(StorefrontReconciliationOutcome::InSync)
+            ->and($engine->calls)->toBeEmpty();
+
+        fakeExistingStorefront(configurationFingerprint: 'stale');
+        expect(reconcile($deployment))->toBe(StorefrontReconciliationOutcome::Redeployed)
+            ->and(hash_equals($secret, $deployment->refresh()->bff_secret))->toBeTrue();
+
+        Config::set('vendra-store.storefront.managed_bff_store_ids', '');
+        fakeExistingStorefront(configurationFingerprint: $request->configurationFingerprint());
+        expect(reconcile($deployment))->toBe(StorefrontReconciliationOutcome::Redeployed);
+        assertDockerRequestSent(fn ($sent): bool => Str::endsWith($sent->path, '/containers/create')
+            && ! in_array('VF_BFF_SECRET='.$secret, Arr::array($sent->body, 'Env'), true));
+    });
+
     it('leaves a healthy one serving the configured image completely alone', function (): void {
         $engine = fakeExistingStorefront();
 
