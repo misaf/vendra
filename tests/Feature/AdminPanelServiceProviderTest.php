@@ -5,10 +5,18 @@ declare(strict_types=1);
 use App\Providers\Filament\AdminPanelServiceProvider;
 use Filament\Panel;
 use Filament\Support\Enums\Width;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\RegisterProviders;
+use Illuminate\Http\Request;
+use Illuminate\Support\Env;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
 use LaraZeus\SpatieTranslatable\SpatieTranslatablePlugin;
 use Misaf\VendraConsole\Providers\ConsolePanelServiceProvider;
 use Misaf\VendraReseller\Providers\ResellerPanelServiceProvider;
+use Misaf\VendraStore\Models\Store;
 use Misaf\VendraUser\Models\User;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -106,6 +114,60 @@ it('keeps proxied central panel assets on https via X-Forwarded-Proto', function
     'console' => 'https://console.vendra.test',
     'reseller' => 'https://reseller.vendra.test',
 ]);
+
+it('serves tenant login assets over the external HTTPS origin on the first proxied request', function (): void {
+    Store::factory()->active()->create(['slug' => 'acme']);
+
+    $host = 'acme.admin.vendra.test';
+    $origin = 'https://'.$host.':8443';
+    $request = Request::create('http://'.$host.':8080/login', server: [
+        'REMOTE_ADDR' => '10.0.0.2',
+        'HTTP_X_FORWARDED_HOST' => $host,
+        'HTTP_X_FORWARDED_PROTO' => 'https',
+        'HTTP_X_FORWARDED_PORT' => '8443',
+        'HTTP_ORIGIN' => 'https://unrelated.example.test',
+    ]);
+    $testApp = app();
+    $pdo = $testApp['db']->connection()->getPdo();
+    $switchTasks = config()->array('multitenancy.switch_tenant_tasks');
+    $environment = Env::getRepository();
+    $originalConsoleMode = $environment->get('APP_RUNNING_IN_CONSOLE');
+    $trustedProxies = Request::getTrustedProxies();
+    $trustedHeaders = Request::getTrustedHeaderSet();
+    Request::setTrustedProxies([], $trustedHeaders);
+    $environment->set('APP_RUNNING_IN_CONSOLE', 'false');
+
+    try {
+        // The test client normally boots in console mode, where Spatie skips its request tenant lookup.
+        $httpApp = require base_path('bootstrap/app.php');
+        $httpApp->afterBootstrapping(RegisterProviders::class, function (Application $app) use ($pdo, $switchTasks): void {
+            $app['db']->connection()->setPdo($pdo);
+            $app['config']->set('multitenancy.switch_tenant_tasks', $switchTasks);
+        });
+
+        $response = $httpApp->make(Kernel::class)->handle($request);
+    } finally {
+        if ($originalConsoleMode === null) {
+            $environment->clear('APP_RUNNING_IN_CONSOLE');
+        } else {
+            $environment->set('APP_RUNNING_IN_CONSOLE', $originalConsoleMode);
+        }
+
+        Application::setInstance($testApp);
+        Facade::clearResolvedInstances();
+        Facade::setFacadeApplication($testApp);
+        Request::setTrustedProxies($trustedProxies, $trustedHeaders);
+    }
+
+    TestResponse::fromBaseResponse($response, $request)
+        ->assertOk()
+        ->assertSee('href="'.$origin.'/fonts/filament/filament/inter/index.css', escape: false)
+        ->assertSee('href="'.$origin.'/build/assets/theme-', escape: false)
+        ->assertSee('src="'.$origin.'/js/filament/filament/app.js', escape: false)
+        ->assertSee('src="'.$origin.'/livewire-', escape: false)
+        ->assertDontSee('http://'.$host, escape: false)
+        ->assertHeaderMissing('Access-Control-Allow-Origin');
+});
 
 it('isolates panel sessions while sharing the canonical user', function (): void {
     expect(config('auth.guards.web.provider'))->toBe('users')
