@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
+use JsonException;
 use Misaf\VendraCart\Models\Cart;
 use Misaf\VendraCart\Models\CartItem;
 use Misaf\VendraDelivery\Support\DeliveryZoneMatcher;
@@ -63,7 +65,7 @@ final readonly class StorefrontOrderingController
         return $this->show($request);
     }
 
-    public function review(Request $request, DeliveryZoneMatcher $matcher): JsonResponse
+    public function create(Request $request, DeliveryZoneMatcher $matcher): JsonResponse
     {
         $customer = $this->customer($request);
         $request->validate([
@@ -128,7 +130,7 @@ final readonly class StorefrontOrderingController
         ]);
     }
 
-    public function place(Request $request, CheckoutAction $checkout): JsonResponse
+    public function store(Request $request, CheckoutAction $checkout): JsonResponse
     {
         $customer = $this->customer($request);
         $request->validate(['review' => ['required', 'string', 'max:65536']]);
@@ -140,7 +142,7 @@ final readonly class StorefrontOrderingController
 
         try {
             $review = json_decode(Crypt::decryptString($request->string('review')->toString()), true, flags: JSON_THROW_ON_ERROR);
-        } catch (DecryptException|\JsonException) {
+        } catch (DecryptException|JsonException) {
             return $this->reply(['code' => 'review'], 422);
         }
 
@@ -173,7 +175,7 @@ final readonly class StorefrontOrderingController
                 deliveryDate: null,
                 deliverySlotId: null,
             ), $customer, $key, new CheckoutReview($items, Arr::integer($review, 'deliveryAmount'), Arr::integer($review, 'expiresAt')));
-        } catch (\InvalidArgumentException) {
+        } catch (InvalidArgumentException) {
             return $this->reply(['code' => 'review'], 422);
         } catch (CheckoutRefused $refused) {
             return $this->reply(['code' => match ($refused->field) {

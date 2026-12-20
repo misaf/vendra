@@ -38,6 +38,6 @@ Route::middleware([ResolveApiTenant::class.':storefront-backend', 'auth:sanctum'
     ->group(function (): void {
         Route::get('/storefront/bag', 'show')->name('show');
         Route::put('/storefront/bag', 'update')->name('update');
-        Route::post('/storefront/checkout/review', 'review')->name('review');
-        Route::post('/storefront/checkout', 'place')->middleware('throttle:20,1')->name('place');
+        Route::post('/storefront/checkout/review', 'create')->name('review');
+        Route::post('/storefront/checkout', 'store')->middleware('throttle:20,1')->name('place');
     });
