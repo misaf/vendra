@@ -10,6 +10,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
+use Misaf\VendraDelivery\Models\Delivery;
 use Misaf\VendraOrder\Models\Order;
 
 /**
@@ -36,7 +37,11 @@ final class OrderLinksHandler implements LinksHandlerInterface
 
         if (! (Arr::get($context, 'operation', null)) instanceof CollectionOperationInterface) {
             $mcpData = Arr::get($context, 'mcp_data', []);
-            $builder->whereKey(Arr::get($uriVariables, 'id', is_array($mcpData) ? (Arr::get($mcpData, 'id', null)) : null));
+            $builder->whereKey(Arr::get($uriVariables, 'id', is_array($mcpData) ? (Arr::get($mcpData, 'id', null)) : null))
+                ->addSelect(['scheduled_delivery_date' => Delivery::query()
+                    ->select('scheduled_for')
+                    ->whereColumn('order_id', $builder->getModel()->qualifyColumn('id'))
+                    ->limit(1)]);
         }
 
         return $builder;

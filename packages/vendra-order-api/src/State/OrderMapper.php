@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Misaf\VendraOrderApi\State;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Date;
 use Misaf\VendraApi\State\ResourceMapper;
 use Misaf\VendraOrder\Models\Order;
 use Misaf\VendraOrder\Models\OrderLine as OrderLineModel;
@@ -17,6 +18,8 @@ final class OrderMapper implements ResourceMapper
     public function map(Model $model): OrderResource
     {
         throw_unless($model instanceof Order, UnexpectedValueException::class, 'Expected an order model.');
+
+        $scheduledDeliveryDate = $model->getRawOriginal('scheduled_delivery_date');
 
         return new OrderResource(
             id: $model->id,
@@ -43,6 +46,7 @@ final class OrderMapper implements ResourceMapper
                 ->all(),
             customerType: $model->customer_type,
             customerId: $model->customer_id,
+            scheduledDeliveryDate: is_string($scheduledDeliveryDate) ? Date::parse($scheduledDeliveryDate)->toDateString() : null,
         );
     }
 

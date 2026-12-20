@@ -7,6 +7,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Misaf\VendraOrder\Database\Factories\OrderFactory;
 use Misaf\VendraPermission\Models\Role;
 use Misaf\VendraProduct\Database\Factories\ProductFactory;
 use Misaf\VendraStore\Enums\StorefrontDesiredState;
@@ -95,6 +96,38 @@ it('lists, saves and removes only the signed-in customer’s products in their s
         expect(WishlistItem::query()->whereKey($saved)->exists())->toBeFalse()
             ->and(WishlistItem::query()->whereKey($otherItem->id)->exists())->toBeTrue();
     });
+});
+
+it('lets a storefront session read only its own orders in the current tenant', function (): void {
+    $store = storefrontCustomerSessionStore('first.example.test');
+    $other = storefrontCustomerSessionStore('second.example.test');
+    $foreign = $other->execute(fn () => OrderFactory::new()->forCustomer(User::factory()->create())->createOne());
+    [$owned, $hidden, $credential] = $store->execute(function (): array {
+        $customer = User::factory()->create(['password' => Hash::make('fixture-password')]);
+        $owned = OrderFactory::new()->forCustomer($customer)->createOne();
+        $hidden = OrderFactory::new()->forCustomer(User::factory()->create())->createOne();
+        $credential = resolve(IssueStorefrontCustomerTokenAction::class)
+            ->execute($customer->email, 'fixture-password', now()->addHour())->plainTextToken;
+
+        return [$owned, $hidden, $credential];
+    });
+    $base = 'https://api.vendra.test/api/sales';
+    $headers = ['Authorization' => 'Bearer '.$credential, 'Origin' => 'https://first.example.test', 'Accept' => 'application/ld+json'];
+
+    $this->getJson("$base/orders", $headers)
+        ->assertOk()
+        ->assertJsonPath('totalItems', 1)
+        ->assertJsonPath('member.0.id', $owned->id);
+    Auth::forgetGuards();
+    $this->getJson("$base/orders/{$owned->id}", $headers)->assertOk()->assertJsonPath('id', $owned->id);
+    Auth::forgetGuards();
+    $this->getJson("$base/orders/{$hidden->id}", $headers)->assertNotFound();
+    Auth::forgetGuards();
+    $this->getJson("$base/orders/{$foreign->id}", $headers)->assertNotFound();
+    Auth::forgetGuards();
+    $this->getJson("$base/orders", [...$headers, 'Origin' => 'https://second.example.test'])->assertUnauthorized();
+    Auth::forgetGuards();
+    $this->postJson("$base/checkout", [], $headers)->assertUnauthorized();
 });
 
 it('denies real customer credentials after expiry or a password change', function (bool $changePassword): void {

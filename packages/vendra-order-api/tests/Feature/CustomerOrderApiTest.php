@@ -8,6 +8,7 @@ use Misaf\VendraAddress\Database\Factories\AddressFactory;
 use Misaf\VendraCart\Database\Factories\CartFactory;
 use Misaf\VendraCart\Database\Factories\CartItemFactory;
 use Misaf\VendraCart\Models\Cart;
+use Misaf\VendraDelivery\Database\Factories\DeliveryFactory;
 use Misaf\VendraDelivery\Database\Factories\DeliverySlotFactory;
 use Misaf\VendraDelivery\Database\Factories\DeliveryZoneFactory;
 use Misaf\VendraDelivery\Models\Delivery;
@@ -64,6 +65,34 @@ it('denies access to an order placed by another user', function (): void {
     $this->actingAs(createTestUser())
         ->getJson("/api/sales/orders/{$order->id}", ['Accept' => 'application/ld+json'])
         ->assertNotFound();
+});
+
+it('exposes an owned order’s scheduled date without the recipient or address', function (): void {
+    $user = createTestUser();
+    $earlier = OrderFactory::new()->forCustomer($user)->createOne();
+    $order = OrderFactory::new()->forCustomer($user)->createOne();
+    DeliveryFactory::new()->for($order)->createOne([
+        'scheduled_for' => '2026-12-24',
+        'recipient_name' => 'Private recipient',
+        'latitude' => 35.7219,
+        'longitude' => 51.3347,
+    ]);
+
+    $this->actingAs($user)->getJson('/api/sales/orders', ['Accept' => 'application/ld+json'])
+        ->assertOk()
+        ->assertJsonPath('member.0.id', $order->id)
+        ->assertJsonPath('member.1.id', $earlier->id)
+        ->assertJsonMissingPath('member.0.scheduledDeliveryDate');
+
+    $this->getJson("/api/sales/orders/{$order->id}")
+        ->assertOk()
+        ->assertJsonPath('scheduledDeliveryDate', '2026-12-24')
+        ->assertJsonMissing(['recipientName' => 'Private recipient', 'latitude' => 35.7219, 'longitude' => 51.3347])
+        ->assertJsonMissingPaths(['recipientName', 'addressId', 'latitude', 'longitude']);
+
+    $this->getJson("/api/sales/orders/{$earlier->id}")
+        ->assertOk()
+        ->assertJsonMissingPath('scheduledDeliveryDate');
 });
 
 it("converts the caller's cart into an order priced from the catalog", function (): void {
