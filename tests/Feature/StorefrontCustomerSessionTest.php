@@ -8,12 +8,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Misaf\VendraPermission\Models\Role;
+use Misaf\VendraProduct\Database\Factories\ProductFactory;
 use Misaf\VendraStore\Enums\StorefrontDesiredState;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StoreDomain;
 use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraUser\Actions\UpdateUserPasswordAction;
 use Misaf\VendraUser\Models\User;
+use Misaf\VendraWishlist\Database\Factories\WishlistFactory;
+use Misaf\VendraWishlist\Database\Factories\WishlistItemFactory;
+use Misaf\VendraWishlist\Models\WishlistItem;
 
 beforeEach(function (): void {
     config()->set('vendra-tenant.central_host', 'vendra.test');
@@ -48,11 +52,49 @@ it('restores a real bearer session only in its store and denies unrelated API op
         ->assertJsonPath('email', $customer->email)
         ->assertJsonMissingPath('token');
     Auth::forgetGuards();
-    $this->getJson('https://api.vendra.test/api/customers/wishlists', $headers)->assertUnauthorized();
+    $this->getJson('https://api.vendra.test/api/customers/wishlists/1', $headers)->assertUnauthorized();
     Auth::forgetGuards();
     $this->deleteJson($session, headers: $headers)->assertNoContent();
     Auth::forgetGuards();
     $this->getJson($session, $headers)->assertUnauthorized();
+});
+
+it('lists, saves and removes only the signed-in customer’s products in their storefront', function (): void {
+    $store = storefrontCustomerSessionStore('first.example.test');
+    storefrontCustomerSessionStore('second.example.test');
+    [$product, $otherItem, $credential] = $store->execute(function (): array {
+        $product = ProductFactory::new()->createOne();
+        $customer = User::factory()->create(['password' => Hash::make('fixture-password')]);
+        $otherWishlist = WishlistFactory::new()->forOwner(User::factory()->create())->createOne();
+        $otherItem = WishlistItemFactory::new()->forWishlist($otherWishlist)->createOne();
+        $credential = resolve(IssueStorefrontCustomerTokenAction::class)
+            ->execute($customer->email, 'fixture-password', now()->addHour())->plainTextToken;
+
+        return [$product, $otherItem, $credential];
+    });
+    $base = 'https://api.vendra.test/api/customers';
+    $headers = ['Authorization' => 'Bearer '.$credential, 'Origin' => 'https://first.example.test'];
+
+    $this->getJson("$base/wishlists", [...$headers, 'Origin' => 'https://second.example.test'])->assertUnauthorized();
+    Auth::forgetGuards();
+    $saved = $this->postJson("$base/saved-items", ['sellableType' => 'product', 'sellableId' => $product->id], $headers)
+        ->assertOk()
+        ->assertJsonPath('items.0.sellableId', $product->id)
+        ->json('items.0.id');
+    Auth::forgetGuards();
+    $this->getJson("$base/wishlists", [...$headers, 'Accept' => 'application/ld+json'])
+        ->assertOk()
+        ->assertJsonPath('totalItems', 1)
+        ->assertJsonPath('member.0.items.0.id', $saved);
+    Auth::forgetGuards();
+    $this->deleteJson("$base/saved-items/{$otherItem->id}", headers: $headers)->assertNotFound();
+    Auth::forgetGuards();
+    $this->deleteJson("$base/saved-items/$saved", headers: $headers)->assertNoContent();
+
+    $store->execute(function () use ($saved, $otherItem): void {
+        expect(WishlistItem::query()->whereKey($saved)->exists())->toBeFalse()
+            ->and(WishlistItem::query()->whereKey($otherItem->id)->exists())->toBeTrue();
+    });
 });
 
 it('denies real customer credentials after expiry or a password change', function (bool $changePassword): void {
