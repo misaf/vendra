@@ -107,6 +107,8 @@ final class AppServiceProvider extends ServiceProvider
                 '_api_/api/customers/wishlists_get_collection',
                 '_api_/api/customers/saved-items_post',
                 '_api_/api/customers/saved-items/{id}_delete',
+                '_api_/api/sales/orders_get_collection',
+                '_api_/api/sales/orders/{id}_get',
             )
                 || $token->expires_at === null
                 || ! $token->can(User::STOREFRONT_SESSION_ABILITY)

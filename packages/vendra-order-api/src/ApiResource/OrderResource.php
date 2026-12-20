@@ -50,6 +50,7 @@ use Misaf\VendraOrderApi\State\OrderMapper;
 )]
 #[GetCollection(
     uriTemplate: '/sales/orders',
+    order: ['id' => 'DESC'],
     policy: 'viewAny',
     middleware: 'auth:sanctum',
 )]
@@ -73,6 +74,7 @@ final readonly class OrderResource
         public array $lines,
         private ?string $customerType,
         private ?int $customerId,
+        public ?string $scheduledDeliveryDate = null,
     ) {}
 
     #[ApiProperty(readable: false, writable: false)]
