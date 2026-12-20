@@ -135,7 +135,7 @@ it('rotates the remember token when an administrator changes the password', func
 });
 
 it('revokes storefront credentials for the customer whose email an administrator changes', function (): void {
-    $customer = User::factory()->create(['email' => 'previous@gmail.com']);
+    $customer = User::factory()->create(['username' => 'shopper', 'email' => 'previous@gmail.com']);
     $otherCustomer = User::factory()->create();
     $storefrontToken = $customer->createToken(User::STOREFRONT_SESSION_TOKEN, [User::STOREFRONT_SESSION_ABILITY], now()->addHour())->accessToken;
     $otherStorefrontToken = $otherCustomer->createToken(User::STOREFRONT_SESSION_TOKEN, [User::STOREFRONT_SESSION_ABILITY], now()->addHour())->accessToken;
@@ -156,7 +156,7 @@ it('revokes storefront credentials for the customer whose email an administrator
 });
 
 it('keeps storefront credentials when the submitted email normalizes to the current address', function (): void {
-    $customer = User::factory()->create(['email' => 'shopper@gmail.com']);
+    $customer = User::factory()->create(['username' => 'shopper', 'email' => 'shopper@gmail.com']);
     $storefrontToken = $customer->createToken(User::STOREFRONT_SESSION_TOKEN, [User::STOREFRONT_SESSION_ABILITY], now()->addHour())->accessToken;
 
     livewire(EditUser::class, ['record' => $customer->getKey()])

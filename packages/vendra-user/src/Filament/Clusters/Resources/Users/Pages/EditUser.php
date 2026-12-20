@@ -105,7 +105,8 @@ final class EditUser extends EditRecord
                     $record->email,
                     $record->email_verified_at ?? false,
                 );
-                $record->fill(Arr::except($attributes, ['email', 'email_verified_at']));
+                unset($attributes['email'], $attributes['email_verified_at']);
+                $record->fill($attributes);
             }
 
             if ($record->isDirty()) {
