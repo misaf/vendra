@@ -1,0 +1,61 @@
+name: Publish Wishlist staging image
+on:
+  push:
+    branches:
+      - codex/publish-staging-649-fafd1752
+permissions:
+  contents: read
+  packages: write
+env:
+  IMAGE: ghcr.io/misaf/vendra
+  TAG: staging-wishlist-fafd1752
+  SOURCE: fafd175233e6ad18d0cdd597d86be2aa7157f411
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fafd175233e6ad18d0cdd597d86be2aa7157f411
+          persist-credentials: false
+      - name: Build and verify the merged image
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          test "$(uname -m)" = "$(case "$ARCH" in amd64) echo x86_64;; arm64) echo aarch64;; esac)"
+          ref="$IMAGE:$TAG-$ARCH"
+          docker build --platform "linux/$ARCH" --file docker/Dockerfile --target app --label "org.opencontainers.image.source=https://github.com/misaf/vendra" --label "org.opencontainers.image.revision=$SOURCE" --tag "$ref" .
+          bash docker/smoke-test.sh "$ref" "linux/$ARCH"
+      - name: Publish the tested architecture
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$TAG-$ARCH"
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Publish the staging image index
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$IMAGE:$TAG" "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
+          docker buildx imagetools inspect "$IMAGE:$TAG"
+          docker buildx imagetools inspect --raw "$IMAGE:$TAG" | jq -e '[.manifests[] | select(.platform.os=="linux") | .platform.architecture] | sort == ["amd64","arm64"]'
