@@ -136,6 +136,8 @@ it('replays a checkout after the first response is lost', function (): void {
     $this->actingAs($user)->postJson('/api/sales/checkout', $payload, $headers);
 
     $order = Order::query()->sole();
+    $canonicalPayload = json_encode($payload, JSON_THROW_ON_ERROR);
+    expect(DB::table('checkout_requests')->value('payload_hash'))->toBe(hash('sha256', $canonicalPayload));
 
     $this->postJson('/api/sales/checkout', array_reverse($payload, true), $headers)
         ->assertCreated()

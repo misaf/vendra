@@ -1,6 +1,6 @@
 ---
 name: vendra-order-api-development
-description: "Create, modify, review, or test the Vendra Order API module in packages/vendra-order-api. Use for OrderResource, OrderLine, CheckoutResource, PlaceOrderProcessor, OrderMapper, OrderLinksHandler, CustomerOrderPolicy, the /sales/orders and /sales/checkout endpoints, order MCP tools, checkout validation rules, or API serialization of orders."
+description: "Create, modify, review, or test the Vendra Order API module in packages/vendra-order-api. Use for OrderResource, OrderLine, CheckoutResource, PlaceOrderProcessor, CheckoutAction, OrderMapper, OrderLinksHandler, CustomerOrderPolicy, the /sales/orders and /sales/checkout endpoints, order MCP tools, checkout validation rules, or API serialization of orders."
 ---
 
 # Vendra Order API
@@ -30,8 +30,8 @@ Treat `packages/vendra-order-api` as the HTTP and MCP surface of `misaf/vendra-o
 - Serialize amounts as integers in minor units alongside the order's `currencyCode`.
 - Serialize the order status as its state morph name, not a class name.
 - Serialize each line's localized `name` snapshot; never re-read the current catalog name for a placed order.
-- Resolve prices, names, and stock inside `PlaceOrderProcessor`; the request carries no money.
-- Throw `ValidationException` for an unknown cart, an empty cart, an unsupported sellable type, a missing price, insufficient stock, or an unavailable gateway.
+- Resolve prices, names, and stock through `CheckoutAction`. Keep `PlaceOrderProcessor` responsible for authenticated input, validation responses, and serialization.
+- Return field validation errors for an unknown cart, an empty cart, an unsupported sellable type, a missing price, insufficient stock, or an unavailable gateway.
 - Delegate the write itself to `PlaceOrderAction` so the whole conversion stays in one transaction.
 - Keep any checkout request claim and its order link in that same transaction. Replay a matching committed key before cart validation and return HTTP 409 for conflicting payloads.
 - Use final classes, readonly DTOs, explicit types, PHPDoc generics, and `declare(strict_types=1)`.
