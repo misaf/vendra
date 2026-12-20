@@ -205,6 +205,8 @@ it('ships every package-owned application migration as a package migration stub'
         'update_mysql_pulse_key_hashes.php',
         // The Laravel host owns the durable sessions used by its storefront API.
         'create_storefront_customer_sessions_table.php',
+        // The storefront API owns the association between a customer and their storefront cart.
+        'add_storefront_customer_id_to_carts_table.php',
     ];
 
     $packageMigrations = collect(glob(base_path('packages/*/database/migrations/*.stub')) ?: [])

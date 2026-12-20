@@ -104,6 +104,10 @@ final class AppServiceProvider extends ServiceProvider
             if (! $request->routeIs(
                 'storefront.customer-session.show',
                 'storefront.customer-session.destroy',
+                'storefront.ordering.show',
+                'storefront.ordering.update',
+                'storefront.ordering.review',
+                'storefront.ordering.place',
                 '_api_/api/customers/wishlists_get_collection',
                 '_api_/api/customers/saved-items_post',
                 '_api_/api/customers/saved-items/{id}_delete',

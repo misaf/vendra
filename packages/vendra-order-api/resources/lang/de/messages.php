@@ -13,5 +13,6 @@ return [
     'idempotency_key_invalid' => 'Senden Sie einen Idempotenzschlüssel mit 1 bis 255 druckbaren ASCII-Zeichen ohne Leerzeichen oder Kommas.',
     'out_of_stock' => 'Für Produkt [:product] ist nicht genügend Bestand vorhanden.',
     'price_missing' => 'Produkt [:product] hat keinen Preis in der gewünschten Währung.',
+    'review_changed' => 'Die Preisübersicht ist abgelaufen oder die Bestellung hat sich geändert. Prüfen Sie die aktuellen Preise.',
     'sellable_unsupported' => 'Artikel vom Typ [:type] können nicht bestellt werden.',
 ];

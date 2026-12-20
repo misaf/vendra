@@ -6,6 +6,7 @@ use App\Http\Controllers\CollectStorefrontAnalyticsController;
 use App\Http\Controllers\IssueStorefrontCustomerSessionController;
 use App\Http\Controllers\StoredStorefrontCustomerSessionController;
 use App\Http\Controllers\StorefrontCustomerSessionController;
+use App\Http\Controllers\StorefrontOrderingController;
 use App\Http\Middleware\AuthenticateStorefrontBackend;
 use App\Http\Middleware\ResolveApiTenant;
 use Illuminate\Support\Facades\Route;
@@ -29,4 +30,14 @@ Route::middleware([ResolveApiTenant::class, 'auth:sanctum', 'throttle:60,1'])
     ->group(function (): void {
         Route::get('/customers/session', 'show')->name('show');
         Route::delete('/customers/session', 'destroy')->name('destroy');
+    });
+
+Route::middleware([ResolveApiTenant::class.':storefront-backend', 'auth:sanctum', 'throttle:60,1'])
+    ->controller(StorefrontOrderingController::class)
+    ->name('storefront.ordering.')
+    ->group(function (): void {
+        Route::get('/storefront/bag', 'show')->name('show');
+        Route::put('/storefront/bag', 'update')->name('update');
+        Route::post('/storefront/checkout/review', 'create')->name('review');
+        Route::post('/storefront/checkout', 'store')->middleware('throttle:20,1')->name('place');
     });
