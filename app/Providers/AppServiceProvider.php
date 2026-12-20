@@ -101,7 +101,13 @@ final class AppServiceProvider extends ServiceProvider
             $request = request();
             $customer = $token->tokenable;
 
-            if (! $request->routeIs('storefront.customer-session.show', 'storefront.customer-session.destroy')
+            if (! $request->routeIs(
+                'storefront.customer-session.show',
+                'storefront.customer-session.destroy',
+                '_api_/api/customers/wishlists_get_collection',
+                '_api_/api/customers/saved-items_post',
+                '_api_/api/customers/saved-items/{id}_delete',
+            )
                 || $token->expires_at === null
                 || ! $token->can(User::STOREFRONT_SESSION_ABILITY)
                 || ! $customer instanceof User
