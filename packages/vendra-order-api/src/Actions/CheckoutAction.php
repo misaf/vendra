@@ -21,6 +21,7 @@ use Misaf\VendraOrder\Actions\PlaceOrderAction;
 use Misaf\VendraOrder\Data\OrderLineDraft;
 use Misaf\VendraOrder\Models\Order;
 use Misaf\VendraOrderApi\Data\CheckoutInput;
+use Misaf\VendraOrderApi\Data\CheckoutReview;
 use Misaf\VendraOrderApi\Exceptions\CheckoutConflict;
 use Misaf\VendraOrderApi\Exceptions\CheckoutRefused;
 use Misaf\VendraProduct\Actions\DeductProductStockAction;
@@ -52,13 +53,16 @@ final readonly class CheckoutAction
         private TenantResolver $tenantResolver,
     ) {}
 
-    public function execute(CheckoutInput $data, Model $user, ?string $idempotencyKey): Order
+    public function execute(CheckoutInput $data, Model $user, ?string $idempotencyKey, ?CheckoutReview $review = null): Order
     {
         $key = $idempotencyKey === null ? null : $this->checkoutKey($idempotencyKey, $user);
 
-        return DB::transaction(function () use ($data, $user, $key): Order {
+        return DB::transaction(function () use ($data, $user, $key, $review): Order {
             if ($key !== null) {
                 $payload = array_filter(get_object_vars($data), static fn (mixed $value): bool => $value !== null);
+                if ($review !== null) {
+                    $payload['review'] = $review;
+                }
                 ksort($payload);
                 $payloadHash = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
                 $requests = DB::table('checkout_requests');
@@ -98,6 +102,12 @@ final readonly class CheckoutAction
 
             $lines = $this->resolveLines($cart, $currencyCode);
 
+            $deliveryAmount = $quote instanceof DeliveryQuote ? $quote->feeAmount : 0;
+
+            if ($review !== null && ($currencyCode !== ProductPrice::defaultCurrencyCode() || ! $review->matches($lines, $deliveryAmount))) {
+                $this->reject('review', __('vendra-order-api::messages.review_changed'));
+            }
+
             $this->deductStock($lines);
 
             $order = $this->placeOrder->execute(
@@ -105,7 +115,7 @@ final readonly class CheckoutAction
                 currencyCode: $currencyCode,
                 lines: $lines,
                 customer: $user,
-                deliveryAmount: $quote instanceof DeliveryQuote ? $quote->feeAmount : 0,
+                deliveryAmount: $deliveryAmount,
                 cardMessage: $data->cardMessage,
                 transactionGateway: $this->resolveGateway($data->gateway),
                 paymentReference: $data->paymentReference,
