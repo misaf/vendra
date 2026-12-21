@@ -34,6 +34,8 @@ use Spatie\ModelStates\HasStates;
  * @property string|null $source
  * @property string|null $locale
  * @property array<string, mixed>|null $metadata
+ * @property string|null $replay_key
+ * @property string|null $replay_payload_hash
  * @property Carbon|null $answered_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
@@ -49,9 +51,11 @@ use Spatie\ModelStates\HasStates;
     'source',
     'locale',
     'metadata',
+    'replay_key',
+    'replay_payload_hash',
     'answered_at',
 ])]
-#[Hidden(['tenant_id'])]
+#[Hidden(['tenant_id', 'replay_key', 'replay_payload_hash'])]
 #[UseFactory(InquiryFactory::class)]
 final class Inquiry extends Model implements ShouldLogActivity
 {
@@ -75,6 +79,12 @@ final class Inquiry extends Model implements ShouldLogActivity
             'metadata' => 'array',
             'answered_at' => 'datetime',
         ];
+    }
+
+    /** @return list<string> */
+    public function activityLogExcept(): array
+    {
+        return ['id', 'replay_key', 'replay_payload_hash'];
     }
 
     public function markAnswered(): void

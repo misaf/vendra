@@ -33,6 +33,7 @@ final class InquiryServiceProvider extends PackageServiceProvider
             ->hasTranslations()
             ->hasMigrations([
                 'create_inquiries_table',
+                'add_replay_fields_to_inquiries_table',
             ])
             ->hasConsoleCommand(SeedCommand::class)
             ->hasInstallCommand(function (InstallCommand $command): void {
