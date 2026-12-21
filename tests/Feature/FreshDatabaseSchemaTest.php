@@ -192,8 +192,8 @@ it('keeps package migration stubs identical to application baselines', function 
     }
 });
 
-it('ships every non-framework application baseline as a package migration stub', function (): void {
-    $frameworkMigrations = [
+it('ships every package-owned application migration as a package migration stub', function (): void {
+    $hostMigrations = [
         'create_cache_table.php',
         'create_jobs_table.php',
         'create_failed_jobs_table.php',
@@ -203,6 +203,10 @@ it('ships every non-framework application baseline as a package migration stub',
         'create_features_table.php',
         'create_pulse_tables.php',
         'update_mysql_pulse_key_hashes.php',
+        // The Laravel host owns the durable sessions used by its storefront API.
+        'create_storefront_customer_sessions_table.php',
+        // The storefront API owns the association between a customer and their storefront cart.
+        'add_storefront_customer_id_to_carts_table.php',
     ];
 
     $packageMigrations = collect(glob(base_path('packages/*/database/migrations/*.stub')) ?: [])
@@ -210,7 +214,7 @@ it('ships every non-framework application baseline as a package migration stub',
 
     $unshipped = collect(glob(database_path('migrations/*.php')) ?: [])
         ->map(fn (string $migration): string => preg_replace('/^\d{4}_\d{2}_\d{2}_\d{6}_/', '', basename($migration)) ?? basename($migration))
-        ->reject(fn (string $migration): bool => in_array($migration, $frameworkMigrations, true) || $packageMigrations->contains($migration))
+        ->reject(fn (string $migration): bool => in_array($migration, $hostMigrations, true) || $packageMigrations->contains($migration))
         ->values()
         ->all();
 

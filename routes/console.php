@@ -16,3 +16,4 @@ Schedule::command('vendra-store:reconcile')->everyFiveMinutes()->withoutOverlapp
 Schedule::job(new RecordStorefrontRuntimeHealthJob)->everyMinute();
 Schedule::command('vendra-subscription:enforce')->hourly()->withoutOverlapping();
 Schedule::command('vendra-subscription:recover-payments')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('sanctum:prune-expired --hours=24')->daily()->withoutOverlapping();

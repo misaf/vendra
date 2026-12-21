@@ -31,6 +31,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 use Mcp\Server;
 use Misaf\VendraCurrency\Models\Currency;
 use Misaf\VendraReseller\Models\Reseller;
@@ -90,6 +92,39 @@ final class AppServiceProvider extends ServiceProvider
         $this->registerMcpControllerCompatibility();
         $this->configureRateLimiting();
         $this->configureAuthLogging();
+
+        Sanctum::authenticateAccessTokensUsing(static function (PersonalAccessToken $token, bool $isValid): bool {
+            if (! $isValid || $token->name !== User::STOREFRONT_SESSION_TOKEN) {
+                return $isValid;
+            }
+
+            $request = request();
+            $customer = $token->tokenable;
+
+            if (! $request->routeIs(
+                'storefront.customer-session.show',
+                'storefront.customer-session.destroy',
+                'storefront.ordering.show',
+                'storefront.ordering.update',
+                'storefront.ordering.review',
+                'storefront.ordering.place',
+                '_api_/api/customers/wishlists_get_collection',
+                '_api_/api/customers/saved-items_post',
+                '_api_/api/customers/saved-items/{id}_delete',
+                '_api_/api/sales/orders_get_collection',
+                '_api_/api/sales/orders/{id}_get',
+            )
+                || $token->expires_at === null
+                || ! $token->can(User::STOREFRONT_SESSION_ABILITY)
+                || ! $customer instanceof User
+                || ! $customer->mayUseStorefrontSession()) {
+                return false;
+            }
+
+            $request->attributes->set(PersonalAccessToken::class, $token);
+
+            return true;
+        });
     }
 
     /**

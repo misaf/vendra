@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
 use ApiPlatform\Metadata\Resource\Factory\ResourceNameCollectionFactoryInterface;
+use ApiPlatform\Metadata\Resource\ResourceNameCollection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -16,6 +17,17 @@ it('round-trips the classes Pulse dashboard cards cache', function (): void {
     expect($value)->toBeInstanceOf(Collection::class)
         ->and($value->first())->toBeInstanceOf(stdClass::class)
         ->and($value->first()->hits)->toBe(1);
+});
+
+it('round-trips the API resource names through the file cache', function (): void {
+    $resourceNames = resolve(ResourceNameCollectionFactoryInterface::class)->create();
+    $cache = Cache::store('file');
+
+    $cache->put('resource-names-probe', $resourceNames, 60);
+    $restored = $cache->pull('resource-names-probe');
+
+    expect($restored)->toBeInstanceOf(ResourceNameCollection::class)
+        ->and(iterator_to_array($restored))->toBe(iterator_to_array($resourceNames));
 });
 
 /*

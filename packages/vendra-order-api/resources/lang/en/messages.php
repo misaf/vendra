@@ -13,5 +13,6 @@ return [
     'idempotency_key_invalid' => 'Send one idempotency key with 1 to 255 printable ASCII characters, excluding spaces and commas.',
     'out_of_stock' => 'Product [:product] does not have enough stock left.',
     'price_missing' => 'Product [:product] has no price in the requested currency.',
+    'review_changed' => 'The review has expired or the order has changed. Review the current prices before ordering.',
     'sellable_unsupported' => 'Items of type [:type] cannot be ordered.',
 ];

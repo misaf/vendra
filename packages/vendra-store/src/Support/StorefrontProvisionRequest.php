@@ -8,6 +8,7 @@ use Illuminate\Support\Arr;
 use InvalidArgumentException;
 use JsonException;
 use Misaf\VendraStore\Models\StorefrontDeployment;
+use SensitiveParameter;
 
 final readonly class StorefrontProvisionRequest
 {
@@ -21,6 +22,7 @@ final readonly class StorefrontProvisionRequest
         public string $image,
         public array $configuration,
         public array $aliases = [],
+        #[SensitiveParameter] public ?string $bffSecret = null,
     ) {}
 
     /**
@@ -28,7 +30,7 @@ final readonly class StorefrontProvisionRequest
      *
      * Identity fields come from the deployment row, never the stored configuration.
      */
-    public static function for(StorefrontDeployment $deployment): self
+    public static function for(StorefrontDeployment $deployment, #[SensitiveParameter] ?string $bffSecret = null): self
     {
         $storefrontImage = $deployment->storefrontImage;
 
@@ -45,6 +47,7 @@ final readonly class StorefrontProvisionRequest
                 'siteUrl' => 'https://'.$deployment->domain,
             ],
             aliases: $deployment->aliasDomains(),
+            bffSecret: $bffSecret,
         );
     }
 
@@ -84,7 +87,9 @@ final readonly class StorefrontProvisionRequest
     public function configurationFingerprint(): string
     {
         // Also replace containers created before the public profile was sent.
-        return hash('sha256', 'public-profile-v1:'.json_encode(
+        $credentialFingerprint = $this->bffSecret === null ? '' : hash('sha256', $this->bffSecret).':';
+
+        return hash('sha256', 'public-profile-v1:'.$credentialFingerprint.json_encode(
             $this->configuration,
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         ));
