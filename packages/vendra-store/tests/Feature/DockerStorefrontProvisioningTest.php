@@ -176,6 +176,7 @@ it('passes only the Design System runtime environment and records the configurat
         return is_string($profile) && $environment === [
             'NODE_ENV=production',
             'VF_API_BASE=https://api.vendra.test',
+            'VF_JOURNAL_ENABLED=0',
             'VF_ORIGIN=https://acme.test',
             $profile,
             'NODE_EXTRA_CA_CERTS=/certs/vendra-ca.crt',

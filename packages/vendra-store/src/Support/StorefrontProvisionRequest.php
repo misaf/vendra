@@ -51,6 +51,11 @@ final readonly class StorefrontProvisionRequest
         );
     }
 
+    public function journalEnabled(): bool
+    {
+        return ($this->configuration['journalEnabled'] ?? false) === true;
+    }
+
     /**
      * Export only the fields the Design System renders, including explicitly cleared values.
      *

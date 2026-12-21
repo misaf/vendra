@@ -79,6 +79,13 @@ final class StorefrontConfigurationFields
         ];
     }
 
+    public static function journalToggle(): BooleanToggle
+    {
+        return BooleanToggle::make('storefront_journal_enabled')
+            ->label(__('vendra-store::attributes.storefront_journal_enabled'))
+            ->default(false);
+    }
+
     public static function creationToggle(bool $default = false): BooleanToggle
     {
         return BooleanToggle::make('create_storefront')

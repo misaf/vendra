@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'storefront_journal_enabled' => 'فعال‌سازی مجله',
     'storefront_configuration' => 'فروشگاه گل‌فروشی',
     'storefront_contact' => 'تماس',
     'storefront_location_and_social' => 'مکان و شبکه‌های اجتماعی',

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'storefront_journal_enabled' => 'Enable Journal',
     'storefront_configuration' => 'Florist storefront',
     'storefront_contact' => 'Contact',
     'storefront_location_and_social' => 'Location and social',
