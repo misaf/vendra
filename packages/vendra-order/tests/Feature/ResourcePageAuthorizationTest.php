@@ -34,6 +34,18 @@ it('renders the view order page under strict authorization', function (): void {
         ->assertOk();
 });
 
+it('shows the customer email on the view order page when the customer has no username', function (): void {
+    $customer = createTestUser([
+        'username' => null,
+        'email' => 'email-only-customer@example.test',
+    ]);
+    $order = OrderFactory::new()->forCustomer($customer)->createOne();
+
+    livewire(ViewOrder::class, ['record' => $order->getKey()])
+        ->assertOk()
+        ->assertSee('email-only-customer@example.test');
+});
+
 it('globally searches order references with customer context inside the current tenant', function (): void {
     $tenant = currentTestTenant();
     $customer = createTestUser([

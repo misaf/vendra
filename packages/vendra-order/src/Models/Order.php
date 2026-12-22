@@ -218,6 +218,10 @@ final class Order extends Model implements ShouldLogActivity
                 }
 
                 foreach (['username', 'name', 'email'] as $attribute) {
+                    if (! $customer->hasAttribute($attribute)) {
+                        continue;
+                    }
+
                     $value = $customer->getAttribute($attribute);
 
                     if (is_string($value) && $value !== '') {
