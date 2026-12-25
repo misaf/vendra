@@ -21,6 +21,7 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Property\PropertyNameCollection;
 use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\Metadata\Resource\ResourceMetadataCollection;
+use ApiPlatform\Metadata\Resource\ResourceNameCollection;
 use ApiPlatform\OpenApi\Model\Operation as OpenApiOperation;
 use ApiPlatform\OpenApi\Model\Parameter as OpenApiParameter;
 use Carbon\CarbonImmutable;
@@ -138,7 +139,8 @@ return [
         Collection::class,
         CarbonImmutable::class,
 
-        // API Platform resource and property metadata.
+        // API Platform resource, property, and JSON Schema metadata.
+        ArrayObject::class,
         ApiProperty::class,
         ApiResource::class,
         Delete::class,
@@ -160,6 +162,7 @@ return [
         QueryParameter::class,
         HeaderParameter::class,
         ResourceMetadataCollection::class,
+        ResourceNameCollection::class,
 
         // Eloquent state options on each resource.
         EloquentResourceOptions::class,
