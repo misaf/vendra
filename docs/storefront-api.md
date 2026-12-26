@@ -9,6 +9,9 @@ public API follows the Filament admin structure, for example
 
 ## Storefront settings
 
+See [storefront configuration and capability decisions](storefront-configuration.md)
+for ownership, multilingual opt-in, compatibility and provider contract guidance.
+
 `GET /api/storefront/settings` exposes the active tenant's public trust
 seals. Each entry contains its kind, exact verification URL, and image URL.
 Store administrators manage the entries on the Storefront settings page.
