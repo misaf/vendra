@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use Misaf\VendraSupport\Contracts\TenantResolver;
 use Misaf\VendraUser\Actions\CreateUserAction;
 use Misaf\VendraUser\Filament\Clusters\Resources\Users\Pages\CreateUser;
 use Misaf\VendraUser\Filament\Clusters\Resources\Users\Pages\EditUser;
@@ -118,6 +119,33 @@ it('creates the user in the panel tenant with a hashed password', function (): v
     expect($user->tenant_id)->toBe($this->tenant->getKey())
         ->and(Hash::check('secret-password', $user->password))->toBeTrue()
         ->and($user->email_verified_at)->toBeNull();
+});
+
+it('creates a verified customer in the domain-resolved tenant without Filament tenancy', function (): void {
+    $otherTenant = createTestTenant();
+    $email = 'domain-customer@example.test';
+
+    Filament::getCurrentPanel()?->tenant(null);
+    Filament::setTenant(null, isQuiet: true);
+
+    livewire(CreateUser::class)
+        ->fillForm([
+            'username' => 'domain-user',
+            'email' => $email,
+            'password' => 'secret-password',
+            'email_verified_at' => '2025-01-02 12:30:00',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $user = User::query()->where('email', $email)->sole();
+
+    expect($user->tenant_id)->toBe($this->tenant->getKey())
+        ->and($user->email_verified_at?->toDateTimeString())->toBe('2025-01-02 12:30:00')
+        ->and($user->roles)->toBeEmpty()
+        ->and(Hash::check('secret-password', $user->password))->toBeTrue()
+        ->and(User::query()->tenantless()->where('email', $email)->exists())->toBeFalse()
+        ->and(resolve(TenantResolver::class)->execute($otherTenant, fn (): bool => User::query()->where('email', $email)->exists()))->toBeFalse();
 });
 
 it('rotates the remember token when an administrator changes the password', function (): void {
