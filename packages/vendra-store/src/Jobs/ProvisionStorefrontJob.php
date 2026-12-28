@@ -10,7 +10,9 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Timeout;
 use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Queue\Attributes\UniqueFor;
+use Illuminate\Support\Facades\DB;
 use Misaf\VendraStore\Actions\DeployStoreStorefrontAction;
+use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StorefrontDeployment;
 use Spatie\Multitenancy\Jobs\NotTenantAware;
 use Throwable;
@@ -36,6 +38,21 @@ final class ProvisionStorefrontJob implements NotTenantAware, ShouldBeUnique, Sh
         public readonly bool $force = false,
     ) {
         $this->onQueue(self::QUEUE);
+    }
+
+    public static function dispatchAfterCommit(int $deploymentId, bool $force = false): void
+    {
+        DB::afterCommit(function () use ($deploymentId, $force): void {
+            // The central worker must release the same unique lock that dispatch acquires.
+            $tenant = Store::current();
+            Store::forgetCurrent();
+
+            try {
+                dispatch(new self($deploymentId, $force))->beforeCommit();
+            } finally {
+                $tenant?->makeCurrent();
+            }
+        });
     }
 
     public function handle(DeployStoreStorefrontAction $deploy): void

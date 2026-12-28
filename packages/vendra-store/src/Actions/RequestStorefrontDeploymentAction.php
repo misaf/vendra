@@ -59,7 +59,7 @@ final readonly class RequestStorefrontDeploymentAction
             ]);
 
             if ($this->runtime->isConfigured()) {
-                dispatch(new ProvisionStorefrontJob($deployment->id))->afterCommit();
+                ProvisionStorefrontJob::dispatchAfterCommit($deployment->id);
             }
 
             return $deployment;

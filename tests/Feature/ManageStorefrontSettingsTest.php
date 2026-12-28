@@ -18,6 +18,8 @@ use Misaf\VendraLanguage\Models\Language;
 use Misaf\VendraPermission\Actions\CreateRoleAction;
 use Misaf\VendraStore\Actions\RequestStorefrontDeploymentAction;
 use Misaf\VendraStore\Actions\UpdateStorefrontConfigurationAction;
+use Misaf\VendraStore\Enums\StorefrontDeploymentStatus;
+use Misaf\VendraStore\Enums\StorefrontDesiredState;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StorefrontDeployment;
@@ -310,6 +312,91 @@ it('changes storefront participation while retaining translations and tenant iso
         ->and($configuration['name']['fa'])->toBe('گل‌فروشی اکمی')
         ->and($other->fresh()->configuration)->toBe($otherConfiguration);
     Queue::assertPushed(ProvisionStorefrontJob::class, fn (ProvisionStorefrontJob $job): bool => $job->deploymentId === $deployment->id && $job->force);
+});
+
+it('publishes consecutive locale changes through the central storefront worker', function (): void {
+    Config::set('cache.default', 'database');
+    app()->forgetInstance('cache.store');
+    Config::set('queue.default', 'database');
+    Config::set('container.drivers.docker.host', 'http://provisioner:8080');
+    $runtime = fakeDockerEngine();
+    $store = Store::factory()->active()->create();
+    $deployment = StorefrontDeployment::factory()->for($store)->create(['status' => StorefrontDeploymentStatus::Ready]);
+    $other = StorefrontDeployment::factory()->create();
+    $otherConfiguration = $other->configuration;
+    $store->makeCurrent();
+    Language::factory()->active()->create(['locale' => 'en']);
+    Language::factory()->active()->create(['locale' => 'fa']);
+    $queue = Queue::connection('database');
+    $action = resolve(UpdateStorefrontConfigurationAction::class);
+
+    foreach ([
+        ['defaultLocale' => 'en', 'enabledLocales' => ['en'], 'multilingual' => false],
+        ['defaultLocale' => 'fa', 'enabledLocales' => ['fa'], 'multilingual' => false],
+        ['defaultLocale' => 'en', 'enabledLocales' => ['en', 'fa'], 'multilingual' => true],
+    ] as $policy) {
+        $action->execute($deployment, [
+            'storefront_default_locale' => $policy['defaultLocale'],
+            'storefront_enabled_locales' => $policy['enabledLocales'],
+            'storefront_multilingual' => $policy['multilingual'],
+        ]);
+
+        expect(Store::current()?->id)->toBe($store->id)
+            ->and($queue->size(ProvisionStorefrontJob::QUEUE))->toBe(1);
+
+        Store::forgetCurrent();
+        ProvisionStorefrontJob::dispatchAfterCommit($deployment->id, force: true);
+        expect($queue->size(ProvisionStorefrontJob::QUEUE))->toBe(1);
+        $job = $queue->pop(ProvisionStorefrontJob::QUEUE);
+        expect($job)->not->toBeNull();
+        $job->fire();
+
+        $environment = collect($runtime->requests)
+            ->filter(fn (Request $request): bool => str_ends_with($request->path, '/containers/create'))
+            ->last()?->body['Env'] ?? [];
+        expect($environment)->toContain('VF_TENANT_LOCALE_SETTINGS='.json_encode(['default' => $policy], JSON_THROW_ON_ERROR))
+            ->and($deployment->refresh()->status)->toBe(StorefrontDeploymentStatus::Ready)
+            ->and($queue->size(ProvisionStorefrontJob::QUEUE))->toBe(0)
+            ->and($other->refresh()->configuration)->toBe($otherConfiguration);
+
+        $store->makeCurrent();
+    }
+});
+
+it('does not queue locale work before commit or after a rollback, unchanged save or stopped deployment', function (): void {
+    Config::set('cache.default', 'database');
+    app()->forgetInstance('cache.store');
+    Config::set('queue.default', 'database');
+    Config::set('container.drivers.docker.host', 'http://provisioner:8080');
+    $store = Store::factory()->active()->create();
+    $policy = ['defaultLocale' => 'en', 'enabledLocales' => ['en'], 'multilingual' => false];
+    $deployment = StorefrontDeployment::factory()->for($store)->create(['status' => StorefrontDeploymentStatus::Ready]);
+    $deployment->update(['configuration' => [...$deployment->configuration, 'localization' => $policy]]);
+    $store->makeCurrent();
+    Language::factory()->active()->create(['locale' => 'en']);
+    Language::factory()->active()->create(['locale' => 'fa']);
+    $queue = Queue::connection('database');
+    $action = resolve(UpdateStorefrontConfigurationAction::class);
+
+    DB::beginTransaction();
+    $action->execute($deployment, ['storefront_default_locale' => 'fa']);
+    expect($queue->size(ProvisionStorefrontJob::QUEUE))->toBe(0);
+    DB::rollBack();
+
+    expect($deployment->refresh()->configuration['localization'])->toBe($policy)
+        ->and($queue->size(ProvisionStorefrontJob::QUEUE))->toBe(0);
+
+    $action->execute($deployment, ['storefront_default_locale' => 'en']);
+    expect($queue->size(ProvisionStorefrontJob::QUEUE))->toBe(0);
+
+    $deployment->markDesiredState(StorefrontDesiredState::Stopped);
+    $action->execute($deployment, ['storefront_default_locale' => 'fa']);
+    expect($queue->size(ProvisionStorefrontJob::QUEUE))->toBe(0)
+        ->and($deployment->refresh()->configuration['localization']['defaultLocale'])->toBe('fa');
+
+    $deployment->markDesiredState(StorefrontDesiredState::Running);
+    $action->execute($deployment, ['storefront_default_locale' => 'en']);
+    expect($queue->size(ProvisionStorefrontJob::QUEUE))->toBe(1);
 });
 
 it('rejects invalid locale policy changes before modifying a deployment', function (array $form): void {

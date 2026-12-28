@@ -45,7 +45,7 @@ final readonly class UpdateStorefrontConfigurationAction
             $deployment->update(['configuration' => $configuration]);
 
             if ($deployment->desired_state->expectsRunning() && $deployment->storeMayServe() && $this->runtime->isConfigured()) {
-                dispatch(new ProvisionStorefrontJob($deployment->id, force: true))->afterCommit();
+                ProvisionStorefrontJob::dispatchAfterCommit($deployment->id, force: true);
             }
         });
     }

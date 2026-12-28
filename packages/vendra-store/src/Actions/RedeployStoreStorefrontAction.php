@@ -26,7 +26,7 @@ final class RedeployStoreStorefrontAction
 
             $deployment->markDesiredState(StorefrontDesiredState::Running);
 
-            dispatch(new ProvisionStorefrontJob($deployment->id, force: true))->afterCommit();
+            ProvisionStorefrontJob::dispatchAfterCommit($deployment->id, force: true);
         });
     }
 }
