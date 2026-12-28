@@ -11,6 +11,7 @@ use App\ApiState\RedeemCartHandoffProcessor;
 use App\ApiState\StorefrontSettingsProvider;
 use App\Notifications\Auth\ResetPasswordNotification;
 use App\Notifications\Auth\VerifyEmailNotification;
+use App\Support\StorefrontCommerceOperations;
 use App\Support\StorefrontLanguageInventory;
 use Filament\Auth\Notifications\ResetPassword;
 use Filament\Auth\Notifications\VerifyEmail;
@@ -41,6 +42,7 @@ use Misaf\VendraLanguage\Models\Language;
 use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraReseller\Support\TransactionSubscriptionCharger;
 use Misaf\VendraStore\Actions\UpdateStorefrontConfigurationAction;
+use Misaf\VendraStore\Contracts\StorefrontCommerceOperations as StorefrontCommerceOperationsContract;
 use Misaf\VendraStore\Contracts\StorefrontLanguageInventory as StorefrontLanguageInventoryContract;
 use Misaf\VendraStore\Contracts\StorefrontProvisioner;
 use Misaf\VendraStore\Models\Store;
@@ -73,6 +75,7 @@ final class AppServiceProvider extends ServiceProvider
 
         $this->registerStorefrontProvisioning();
         $this->app->bind(StorefrontLanguageInventoryContract::class, StorefrontLanguageInventory::class);
+        $this->app->bind(StorefrontCommerceOperationsContract::class, StorefrontCommerceOperations::class);
         $this->app->tag([IssueCartHandoffProcessor::class, RedeemCartHandoffProcessor::class], ProcessorInterface::class);
     }
 

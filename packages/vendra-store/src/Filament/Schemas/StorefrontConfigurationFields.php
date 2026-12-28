@@ -131,6 +131,15 @@ final class StorefrontConfigurationFields
             ->default(false);
     }
 
+    /** @return list<BooleanToggle> */
+    public static function commerceToggles(): array
+    {
+        return array_map(fn (string $field): BooleanToggle => BooleanToggle::make($field)
+            ->label(__('vendra-store::attributes.'.$field))
+            ->helperText(__('vendra-store::attributes.storefront_commerce_hint'))
+            ->default(false), array_keys(StorefrontConfigurationMap::COMMERCE_FIELDS));
+    }
+
     public static function creationToggle(bool $default = false): BooleanToggle
     {
         return BooleanToggle::make('create_storefront')
