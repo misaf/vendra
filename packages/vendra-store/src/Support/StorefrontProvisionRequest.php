@@ -7,6 +7,7 @@ namespace Misaf\VendraStore\Support;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
 use JsonException;
+use Misaf\VendraStore\Contracts\StorefrontCommerceOperations;
 use Misaf\VendraStore\Models\StorefrontDeployment;
 use SensitiveParameter;
 
@@ -15,6 +16,7 @@ final readonly class StorefrontProvisionRequest
     /**
      * @param  array<string, mixed>  $configuration  the saved storefront configuration
      * @param  list<string>  $aliases  the other domains the storefront also answers on
+     * @param  list<string>  $commerceOperations
      */
     public function __construct(
         public string $slug,
@@ -23,6 +25,7 @@ final readonly class StorefrontProvisionRequest
         public array $configuration,
         public array $aliases = [],
         #[SensitiveParameter] public ?string $bffSecret = null,
+        public array $commerceOperations = [],
     ) {}
 
     /**
@@ -36,6 +39,8 @@ final readonly class StorefrontProvisionRequest
 
         throw_if($storefrontImage === null, InvalidArgumentException::class, 'Select a storefront image before deploying this storefront.');
 
+        $apiUrl = resolve(StorefrontSettings::class)->resolvedApiUrl();
+
         return new self(
             slug: $deployment->slug,
             domain: $deployment->domain,
@@ -48,6 +53,11 @@ final readonly class StorefrontProvisionRequest
             ],
             aliases: $deployment->aliasDomains(),
             bffSecret: $bffSecret,
+            commerceOperations: app()->bound(StorefrontCommerceOperations::class)
+                && filter_var($apiUrl, FILTER_VALIDATE_URL) !== false
+                && parse_url($apiUrl, PHP_URL_SCHEME) === 'https'
+                ? resolve(StorefrontCommerceOperations::class)->available()
+                : [],
         );
     }
 
@@ -62,6 +72,23 @@ final readonly class StorefrontProvisionRequest
     public function journalEnabled(): bool
     {
         return ($this->configuration['journalEnabled'] ?? false) === true;
+    }
+
+    /** @return array<string, string> */
+    public function commerceEnvironment(): array
+    {
+        $environment = [];
+        foreach ([
+            'orderingEnabled' => 'VF_ORDERING_ENABLED',
+            'orderHistoryEnabled' => 'VF_ORDER_HISTORY_ENABLED',
+            'wishlistEnabled' => 'VF_WISHLIST_ENABLED',
+        ] as $key => $variable) {
+            $environment[$variable] = filled($this->bffSecret)
+                && ($this->configuration[$key] ?? false) === true
+                && in_array($key, $this->commerceOperations, true) ? '1' : '0';
+        }
+
+        return $environment;
     }
 
     /**
@@ -101,7 +128,11 @@ final readonly class StorefrontProvisionRequest
         // Also replace containers created before the public profile was sent.
         $credentialFingerprint = $this->bffSecret === null ? '' : hash('sha256', $this->bffSecret).':';
 
-        return hash('sha256', 'public-profile-v1:'.$credentialFingerprint.json_encode(
+        // Keep existing default-off snapshots compatible while detecting changes in effective availability.
+        $enabledCommerce = array_keys(array_filter($this->commerceEnvironment(), fn (string $value): bool => $value === '1'));
+        $commerceFingerprint = $enabledCommerce === [] ? '' : implode(',', $enabledCommerce).':';
+
+        return hash('sha256', 'public-profile-v1:'.$credentialFingerprint.$commerceFingerprint.json_encode(
             $this->configuration,
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         ));

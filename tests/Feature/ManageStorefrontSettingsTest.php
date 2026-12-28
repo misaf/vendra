@@ -295,6 +295,9 @@ it('changes storefront participation while retaining translations and tenant iso
         'storefront_default_locale' => 'en',
         'storefront_enabled_locales' => ['en', 'fa'],
         'storefront_multilingual' => true,
+        'storefront_ordering_enabled' => true,
+        'storefront_order_history_enabled' => false,
+        'storefront_wishlist_enabled' => true,
     ]);
     $other = StorefrontDeployment::factory()->create();
     $otherConfiguration = $other->configuration;
@@ -310,6 +313,7 @@ it('changes storefront participation while retaining translations and tenant iso
     expect($configuration['localization'])->toBe(['defaultLocale' => 'fa', 'enabledLocales' => ['fa'], 'multilingual' => false])
         ->and($configuration['name']['en'])->toBe('Acme Flowers')
         ->and($configuration['name']['fa'])->toBe('گل‌فروشی اکمی')
+        ->and($configuration)->toMatchArray(['orderingEnabled' => true, 'orderHistoryEnabled' => false, 'wishlistEnabled' => true])
         ->and($other->fresh()->configuration)->toBe($otherConfiguration);
     Queue::assertPushed(ProvisionStorefrontJob::class, fn (ProvisionStorefrontJob $job): bool => $job->deploymentId === $deployment->id && $job->force);
 });

@@ -34,6 +34,30 @@ final class StorefrontConfigurationMap
         'storefront_instagram_username' => 'social.instagramUsername',
     ];
 
+    /** @var array<string, string> */
+    public const array COMMERCE_FIELDS = [
+        'storefront_ordering_enabled' => 'orderingEnabled',
+        'storefront_order_history_enabled' => 'orderHistoryEnabled',
+        'storefront_wishlist_enabled' => 'wishlistEnabled',
+    ];
+
+    /**
+     * @param  array<string, mixed>  $form
+     * @return array<string, bool>
+     */
+    public static function commerceIntent(array $form, bool $includeDefaults = false): array
+    {
+        $intent = [];
+
+        foreach (self::COMMERCE_FIELDS as $field => $key) {
+            if ($includeDefaults || array_key_exists($field, $form)) {
+                $intent[$key] = ($form[$field] ?? false) === true;
+            }
+        }
+
+        return $intent;
+    }
+
     /**
      * The store names its storefront through the admin's per-locale `storefront_name` instead,
      * and its price currency follows the store's default currency.
@@ -91,7 +115,7 @@ final class StorefrontConfigurationMap
      */
     public static function toConfiguration(array $form): array
     {
-        $configuration = ['journalEnabled' => ($form['storefront_journal_enabled'] ?? false) === true];
+        $configuration = ['journalEnabled' => ($form['storefront_journal_enabled'] ?? false) === true, ...self::commerceIntent($form, includeDefaults: true)];
 
         foreach (self::FIELDS as $field => $path) {
             Arr::set($configuration, $path, self::value($form, $field));

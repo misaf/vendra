@@ -96,7 +96,7 @@ function reconcile(StorefrontDeployment $deployment): StorefrontReconciliationOu
 
 describe('a storefront meant to be running', function (): void {
     it('replaces an opted-in storefront and reuses its encrypted credential across redeployments', function (): void {
-        $deployment = reconcilable();
+        $deployment = reconcilable(['configuration' => [...reconcilableConfiguration(), 'orderingEnabled' => true, 'orderHistoryEnabled' => true, 'wishlistEnabled' => true]]);
         Config::set('vendra-store.storefront.managed_bff_store_ids', (string) $deployment->store_id);
         Config::set('vendra-store.storefront.api_url', 'https://api.vendra.test');
         fakeExistingStorefront(configurationFingerprint: StorefrontProvisionRequest::for($deployment)->configurationFingerprint());
@@ -112,6 +112,9 @@ describe('a storefront meant to be running', function (): void {
         $request = StorefrontProvisionRequest::for($deployment, $secret);
         assertDockerRequestSent(fn ($sent): bool => Str::endsWith($sent->path, '/containers/create')
             && in_array('VF_BFF_SECRET='.$secret, Arr::array($sent->body, 'Env'), true)
+            && in_array('VF_ORDERING_ENABLED=1', Arr::array($sent->body, 'Env'), true)
+            && in_array('VF_ORDER_HISTORY_ENABLED=1', Arr::array($sent->body, 'Env'), true)
+            && in_array('VF_WISHLIST_ENABLED=1', Arr::array($sent->body, 'Env'), true)
             && ! str_contains(json_encode(Arr::array($sent->body, 'Labels'), JSON_THROW_ON_ERROR), $secret)
             && Arr::get(Arr::array($sent->body, 'Labels'), 'io.vendra.configuration-fingerprint') === $request->configurationFingerprint());
 
@@ -127,7 +130,10 @@ describe('a storefront meant to be running', function (): void {
         fakeExistingStorefront(configurationFingerprint: $request->configurationFingerprint());
         expect(reconcile($deployment))->toBe(StorefrontReconciliationOutcome::Redeployed);
         assertDockerRequestSent(fn ($sent): bool => Str::endsWith($sent->path, '/containers/create')
-            && ! in_array('VF_BFF_SECRET='.$secret, Arr::array($sent->body, 'Env'), true));
+            && ! in_array('VF_BFF_SECRET='.$secret, Arr::array($sent->body, 'Env'), true)
+            && in_array('VF_ORDERING_ENABLED=0', Arr::array($sent->body, 'Env'), true)
+            && in_array('VF_ORDER_HISTORY_ENABLED=0', Arr::array($sent->body, 'Env'), true)
+            && in_array('VF_WISHLIST_ENABLED=0', Arr::array($sent->body, 'Env'), true));
     });
 
     it('leaves a healthy one serving the configured image completely alone', function (): void {

@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Misaf\DockerEngine\Transport\Request;
 use Misaf\DockerEngine\Transport\Response;
 use Misaf\DockerEngine\Transport\StreamResponse;
+use Misaf\VendraStore\Contracts\StorefrontCommerceOperations;
 use Misaf\VendraStore\Contracts\StorefrontProvisioner;
 use Misaf\VendraStore\Enums\StorefrontDeploymentStatus;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
@@ -177,6 +178,9 @@ it('passes only the Design System runtime environment and records the configurat
             'NODE_ENV=production',
             'VF_API_BASE=https://api.vendra.test',
             'VF_JOURNAL_ENABLED=0',
+            'VF_ORDERING_ENABLED=0',
+            'VF_ORDER_HISTORY_ENABLED=0',
+            'VF_WISHLIST_ENABLED=0',
             'VF_ORIGIN=https://acme.test',
             $profile,
             'NODE_EXTRA_CA_CERTS=/certs/vendra-ca.crt',
@@ -582,4 +586,64 @@ it('provisions again when the domain changed while a provision job was running',
     runProvisionJob($deployment);
 
     expect($domains)->toBe(['acme.test', 'new-acme.test']);
+});
+
+it('exports independent commerce capabilities only for compatible managed deployments', function (): void {
+    fakeDockerEngine();
+    $deployment = StorefrontDeployment::factory()->create([
+        'configuration' => storefrontConfiguration([
+            'orderingEnabled' => true,
+            'orderHistoryEnabled' => false,
+            'wishlistEnabled' => true,
+        ]),
+    ]);
+
+    $request = StorefrontProvisionRequest::for($deployment, 'managed-credential');
+    expect($request->commerceEnvironment())->toBe([
+        'VF_ORDERING_ENABLED' => '1',
+        'VF_ORDER_HISTORY_ENABLED' => '0',
+        'VF_WISHLIST_ENABLED' => '1',
+    ]);
+
+    resolve(StorefrontProvisioner::class)->provision($request);
+    assertDockerRequestSent(fn (Request $sent): bool => Str::contains($sent->target(), '/containers/create')
+        && in_array('VF_ORDERING_ENABLED=1', Arr::get($sent->body, 'Env', []), true)
+        && in_array('VF_ORDER_HISTORY_ENABLED=0', Arr::get($sent->body, 'Env', []), true)
+        && in_array('VF_WISHLIST_ENABLED=1', Arr::get($sent->body, 'Env', []), true));
+
+    expect(StorefrontProvisionRequest::for($deployment)->commerceEnvironment())->toBe([
+        'VF_ORDERING_ENABLED' => '0',
+        'VF_ORDER_HISTORY_ENABLED' => '0',
+        'VF_WISHLIST_ENABLED' => '0',
+    ]);
+
+    app()->instance(StorefrontCommerceOperations::class, new class implements StorefrontCommerceOperations
+    {
+        public function available(): array
+        {
+            return ['orderHistoryEnabled', 'wishlistEnabled'];
+        }
+    });
+    $restricted = StorefrontProvisionRequest::for($deployment, 'managed-credential');
+    expect($restricted->commerceEnvironment()['VF_ORDERING_ENABLED'])->toBe('0')
+        ->and($restricted->configurationFingerprint())->not->toBe($request->configurationFingerprint());
+
+    Config::set('vendra-store.storefront.api_url', 'https:invalid');
+    expect(StorefrontProvisionRequest::for($deployment, 'managed-credential')->commerceEnvironment())->toBe([
+        'VF_ORDERING_ENABLED' => '0',
+        'VF_ORDER_HISTORY_ENABLED' => '0',
+        'VF_WISHLIST_ENABLED' => '0',
+    ]);
+    Config::set('vendra-store.storefront.api_url', 'https://api.vendra.test');
+
+    $deployment->update(['configuration' => storefrontConfiguration([
+        'orderingEnabled' => 'true',
+        'orderHistoryEnabled' => true,
+        'wishlistEnabled' => 1,
+    ])]);
+    expect(StorefrontProvisionRequest::for($deployment, 'managed-credential')->commerceEnvironment())->toBe([
+        'VF_ORDERING_ENABLED' => '0',
+        'VF_ORDER_HISTORY_ENABLED' => '1',
+        'VF_WISHLIST_ENABLED' => '0',
+    ]);
 });

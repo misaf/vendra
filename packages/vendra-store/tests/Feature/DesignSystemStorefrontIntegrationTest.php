@@ -62,6 +62,9 @@ it('serves the live catalog over private TLS and applies saved profile and Journ
                 'storefront_office_phone' => '+987132221100',
                 'storefront_locality' => 'Shiraz',
                 'storefront_journal_enabled' => true,
+                'storefront_ordering_enabled' => true,
+                'storefront_order_history_enabled' => true,
+                'storefront_wishlist_enabled' => true,
             ]),
         ]);
 
@@ -86,6 +89,7 @@ it('serves the live catalog over private TLS and applies saved profile and Journ
         'vendra-store.storefront.health_path' => '/api/health',
         'vendra-store.storefront.health_timeout' => 45,
         'vendra-store.storefront.api_url' => 'https://catalog.test:3443/store/api/',
+        'vendra-store.storefront.managed_bff_store_ids' => (string) $deployment->store_id,
         'vendra-store.storefront.certificates_path' => $directory,
         'vendra-store.storefront.ca_file' => '/certs/catalog.pem',
     ]);
@@ -111,6 +115,9 @@ it('serves the live catalog over private TLS and applies saved profile and Journ
 
         expect($deployment->refresh()->status)->toBe(StorefrontDeploymentStatus::Ready);
         $originalContainer = $containerId();
+        $read($storefront, '/api/customer-ordering/?action=bag', 401);
+        $read($storefront, '/api/customer-orders/', 401);
+        $read($storefront, '/api/customer-wishlist/', 401);
         $journal();
         expect($shop())->toContain(
             'Private API garden roses',
@@ -141,9 +148,17 @@ it('serves the live catalog over private TLS and applies saved profile and Journ
 
         app()->call([new ProvisionStorefrontJob($disabledDeployment->id), 'handle']);
         $read($disabledStorefront, '/en/journal/', 404);
+        $read($disabledStorefront, '/api/customer-ordering/?action=bag', 404);
+        $read($disabledStorefront, '/api/customer-orders/', 404);
+        $read($disabledStorefront, '/api/customer-wishlist/', 404);
         expect($read($disabledStorefront, '/en/shop/'))->toContain('Private API garden roses');
 
-        resolve(RedeployStoreStorefrontAction::class)->execute($deployment, journalEnabled: false);
+        resolve(RedeployStoreStorefrontAction::class)->execute($deployment, journalEnabled: false, commerceForm: [
+            'storefront_ordering_enabled' => false,
+        ]);
+        $read($storefront, '/api/customer-ordering/?action=bag', 404);
+        $read($storefront, '/api/customer-orders/', 401);
+        $read($storefront, '/api/customer-wishlist/', 401);
         $read($storefront, '/en/journal/', 404);
         $read($storefront, '/fa/journal/'.rawurlencode('یادداشت‌های-باغ').'/', 404);
         expect($shop())->toContain('Private API garden roses');

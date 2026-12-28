@@ -8,19 +8,22 @@ use Illuminate\Support\Facades\DB;
 use Misaf\VendraStore\Enums\StorefrontDesiredState;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
 use Misaf\VendraStore\Models\StorefrontDeployment;
+use Misaf\VendraStore\Support\StorefrontConfigurationMap;
 
 final class RedeployStoreStorefrontAction
 {
-    public function execute(StorefrontDeployment $deployment, ?bool $journalEnabled = null): void
+    /** @param array<string, mixed> $commerceForm */
+    public function execute(StorefrontDeployment $deployment, ?bool $journalEnabled = null, array $commerceForm = []): void
     {
-        DB::transaction(function () use ($deployment, $journalEnabled): void {
+        DB::transaction(function () use ($deployment, $journalEnabled, $commerceForm): void {
             $deployment = StorefrontDeployment::query()->lockForUpdate()->findOrFail($deployment->id);
             $deployment->assertStoreMayServe();
 
-            if ($journalEnabled !== null) {
+            if ($journalEnabled !== null || $commerceForm !== []) {
                 $deployment->update(['configuration' => [
                     ...$deployment->configuration,
-                    'journalEnabled' => $journalEnabled,
+                    ...($journalEnabled === null ? [] : ['journalEnabled' => $journalEnabled]),
+                    ...StorefrontConfigurationMap::commerceIntent($commerceForm),
                 ]]);
             }
 
