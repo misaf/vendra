@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    'storefront_default_locale' => 'Standard-Shop-Sprache',
+    'storefront_multilingual' => 'Mehrere Shop-Sprachen aktivieren',
+    'storefront_enabled_locales' => 'Aktivierte Shop-Sprachen',
+    'storefront_locale_in_use' => 'Entfernen Sie diese Sprache zuerst aus den Shop-Einstellungen.',
+    'storefront_locale_invalid' => 'Wählen Sie eindeutige unterstützte aktive Sprachen einschließlich der Standardsprache.',
+    'storefront_locale_legacy_hint' => 'Bestehende Shops behalten ihre bereitgestellten Sprachen, bis Sie eine Auswahl speichern. Prüfen Sie zuerst die aktuellen Einstellungen.',
     'storefront_journal_enabled' => 'Journal aktivieren',
     'storefront_configuration' => 'Floristen-Shop',
     'storefront_contact' => 'Kontakt',

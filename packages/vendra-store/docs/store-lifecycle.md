@@ -248,16 +248,36 @@ shared `CreateStorePage` then creates the store and domain without calling
 `RequestStorefrontDeploymentAction`; this is useful when local storefront source
 runs outside the managed container runtime.
 
-When a managed storefront is requested, creation only requires its image and
-slug. Sample contact, location, and social details complete the configuration,
-so provisioning starts immediately when the runtime is configured. The tenant
-administrator replaces the samples on the admin Storefront settings page; later changes
-redeploy the storefront. That page also holds the store's name and description, one
-per active language chosen with the header locale switcher, and sends the names
-as the storefront's `name`, replacing the deployed names, so a language the
-store removed stops being published. The storefront's price currency is the
-store's default currency, synced on save and whenever that default changes. The contact, location, and social
-tabs appear only while the store has a managed storefront.
+When a managed storefront is requested, choose its image, slug and default
+storefront language. New deployments start with one enabled language; enabling
+multiple languages requires an explicit opt-in, an enabled default and names
+for every selected language. The host initializes the selected languages in a
+new store's language inventory. Merchant edits on the Admin Storefront page
+select from the store's active supported languages. The admin language inventory
+remains independent of storefront participation.
+
+The deployment's `configuration.localization` stores `defaultLocale`,
+`enabledLocales` and `multilingual`. Provisioning publishes that policy via
+`VF_TENANT_LOCALE_SETTINGS` under the Design System's default deployment key.
+The fingerprint includes the persisted configuration, so edits converge through
+the existing after-commit forced redeployment flow. Disabling a storefront
+language retains its saved translations but omits its public profile name.
+Remove a participating language from the storefront before deactivating it in
+the store inventory.
+
+Existing deployments without a saved locale policy retain the image's legacy
+locale configuration. Confirm the effective languages and default from the
+running deployment before explicitly saving an equivalent policy. This is
+especially important for manually provisioned locale overrides. Compatible
+images consume the persisted policy on redeploy; a rollback image that lacks
+the locale contract cannot enforce explicit single-language settings.
+
+Sample contact, location and social details complete the creation configuration.
+The tenant administrator replaces the samples on the Admin Storefront page.
+The page also holds localized names and descriptions and trust seals. The
+storefront's price currency follows the store's default currency, synced on
+save and whenever that default changes. Contact, location and social tabs
+appear while the store has a managed storefront.
 
 Status is written only through the model's `markProcessing()`, `markReady()`,
 `markRequested()` and `markFailed()`, which enforce the

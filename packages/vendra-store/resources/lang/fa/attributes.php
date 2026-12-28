@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    'storefront_default_locale' => 'زبان پیش‌فرض فروشگاه',
+    'storefront_multilingual' => 'فعال‌سازی چند زبان فروشگاه',
+    'storefront_enabled_locales' => 'زبان‌های فعال فروشگاه',
+    'storefront_locale_in_use' => 'پیش از غیرفعال‌سازی یا حذف این زبان، آن را از تنظیمات فروشگاه حذف کنید.',
+    'storefront_locale_invalid' => 'زبان‌های فعال و پشتیبانی‌شدهٔ یکتا را همراه با زبان پیش‌فرض انتخاب کنید.',
+    'storefront_locale_legacy_hint' => 'فروشگاه‌های موجود تا زمان انتخاب و ذخیرهٔ تنظیمات، زبان‌های فعلی خود را حفظ می‌کنند. ابتدا تنظیمات فعلی را بررسی کنید.',
     'storefront_journal_enabled' => 'فعال‌سازی مجله',
     'storefront_configuration' => 'فروشگاه گل‌فروشی',
     'storefront_contact' => 'تماس',

@@ -136,9 +136,9 @@ final class StorefrontConfigurationMap
             ARRAY_FILTER_USE_BOTH,
         ) : [];
 
-        // The store's names replace the deployed ones, so a removed language stops being published.
+        // Retain translations for languages that are not being edited.
         if ($names !== []) {
-            $configuration['name'] = $names;
+            $configuration['name'] = [...Arr::array($configuration, 'name', []), ...$names];
         }
 
         if (filled(Arr::get($form, 'storefront_price_currency', null))) {

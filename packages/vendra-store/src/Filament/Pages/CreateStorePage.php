@@ -16,6 +16,7 @@ use InvalidArgumentException;
 use Misaf\VendraStore\Actions\ProvisionStoreAction;
 use Misaf\VendraStore\Actions\RequestStorefrontDeploymentAction;
 use Misaf\VendraStore\Models\StorefrontImage;
+use Misaf\VendraStore\Support\StorefrontLocalePolicy;
 use Misaf\VendraStore\Support\StorefrontRuntimeConfiguration;
 use Misaf\VendraSubscription\Contracts\SubscriptionSubscriber;
 use Misaf\VendraSubscription\Exceptions\SubscriptionLimitException;
@@ -44,6 +45,7 @@ abstract class CreateStorePage extends CreateRecord
 
         if ($this->shouldRequestStorefront($data)) {
             $this->validateStorefrontRequest($data);
+            StorefrontLocalePolicy::creationNames($data, StorefrontLocalePolicy::fromForm($data));
         }
 
         try {

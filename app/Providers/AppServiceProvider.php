@@ -11,6 +11,7 @@ use App\ApiState\RedeemCartHandoffProcessor;
 use App\ApiState\StorefrontSettingsProvider;
 use App\Notifications\Auth\ResetPasswordNotification;
 use App\Notifications\Auth\VerifyEmailNotification;
+use App\Support\StorefrontLanguageInventory;
 use Filament\Auth\Notifications\ResetPassword;
 use Filament\Auth\Notifications\VerifyEmail;
 use Http\Discovery\Psr17Factory;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
@@ -35,9 +37,11 @@ use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
 use Mcp\Server;
 use Misaf\VendraCurrency\Models\Currency;
+use Misaf\VendraLanguage\Models\Language;
 use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraReseller\Support\TransactionSubscriptionCharger;
 use Misaf\VendraStore\Actions\UpdateStorefrontConfigurationAction;
+use Misaf\VendraStore\Contracts\StorefrontLanguageInventory as StorefrontLanguageInventoryContract;
 use Misaf\VendraStore\Contracts\StorefrontProvisioner;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StoreDomain;
@@ -48,6 +52,7 @@ use Misaf\VendraStore\Support\StorefrontSettings;
 use Misaf\VendraSupport\Context\RequestJobContext;
 use Misaf\VendraSupport\Contracts\SubscriptionCharger;
 use Misaf\VendraUser\Models\User;
+use Spatie\Activitylog\Contracts\Activity;
 use Symfony\AI\McpBundle\Controller\McpController;
 use Symfony\AI\McpBundle\Http\MiddlewareFactory;
 use Symfony\Bridge\PsrHttpMessage\Factory\HttpFoundationFactory;
@@ -67,6 +72,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SubscriptionCharger::class, TransactionSubscriptionCharger::class);
 
         $this->registerStorefrontProvisioning();
+        $this->app->bind(StorefrontLanguageInventoryContract::class, StorefrontLanguageInventory::class);
         $this->app->tag([IssueCartHandoffProcessor::class, RedeemCartHandoffProcessor::class], ProcessorInterface::class);
     }
 
@@ -88,6 +94,25 @@ final class AppServiceProvider extends ServiceProvider
         StoreDomain::observe(StoreDomainObserver::class);
 
         $this->syncStorefrontCurrency();
+        Language::updating(static function (Language $language): void {
+            if (! $language->active || $language->isDirty('locale')) {
+                StorefrontLanguageInventory::guardRemoval($language);
+            }
+        });
+        Language::deleting(StorefrontLanguageInventory::guardRemoval(...));
+        StorefrontDeployment::saved(static function (StorefrontDeployment $deployment): void {
+            $policy = $deployment->configuration['localization'] ?? null;
+            $previous = Arr::get($deployment->getOriginal(), 'configuration.localization');
+            if ($policy === $previous || ! config()->boolean('activitylog.enabled', true)) {
+                return;
+            }
+
+            $deployment->store()->firstOrFail()->execute(fn (): ?Activity => activity('storefront')
+                ->performedOn($deployment)
+                ->event('storefront-localization')
+                ->withProperties(['old' => $previous, 'new' => $policy])
+                ->log('storefront-localization'));
+        });
 
         $this->registerMcpControllerCompatibility();
         $this->configureRateLimiting();

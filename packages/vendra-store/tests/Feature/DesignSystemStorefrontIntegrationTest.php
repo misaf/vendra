@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Misaf\VendraStore\Actions\RedeployStoreStorefrontAction;
 use Misaf\VendraStore\Actions\UpdateStorefrontConfigurationAction;
+use Misaf\VendraStore\Contracts\StorefrontLanguageInventory;
 use Misaf\VendraStore\Enums\StorefrontDeploymentStatus;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
 use Misaf\VendraStore\Models\Store;
@@ -146,6 +147,23 @@ it('serves the live catalog over private TLS and applies saved profile and Journ
         $read($storefront, '/en/journal/', 404);
         $read($storefront, '/fa/journal/'.rawurlencode('یادداشت‌های-باغ').'/', 404);
         expect($shop())->toContain('Private API garden roses');
+
+        resolve(StorefrontLanguageInventory::class)->initialize($deployment->store()->firstOrFail(), ['en', 'fa']);
+        resolve(UpdateStorefrontConfigurationAction::class)->execute($deployment, [
+            'storefront_default_locale' => 'fa',
+            'storefront_name' => ['fa' => 'باغ رز'],
+        ]);
+        expect($read($storefront, '/fa/shop/'))->toContain('lang="fa"', 'dir="rtl"', 'باغ رز')
+            ->and($shop())->toContain('lang="fa"', 'dir="rtl"')
+            ->and($read($disabledStorefront, '/en/shop/'))->toContain('lang="en"', 'dir="ltr"');
+
+        resolve(UpdateStorefrontConfigurationAction::class)->execute($deployment, [
+            'storefront_default_locale' => 'en',
+            'storefront_multilingual' => true,
+            'storefront_enabled_locales' => ['en', 'fa'],
+        ]);
+        expect($shop())->toContain('lang="en"', 'dir="ltr"', 'Rose House')
+            ->and($read($storefront, '/fa/shop/'))->toContain('lang="fa"', 'dir="rtl"', 'باغ رز');
 
         $docker('exec', $backend, 'touch', '/tmp/catalog-empty')->mustRun();
 
