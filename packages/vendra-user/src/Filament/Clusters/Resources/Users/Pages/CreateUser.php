@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Misaf\VendraUser\Filament\Clusters\Resources\Users\Pages;
 
-use Filament\Facades\Filament;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Misaf\VendraSupport\Contracts\TenantResolver;
 use Misaf\VendraUser\Actions\CreateUserAction;
 use Misaf\VendraUser\Filament\Clusters\Resources\Users\Pages\Concerns\EnforcesStaffLimit;
 use Misaf\VendraUser\Filament\Clusters\Resources\Users\UserResource;
@@ -49,7 +49,7 @@ final class CreateUser extends CreateRecord
     {
         return DB::transaction(function () use ($data): Model {
             $user = resolve(CreateUserAction::class)->execute(
-                tenant: Filament::getTenant(),
+                tenant: resolve(TenantResolver::class)->current(),
                 username: Arr::string($data, 'username'),
                 email: Arr::string($data, 'email'),
                 password: Arr::string($data, 'password'),
