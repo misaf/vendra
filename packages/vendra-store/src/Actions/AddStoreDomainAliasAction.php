@@ -61,7 +61,7 @@ final readonly class AddStoreDomainAliasAction
         $deployment = $store->storefrontDeployment()->first();
 
         if ($deployment instanceof StorefrontDeployment && $this->runtime->isConfigured()) {
-            dispatch(new ProvisionStorefrontJob($deployment->id, force: true))->afterCommit();
+            ProvisionStorefrontJob::dispatchAfterCommit($deployment->id, force: true);
         }
 
         return $storeDomain;

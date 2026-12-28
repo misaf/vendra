@@ -19,6 +19,6 @@ final class RetryFailedStorefrontDeploymentAction
 
         $deployment->assertStoreMayServe();
 
-        dispatch(new ProvisionStorefrontJob($deployment->id))->afterCommit();
+        ProvisionStorefrontJob::dispatchAfterCommit($deployment->id);
     }
 }
