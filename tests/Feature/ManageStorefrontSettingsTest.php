@@ -7,18 +7,23 @@ use App\Settings\GeneralSettings;
 use Filament\Facades\Filament;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Misaf\DockerEngine\Transport\Request;
 use Misaf\VendraCurrency\Actions\SetDefaultCurrencyAction;
 use Misaf\VendraCurrency\Database\Factories\CurrencyFactory;
 use Misaf\VendraLanguage\Models\Language;
 use Misaf\VendraPermission\Actions\CreateRoleAction;
 use Misaf\VendraStore\Actions\RequestStorefrontDeploymentAction;
+use Misaf\VendraStore\Actions\UpdateStorefrontConfigurationAction;
 use Misaf\VendraStore\Jobs\ProvisionStorefrontJob;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraStore\Support\StorefrontConfigurationMap;
+use Misaf\VendraStore\Support\StorefrontContainerDefinitionFactory;
+use Misaf\VendraStore\Support\StorefrontProvisionRequest;
 use Misaf\VendraUser\Models\User;
 
 use function Pest\Laravel\actingAs;
@@ -143,7 +148,7 @@ it('lets the store administrator update contact details without changing another
         ->assertHasNoFormErrors();
 
     expect(Arr::get($deployment->fresh()->configuration, 'contact.officePhone'))->toBe('02199999999')
-        ->and(Arr::get($deployment->fresh()->configuration, 'name'))->toBe(['en' => 'Rose Garden'])
+        ->and(Arr::get($deployment->fresh()->configuration, 'name'))->toBe(['en' => 'Rose Garden', 'fa' => 'گل‌فروشی اکمی'])
         ->and(resolve(GeneralSettings::class)->name)->toBe(['en' => 'Rose Garden'])
         ->and(resolve(GeneralSettings::class)->description)->toBe(['en' => 'Fresh flowers daily.'])
         ->and(Arr::get($otherDeployment->fresh()->configuration, 'contact.officePhone'))->toBe('02100000000')
@@ -250,4 +255,129 @@ it('requires a name for every installed language', function (): void {
         ->assertHasFormErrors(['name']);
 
     expect(resolve(GeneralSettings::class)->name)->toBeEmpty();
+});
+
+it('publishes the selected language independently for each new storefront', function (string $locale, array $enabled, bool $multilingual): void {
+    Queue::fake();
+    $store = Store::factory()->active()->create();
+    $other = Store::factory()->active()->create();
+    $form = [
+        ...storefrontRequestData(),
+        'storefront_default_locale' => $locale,
+        'storefront_enabled_locales' => $enabled,
+        'storefront_multilingual' => $multilingual,
+    ];
+    $deployment = resolve(RequestStorefrontDeploymentAction::class)->execute($store, 'acme.test', $form);
+    $policy = ['defaultLocale' => $locale, 'enabledLocales' => $enabled, 'multilingual' => $multilingual];
+
+    expect($deployment->configuration['localization'])->toBe($policy)
+        ->and($store->execute(fn () => Language::query()->active()->pluck('locale')->all()))->toEqualCanonicalizing($enabled)
+        ->and($other->execute(fn () => Language::query()->count()))->toBe(0);
+    $request = StorefrontProvisionRequest::for($deployment);
+    expect(array_keys($request->publicProfile()['name']))->toEqualCanonicalizing($enabled);
+    $container = resolve(StorefrontContainerDefinitionFactory::class)->build($request);
+    expect($container->environment['VF_TENANT_LOCALE_SETTINGS'] ?? null)->not->toBeNull()
+        ->and(json_decode($container->environment['VF_TENANT_LOCALE_SETTINGS'], true, flags: JSON_THROW_ON_ERROR))->toBe(['default' => $policy]);
+})->with([
+    ['en', ['en'], false],
+    ['fa', ['fa'], false],
+    ['fa', ['en', 'fa'], true],
+]);
+
+it('changes storefront participation while retaining translations and tenant isolation', function (): void {
+    Config::set('container.drivers.docker.host', 'http://provisioner:8080');
+    Queue::fake();
+    $store = Store::factory()->active()->create();
+    $deployment = resolve(RequestStorefrontDeploymentAction::class)->execute($store, 'acme.test', [
+        ...storefrontRequestData(),
+        'storefront_default_locale' => 'en',
+        'storefront_enabled_locales' => ['en', 'fa'],
+        'storefront_multilingual' => true,
+    ]);
+    $other = StorefrontDeployment::factory()->create();
+    $otherConfiguration = $other->configuration;
+    actAsStoreAdministrator($store);
+    Queue::fake();
+
+    livewire(ManageStorefrontSettings::class)
+        ->fillForm(['storefront_default_locale' => 'fa', 'storefront_multilingual' => false])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $configuration = $deployment->fresh()->configuration;
+    expect($configuration['localization'])->toBe(['defaultLocale' => 'fa', 'enabledLocales' => ['fa'], 'multilingual' => false])
+        ->and($configuration['name']['en'])->toBe('Acme Flowers')
+        ->and($configuration['name']['fa'])->toBe('گل‌فروشی اکمی')
+        ->and($other->fresh()->configuration)->toBe($otherConfiguration);
+    Queue::assertPushed(ProvisionStorefrontJob::class, fn (ProvisionStorefrontJob $job): bool => $job->deploymentId === $deployment->id && $job->force);
+});
+
+it('rejects invalid locale policy changes before modifying a deployment', function (array $form): void {
+    Queue::fake();
+    $store = Store::factory()->active()->create();
+    $deployment = resolve(RequestStorefrontDeploymentAction::class)->execute($store, 'acme.test', storefrontRequestData());
+    $configuration = $deployment->configuration;
+    Queue::fake();
+
+    expect(fn () => resolve(UpdateStorefrontConfigurationAction::class)->execute($deployment, $form))
+        ->toThrow(ValidationException::class)
+        ->and($deployment->fresh()->configuration)->toBe($configuration);
+    Queue::assertNothingPushed();
+})->with([
+    [['storefront_default_locale' => 'fa']],
+    [['storefront_default_locale' => 'de']],
+    [['storefront_default_locale' => 'en', 'storefront_enabled_locales' => [], 'storefront_multilingual' => true]],
+    [['storefront_default_locale' => 'en', 'storefront_enabled_locales' => ['en', 'en'], 'storefront_multilingual' => true]],
+    [['storefront_default_locale' => 'fa', 'storefront_enabled_locales' => ['en'], 'storefront_multilingual' => false]],
+    [['storefront_default_locale' => 'en', 'storefront_enabled_locales' => ['en', 'fa'], 'storefront_multilingual' => false]],
+]);
+
+it('preserves the legacy locale contract until the merchant explicitly selects a policy', function (): void {
+    Queue::fake();
+    $store = Store::factory()->active()->create();
+    $deployment = StorefrontDeployment::factory()->for($store)->create([
+        'configuration' => StorefrontConfigurationMap::toConfiguration(storefrontRequestData()),
+    ]);
+    $before = $deployment->configuration;
+    actAsStoreAdministrator($store);
+
+    livewire(ManageStorefrontSettings::class)
+        ->fillForm(['storefront_office_phone' => '+989121112233'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $deployment->refresh();
+    expect($deployment->configuration)->not->toHaveKey('localization')
+        ->and($deployment->configuration['name'])->toBe($before['name']);
+    $definition = resolve(StorefrontContainerDefinitionFactory::class)->build(StorefrontProvisionRequest::for($deployment));
+    expect($definition->environment)->not->toHaveKey('VF_TENANT_LOCALE_SETTINGS');
+});
+
+it('prevents disabling or deleting a participating language and logs policy changes for the owning store', function (): void {
+    Queue::fake();
+    $store = Store::factory()->active()->create();
+    actAsStoreAdministrator($store);
+    Config::set('activitylog.enabled', true);
+    $deployment = resolve(RequestStorefrontDeploymentAction::class)->execute($store, 'acme.test', [
+        ...storefrontRequestData(),
+        'storefront_default_locale' => 'en',
+        'storefront_enabled_locales' => ['en', 'fa'],
+        'storefront_multilingual' => true,
+    ]);
+    $persian = Language::query()->where('locale', 'fa')->firstOrFail();
+
+    expect(fn () => $persian->update(['active' => false]))->toThrow(ValidationException::class)
+        ->and(fn () => $persian->fresh()->delete())->toThrow(ValidationException::class)
+        ->and($persian->fresh()->active)->toBeTrue();
+
+    resolve(UpdateStorefrontConfigurationAction::class)->execute($deployment, ['storefront_default_locale' => 'en']);
+    $persian->refresh()->update(['active' => false]);
+    expect($persian->fresh()->active)->toBeFalse();
+
+    $activity = DB::table('activity_log')->where('event', 'storefront-localization')->orderByDesc('id')->first();
+    expect($activity->tenant_id)->toBe($store->id)
+        ->and($activity->causer_id)->toBe(auth()->id())
+        ->and(json_decode($activity->properties, true, flags: JSON_THROW_ON_ERROR)['new'])->toBe([
+            'defaultLocale' => 'en', 'enabledLocales' => ['en'], 'multilingual' => false,
+        ]);
 });

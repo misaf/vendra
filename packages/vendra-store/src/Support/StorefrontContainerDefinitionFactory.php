@@ -68,7 +68,10 @@ final readonly class StorefrontContainerDefinitionFactory
     {
         $apiBase = rtrim($this->settings->resolvedApiUrl(), '/');
 
+        $localization = $request->localization();
+
         return [
+            ...($localization === null ? [] : ['VF_TENANT_LOCALE_SETTINGS' => json_encode(['default' => $localization], JSON_THROW_ON_ERROR)]),
             'NODE_ENV' => 'production',
             ...($apiBase === '' ? [] : ['VF_API_BASE' => Str::chopEnd($apiBase, '/api')]),
             ...($request->bffSecret === null ? [] : ['VF_BFF_SECRET' => $request->bffSecret]),

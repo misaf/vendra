@@ -51,6 +51,14 @@ final readonly class StorefrontProvisionRequest
         );
     }
 
+    /** @return array{defaultLocale: string, enabledLocales: list<string>, multilingual: bool}|null */
+    public function localization(): ?array
+    {
+        return array_key_exists('localization', $this->configuration)
+            ? StorefrontLocalePolicy::validate($this->configuration['localization'])
+            : null;
+    }
+
     public function journalEnabled(): bool
     {
         return ($this->configuration['journalEnabled'] ?? false) === true;
@@ -65,7 +73,11 @@ final readonly class StorefrontProvisionRequest
     {
         $profile = ['name' => [], 'address' => [], 'contact' => [], 'social' => []];
 
+        $localization = $this->localization();
         foreach (Arr::array($this->configuration, 'name', []) as $locale => $name) {
+            if ($localization !== null && ! in_array($locale, $localization['enabledLocales'], true)) {
+                continue;
+            }
             if (is_string($locale) && preg_match('/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/iD', $locale) === 1 && is_string($name) && mb_trim($name) !== '') {
                 $profile['name'][$locale] = mb_trim($name);
             }

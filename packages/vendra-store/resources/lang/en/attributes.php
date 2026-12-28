@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 return [
+    'storefront_default_locale' => 'Default storefront language',
+    'storefront_multilingual' => 'Enable multiple storefront languages',
+    'storefront_enabled_locales' => 'Enabled storefront languages',
+    'storefront_locale_in_use' => 'Remove this language from the storefront settings before disabling or deleting it.',
+    'storefront_locale_invalid' => 'Select unique supported active languages, including the default.',
+    'storefront_locale_legacy_hint' => 'Existing storefronts retain their deployed languages until you select and save a policy. Confirm the current deployment settings before changing them.',
     'storefront_journal_enabled' => 'Enable Journal',
     'storefront_configuration' => 'Florist storefront',
     'storefront_contact' => 'Contact',

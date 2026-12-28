@@ -19,6 +19,7 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Arr;
@@ -33,6 +34,7 @@ use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraStore\Support\StorefrontConfigurationMap;
 use Misaf\VendraStore\Support\StorefrontConfigurationValidator;
+use Misaf\VendraStore\Support\StorefrontLocalePolicy;
 use Misaf\VendraSupport\Capabilities\CurrencyIntegration;
 use Misaf\VendraSupport\Contracts\TenantResolver;
 use Misaf\VendraSupport\Filament\Clusters\SystemCluster;
@@ -97,12 +99,16 @@ final class ManageStorefrontSettings extends Page
 
         foreach ($locales as $locale) {
             $this->otherLocaleData[$locale] = $this->localeValues(
-                $settings->name[$locale] ?? $deployedNames[$locale] ?? $storeName,
+                $settings->name[$locale] ?? $deployedNames[$locale] ?? (isset($deployment?->configuration['localization']) ? null : $storeName),
                 $settings->description[$locale] ?? null,
             );
         }
 
+        $localization = Arr::array($deployment->configuration ?? [], 'localization', []);
         $this->form->fill([
+            'storefront_default_locale' => $localization['defaultLocale'] ?? null,
+            'storefront_enabled_locales' => $localization['enabledLocales'] ?? [],
+            'storefront_multilingual' => $localization['multilingual'] ?? false,
             ...($deployment instanceof StorefrontDeployment ? StorefrontConfigurationMap::toEditableForm($deployment->configuration) : []),
             ...$this->otherLocaleData[$this->activeLocale],
             'trustSeals' => $settings->trustSeals,
@@ -158,14 +164,18 @@ final class ManageStorefrontSettings extends Page
                             ->schema([
                                 TextInput::make('name')
                                     ->label(__('form.name'))
-                                    ->required()
+                                    ->required(fn (Get $get): bool => blank($get('storefront_default_locale')) || in_array($this->activeLocale, $get('storefront_multilingual') ? Arr::wrap($get('storefront_enabled_locales')) : [$get('storefront_default_locale')], true))
                                     ->maxLength(255),
                                 Textarea::make('description')
                                     ->label(__('form.description'))
                                     ->maxLength(1000)
                                     ->rows(5),
                             ]),
-                        ...($deployed ? StorefrontConfigurationFields::editableTabs() : []),
+                        ...($deployed ? [
+                            Tab::make(__('vendra-store::attributes.storefront_enabled_locales'))
+                                ->schema(StorefrontConfigurationFields::localeFields($this->currentDeployment()->store)),
+                            ...StorefrontConfigurationFields::editableTabs(),
+                        ] : []),
                         Tab::make(__('setting.trust_seals'))
                             ->schema([
                                 Repeater::make('trustSeals')
@@ -231,12 +241,18 @@ final class ManageStorefrontSettings extends Page
     public function save(): void
     {
         $data = $this->form->getState();
-        $this->ensureEveryLocaleIsNamed();
+        $deployment = $this->currentDeployment();
+        $policy = $deployment instanceof StorefrontDeployment && filled($data['storefront_default_locale'] ?? null)
+            ? StorefrontLocalePolicy::fromForm($data, $deployment->store)
+            : null;
+        $this->ensureEveryLocaleIsNamed($policy['enabledLocales'] ?? $this->getTranslatableLocales());
         $values = [...$this->otherLocaleData, (string) $this->activeLocale => $this->localeValues(Arr::get($data, 'name', null), Arr::get($data, 'description', null))];
         $name = $this->translations($values, 'name');
         $description = $this->translations($values, 'description');
-        $deployment = $this->currentDeployment();
-        $storefront = [...array_intersect_key($data, array_flip(StorefrontConfigurationMap::EDITABLE_FIELDS)), 'storefront_name' => $name, 'storefront_price_currency' => CurrencyIntegration::defaultCode()];
+        $settings = resolve(GeneralSettings::class);
+        $name = [...Arr::except($settings->name, $this->getTranslatableLocales()), ...$name];
+        $description = [...Arr::except($settings->description, $this->getTranslatableLocales()), ...$description];
+        $storefront = [...array_intersect_key($data, array_flip(StorefrontConfigurationMap::EDITABLE_FIELDS)), 'storefront_name' => $name, 'storefront_price_currency' => CurrencyIntegration::defaultCode(), ...array_intersect_key($data, array_flip(['storefront_default_locale', 'storefront_enabled_locales', 'storefront_multilingual']))];
 
         if ($deployment instanceof StorefrontDeployment) {
             $this->validateConfiguration(StorefrontConfigurationMap::updateEditable($deployment->configuration, $storefront));
@@ -291,12 +307,14 @@ final class ManageStorefrontSettings extends Page
     /**
      * Show the first locale left without a name, since only the active one is on screen.
      *
+     * @param  list<string>  $requiredLocales
+     *
      * @throws ValidationException
      */
-    private function ensureEveryLocaleIsNamed(): void
+    private function ensureEveryLocaleIsNamed(array $requiredLocales): void
     {
         foreach ($this->otherLocaleData as $locale => $values) {
-            if (Arr::get($values, 'name') !== null) {
+            if (! in_array($locale, $requiredLocales, true) || Arr::get($values, 'name') !== null) {
                 continue;
             }
 

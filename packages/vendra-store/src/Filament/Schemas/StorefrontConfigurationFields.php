@@ -12,9 +12,12 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Arr;
+use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StorefrontDeployment;
 use Misaf\VendraStore\Models\StorefrontImage;
 use Misaf\VendraStore\Support\StorefrontConfigurationMap;
+use Misaf\VendraStore\Support\StorefrontLocalePolicy;
 use Misaf\VendraSupport\Capabilities\CurrencyIntegration;
 use Misaf\VendraSupport\Filament\Forms\Components\BooleanToggle;
 
@@ -28,6 +31,48 @@ final class StorefrontConfigurationFields
             fn (Select|TextInput|Hidden $field): bool => ($field instanceof Select || $field instanceof TextInput)
                 && in_array($field->getName(), ['storefront_image_id', 'storefront_slug'], true),
         ));
+    }
+
+    /** @return list<Select|BooleanToggle> */
+    public static function localeFields(?Store $store = null): array
+    {
+        $options = array_intersect_key(['en' => 'English', 'fa' => 'فارسی', 'ar' => 'العربية'], array_flip(StorefrontLocalePolicy::available($store)));
+
+        return [
+            Select::make('storefront_default_locale')
+                ->label(__('vendra-store::attributes.storefront_default_locale'))
+                ->helperText(! $store instanceof Store ? null : fn (): string => __('vendra-store::attributes.storefront_locale_legacy_hint'))
+                ->options($options)
+                ->default(! $store instanceof Store ? array_key_first($options) : null)
+                ->required(! $store instanceof Store)
+                ->live(),
+            BooleanToggle::make('storefront_multilingual')
+                ->label(__('vendra-store::attributes.storefront_multilingual'))
+                ->default(false)
+                ->visible(fn (Get $get): bool => filled($get('storefront_default_locale')))
+                ->live(),
+            Select::make('storefront_enabled_locales')
+                ->label(__('vendra-store::attributes.storefront_enabled_locales'))
+                ->options($options)
+                ->multiple()
+                ->visible(fn (Get $get): bool => filled($get('storefront_default_locale')) && $get('storefront_multilingual') === true)
+                ->required(),
+        ];
+    }
+
+    /** @return list<TextInput> */
+    public static function creationLocaleNames(): array
+    {
+        return array_map(
+            fn (string $locale): TextInput => TextInput::make('storefront_name_'.$locale)
+                ->label(__('form.name').' ('.$locale.')')
+                ->visible(fn (Get $get): bool => $get('storefront_multilingual') === true
+                    ? in_array($locale, Arr::wrap($get('storefront_enabled_locales')), true)
+                    : $get('storefront_default_locale') === $locale)
+                ->required(fn (Get $get): bool => $get('storefront_multilingual') === true)
+                ->maxLength(255),
+            StorefrontLocalePolicy::available(null),
+        );
     }
 
     /**
