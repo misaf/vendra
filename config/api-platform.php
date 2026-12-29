@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use ApiPlatform\Metadata\Operation\UnderscorePathSegmentNameGenerator;
 use ApiPlatform\Metadata\UrlGeneratorInterface;
+use App\Http\Middleware\LocalizeOrderApi;
 use App\Http\Middleware\ResolveApiTenant;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -29,7 +30,10 @@ return [
     'routes' => [
         'domain' => null,
         // Operation middleware can replace the resource defaults below.
-        'middleware' => [ResolveApiTenant::class.':api-platform-resource'],
+        'middleware' => [
+            ResolveApiTenant::class.':api-platform-resource',
+            LocalizeOrderApi::class,
+        ],
     ],
 
     // Packages register their own resource paths; add app-level ones here.

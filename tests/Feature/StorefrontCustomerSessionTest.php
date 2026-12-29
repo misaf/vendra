@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Misaf\VendraOrder\Database\Factories\OrderFactory;
+use Misaf\VendraOrder\Database\Factories\OrderLineFactory;
 use Misaf\VendraPermission\Models\Role;
 use Misaf\VendraProduct\Database\Factories\ProductFactory;
 use Misaf\VendraStore\Enums\StorefrontDesiredState;
@@ -112,8 +113,10 @@ it('lets a storefront session read only its own orders in the current tenant', f
         return [$owned, $hidden, $credential];
     });
     $base = 'https://api.vendra.test/api/sales';
-    $headers = ['Authorization' => 'Bearer '.$credential, 'Origin' => 'https://first.example.test', 'Accept' => 'application/ld+json'];
+    $headers = ['Authorization' => 'Bearer '.$credential, 'Origin' => 'https://first.example.test', 'Accept' => 'application/ld+json', 'Accept-Language' => 'en'];
 
+    $this->getJson("$base/orders/{$owned->id}", ['Origin' => $headers['Origin'], 'Accept-Language' => 'en'])->assertUnauthorized();
+    Auth::forgetGuards();
     $this->getJson("$base/orders", $headers)
         ->assertOk()
         ->assertJsonPath('totalItems', 1)
@@ -129,6 +132,64 @@ it('lets a storefront session read only its own orders in the current tenant', f
     Auth::forgetGuards();
     $this->postJson("$base/checkout", [], $headers)->assertUnauthorized();
 });
+
+it('localizes purchased order snapshots from the storefront request language', function (string $tenantLocale): void {
+    $store = storefrontCustomerSessionStore('first.example.test');
+    $store->update(['locale' => $tenantLocale]);
+    [$order, $credential] = $store->execute(function (): array {
+        $customer = User::factory()->create(['password' => Hash::make('fixture-password')]);
+        $order = OrderFactory::new()->forCustomer($customer)->createOne();
+        $product = ProductFactory::new()->createOne(['name' => ['en' => 'Current English name', 'fa' => 'نام فعلی']]);
+        OrderLineFactory::new()->forOrder($order)->forSellable($product)->createOne([
+            'name' => ['en' => 'Purchased rose', 'fa' => 'گل خریداری‌شده'],
+            'quantity' => 1,
+            'unit_amount' => 4800,
+            'line_amount' => 4800,
+        ]);
+        $credential = resolve(IssueStorefrontCustomerTokenAction::class)
+            ->execute($customer->email, 'fixture-password', now()->addHour())->plainTextToken;
+
+        return [$order, $credential];
+    });
+    $base = 'https://api.vendra.test/api/sales/orders';
+    $headers = ['Authorization' => 'Bearer '.$credential, 'Origin' => 'https://first.example.test'];
+    $names = ['en' => 'Purchased rose', 'fa' => 'گل خریداری‌شده'];
+    $localeBeforeRequests = app()->getLocale();
+
+    foreach (['en', 'fa'] as $locale) {
+        Auth::forgetGuards();
+        $collection = $this->getJson($base, [...$headers, 'Accept' => 'application/ld+json', 'Accept-Language' => $locale])
+            ->assertOk()
+            ->assertHeader('Content-Language', $locale)
+            ->assertJsonPath('totalItems', 1)
+            ->assertJsonPath('member.0.lines.0.name', $names[$locale]);
+
+        expect($collection->baseResponse->getVary())->toContain('Accept-Language');
+
+        Auth::forgetGuards();
+        $this->getJson("$base/{$order->id}", [...$headers, 'Accept-Language' => $locale])
+            ->assertOk()
+            ->assertHeader('Content-Language', $locale)
+            ->assertJsonPath('lines.0.name', $names[$locale])
+            ->assertJsonPath('lines.0.quantity', 1)
+            ->assertJsonPath('lines.0.lineAmount', 4800);
+    }
+
+    Auth::forgetGuards();
+    $this->getJson("$base/{$order->id}", [...$headers, 'Accept-Language' => 'en-US'])
+        ->assertOk()
+        ->assertJsonPath('lines.0.name', $names['en']);
+
+    foreach (['', 'zz-ZZ'] as $fallbackLanguage) {
+        Auth::forgetGuards();
+        $this->getJson("$base/{$order->id}", [...$headers, 'Accept-Language' => $fallbackLanguage])
+            ->assertOk()
+            ->assertHeader('Content-Language', $tenantLocale)
+            ->assertJsonPath('lines.0.name', $names[$tenantLocale]);
+    }
+
+    expect(app()->getLocale())->toBe($localeBeforeRequests);
+})->with(['English tenant' => 'en', 'Persian tenant' => 'fa']);
 
 it('denies real customer credentials after expiry or a password change', function (bool $changePassword): void {
     $store = storefrontCustomerSessionStore('first.example.test');
