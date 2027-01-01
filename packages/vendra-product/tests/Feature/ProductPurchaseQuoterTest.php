@@ -106,3 +106,13 @@ it('rejects a nonpositive purchase request', function (int $quantity): void {
     expect(fn (): ProductPurchaseRequest => new ProductPurchaseRequest(1, $quantity))
         ->toThrow(InvalidArgumentException::class);
 })->with([0, -1]);
+
+it('quotes a zero price after the newer price in the currency has been deleted', function (): void {
+    $product = purchasableProduct(usdPrice: 0);
+    ProductPriceFactory::new()->forProduct($product)->createOne(['currency_code' => 'USD', 'price' => 100])->delete();
+
+    $quote = Arr::get(resolve(ProductPurchaseQuoter::class)->quote([new ProductPurchaseRequest($product->id, 1)], 'USD'), 0);
+
+    expect($quote)->toBeInstanceOf(ProductPurchaseQuote::class)
+        ->and($quote->unitAmount)->toBe(0);
+});

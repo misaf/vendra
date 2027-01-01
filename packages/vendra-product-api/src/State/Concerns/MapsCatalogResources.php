@@ -27,6 +27,8 @@ trait MapsCatalogResources
 
     protected function toProductResource(Product $product): ProductResource
     {
+        $effectivePrice = $product->productPrices->firstWhere('id', $product->getAttribute('effective_product_price_id'));
+
         return new ProductResource(
             id: $product->id,
             name: $this->normalizeTranslations($product->getTranslations('name')),
@@ -58,6 +60,7 @@ trait MapsCatalogResources
             averageRating: $product->published_reviews_avg_rating === null
                 ? null
                 : round((float) $product->published_reviews_avg_rating, 2),
+            effectiveProductPrice: $effectivePrice instanceof ProductPrice ? $this->toPriceResource($effectivePrice, $product) : null,
         );
     }
 

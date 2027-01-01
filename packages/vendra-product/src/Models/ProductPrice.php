@@ -7,7 +7,9 @@ namespace Misaf\VendraProduct\Models;
 use Cknow\Money\Casts\MoneyIntegerCast;
 use Cknow\Money\Money;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -63,6 +65,16 @@ final class ProductPrice extends Model implements ShouldLogActivity
             'sale_starts_at' => 'datetime',
             'sale_ends_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    #[Scope]
+    protected function latestInCurrency(Builder $query, string $currencyCode): Builder
+    {
+        return $query->where('currency_code', $currencyCode)->latest('id');
     }
 
     public function hasActivePromotion(): bool

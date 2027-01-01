@@ -68,6 +68,10 @@ use Misaf\VendraProductApi\State\ProductMapper;
             filterContext: ['properties' => ['name' => true, 'slug' => true, 'token' => false]],
             constraints: ['string', 'max:255'],
         ),
+        'currency' => new QueryParameter(key: 'currency', description: 'Currency for the effective product price; defaults to the store currency.', schema: ['type' => 'string'], constraints: ['sometimes', 'required', 'string', 'size:3']),
+        'minPriceMinor' => new QueryParameter(key: 'minPriceMinor', description: 'Inclusive minimum effective selling price in minor units.', schema: ['type' => 'integer', 'minimum' => 0], constraints: ['sometimes', 'required', 'integer', 'min:0']),
+        'maxPriceMinor' => new QueryParameter(key: 'maxPriceMinor', description: 'Inclusive maximum effective selling price in minor units.', schema: ['type' => 'integer', 'minimum' => 0], constraints: ['sometimes', 'required', 'integer', 'min:0']),
+        'sort[price]' => new QueryParameter(key: 'sort[price]', description: 'Order by effective selling price; unpriced products are last.', schema: ['type' => 'string', 'enum' => ['asc', 'desc']], constraints: ['sometimes', 'required', 'string', 'in:asc,desc', 'prohibits:sort.id,sort.position,sort.createdAt,random']),
         'sort[id]' => new QueryParameter(key: 'sort[id]', property: 'id', filter: OrderFilter::class),
         'sort[position]' => new QueryParameter(key: 'sort[position]', property: 'position', filter: OrderFilter::class),
         'sort[createdAt]' => new QueryParameter(key: 'sort[createdAt]', property: 'created_at', filter: OrderFilter::class),
@@ -117,5 +121,6 @@ final readonly class ProductResource
         public string $updatedAt,
         public int $reviewCount = 0,
         public ?float $averageRating = null,
+        public ?ProductPriceResource $effectiveProductPrice = null,
     ) {}
 }
