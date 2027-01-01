@@ -26,6 +26,10 @@ pest()->extend(TestCase::class)->in(
 
 pest()->extend(ServiceIntegrationTestCase::class)->in('Integration');
 
+pest()->group('smoke')->in('Feature/AboutCommandTest.php', 'Feature/StorefrontSettingsApiTest.php');
+pest()->group('integrity')->in('Feature/FreshDatabaseSchemaTest.php', 'Feature/OrderStockRestorationTest.php');
+pest()->group('local-only')->in('../packages/vendra-store/tests/Feature/DesignSystemStorefrontIntegrationTest.php');
+
 /**
  * Read the password out of the credentials table a console command prints.
  */

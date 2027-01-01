@@ -11,7 +11,12 @@ permissions:
 
 jobs:
   tests:
+    name: Pest shard ${{ matrix.shard }}/2
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     # API Platform introspects Eloquent resource schemas while building route
     # metadata during `package:discover` (the composer post-autoload-dump hook),
     # so every boot needs a reachable database. An empty in-memory SQLite DB
@@ -49,8 +54,22 @@ jobs:
       - name: Build frontend assets
         run: npm ci --ignore-scripts && npm run build
 
-      - name: Run test suite
-        run: php artisan test --parallel
+      - name: Run Pest shard
+        env:
+          PEST_SHARD: ${{ matrix.shard }}/2
+        run: |
+          vendor/bin/pest --parallel --shard="$PEST_SHARD" --exclude-group=local-only \
+            --fail-on-empty-test-suite --fail-on-incomplete --fail-on-skipped \
+            --log-junit="${RUNNER_TEMP}/vendra-pest.xml"
+
+      - name: Retain shard test report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pest-shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/vendra-pest.xml
+          if-no-files-found: error
+          retention-days: 7
 
   service-integration:
     name: MySQL and Redis integration
@@ -113,7 +132,7 @@ jobs:
           cp .env.example .env
           composer install --prefer-dist --no-interaction --no-progress
           php artisan key:generate --no-interaction
-          php artisan test --compact tests/Integration
+          vendor/bin/pest --compact --fail-on-empty-test-suite --fail-on-incomplete --fail-on-skipped tests/Integration
 
   static-analysis:
     # Preserve the existing "tests / Static Analysis" check name during rollout.
@@ -168,7 +187,7 @@ jobs:
           {
             printf '## CI result\n\n'
             printf '| Check | Result |\n| --- | --- |\n'
-            printf '| Laravel tests | %s |\n' "$TESTS"
+            printf '| Pest shards | %s |\n' "$TESTS"
             printf '| MySQL and Redis integration | %s |\n' "$SERVICE_INTEGRATION"
             printf '| PHPStan | %s |\n' "$STATIC_ANALYSIS"
             printf '| Pint and Composer lint | %s |\n' "$LINT"
