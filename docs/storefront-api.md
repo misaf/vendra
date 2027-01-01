@@ -7,6 +7,28 @@ Domain endpoints use `/api/{admin-navigation-group}/{model-resource}` so the
 public API follows the Filament admin structure, for example
 `/api/catalog/products`.
 
+### Effective catalog prices
+
+`GET /api/catalog/products` supports `currency` (a supported currency code,
+defaulting to the store currency), inclusive `minPriceMinor` and `maxPriceMinor`
+(nonnegative integers in that currency's minor units), and
+`sort[price]=asc` or `sort[price]=desc`. The newest non-deleted price row by ID
+in the selected currency determines the selling amount, matching purchase
+quotes. Compare-at amounts never determine the range or order.
+
+Price filters combine with category, stock, and localized search before
+pagination. Products without a price in the selected currency remain visible
+when no range is supplied and sort last in either direction. Equal prices sort
+by ascending product ID. Price sorting is exclusive of other sort parameters
+and random ordering. Reversed bounds and invalid parameters return HTTP 422.
+
+The `effectiveProductPrice` relationship identifies the selected price or is
+null when unavailable. Request `include=effectiveProductPrice` with JSON:API
+or follow the price resource reference in JSON-LD. The existing
+`latestProductPrice` relationship continues to identify the newest price across
+all currencies. Product details and featured products expose the effective
+price in the default store currency.
+
 ## Storefront settings
 
 See [storefront configuration and capability decisions](storefront-configuration.md)

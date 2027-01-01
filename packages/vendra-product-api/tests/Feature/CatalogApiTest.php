@@ -8,6 +8,7 @@ use Misaf\VendraProduct\Database\Factories\ProductCategoryFactory;
 use Misaf\VendraProduct\Database\Factories\ProductFactory;
 use Misaf\VendraProduct\Database\Factories\ProductPriceFactory;
 use Misaf\VendraProduct\Models\ProductPrice;
+use Misaf\VendraSupport\Contracts\CurrencyResolver;
 
 beforeEach(function (): void {
     makeCurrentTestTenant();
@@ -234,3 +235,125 @@ it('exposes localized tiptap description documents on products and categories', 
         ->assertJsonPath('description.en', $document)
         ->assertJsonPath('description.fa', $document);
 });
+
+it('filters and sorts effective prices before pagination with stable ties and missing prices last', function (): void {
+    $group = ProductCategoryFactory::new()->active()->create();
+    $factory = ProductFactory::new()->forCategory($group);
+    $first = $factory->create();
+    $second = $factory->create();
+    $zero = $factory->create();
+    $missing = $factory->create();
+    $first->update(['position' => 40]);
+    $second->update(['position' => 30]);
+    $zero->update(['position' => 20]);
+    $missing->update(['position' => 10]);
+    $prices = ProductPriceFactory::new()->forCurrencyCode('USD');
+    $prices->forProduct($first)->create(['price' => 50]);
+    $effective = $prices->forProduct($first)->create(['price' => 200, 'compare_at_minor_amount' => 500]);
+    $prices->forProduct($first)->create(['price' => 900])->delete();
+    $otherCurrency = ProductPriceFactory::new()->forProduct($first)->forCurrencyCode('EUR')->create(['price' => 5]);
+    $prices->forProduct($second)->create(['price' => 200]);
+    $prices->forProduct($zero)->create(['price' => 0]);
+    ProductPriceFactory::new()->forProduct($missing)->forCurrencyCode('EUR')->create(['price' => 1]);
+
+    $headers = ['Accept' => 'application/ld+json'];
+    $this->getJson('/api/catalog/products?currency=USD&sort[price]=asc&itemsPerPage=2', $headers)
+        ->assertOk()->assertJsonPath('totalItems', 4)
+        ->assertJsonPath('member.0.id', $zero->id)
+        ->assertJsonPath('member.1.id', $first->id)
+        ->assertJsonPath('member.1.effectiveProductPrice', "/api/catalog/product-prices/{$effective->id}")
+        ->assertJsonPath('member.1.latestProductPrice', "/api/catalog/product-prices/{$otherCurrency->id}");
+    $this->getJson('/api/catalog/products?currency=USD&sort[price]=asc&itemsPerPage=2&page=2', $headers)
+        ->assertOk()->assertJsonPath('member.0.id', $second->id)
+        ->assertJsonPath('member.1.id', $missing->id);
+    $this->getJson('/api/catalog/products?currency=USD&sort[price]=desc', $headers)
+        ->assertOk()->assertJsonPath('member.0.id', $first->id)
+        ->assertJsonPath('member.1.id', $second->id)
+        ->assertJsonPath('member.2.id', $zero->id)
+        ->assertJsonPath('member.3.id', $missing->id);
+    $this->getJson('/api/catalog/products?currency=EUR&minPriceMinor=1&maxPriceMinor=5&sort[price]=asc', $headers)
+        ->assertOk()->assertJsonPath('totalItems', 2)
+        ->assertJsonPath('member.0.id', $missing->id)
+        ->assertJsonPath('member.1.id', $first->id)
+        ->assertJsonPath('member.1.effectiveProductPrice', "/api/catalog/product-prices/{$otherCurrency->id}");
+    $this->getJson('/api/catalog/products?currency=USD', $headers)
+        ->assertOk()->assertJsonPath('totalItems', 4)
+        ->assertJsonPath('member.0.id', $missing->id);
+    $this->getJson('/api/catalog/products?currency=USD&minPriceMinor=200&maxPriceMinor=200', $headers)
+        ->assertOk()->assertJsonPath('totalItems', 2);
+    $this->getJson('/api/catalog/products?currency=USD&maxPriceMinor=0', $headers)
+        ->assertOk()->assertJsonPath('totalItems', 1)->assertJsonPath('member.0.id', $zero->id);
+    $this->getJson('/api/catalog/products?currency=USD&minPriceMinor=50&maxPriceMinor=50', $headers)
+        ->assertOk()->assertJsonPath('totalItems', 0);
+    $this->getJson('/api/catalog/products?currency=USD&minPriceMinor=200&include=effectiveProductPrice', ['Accept' => 'application/vnd.api+json'])
+        ->assertOk()->assertJsonPath('meta.totalItems', 2)
+        ->assertJsonFragment(['minorAmount' => 200, 'currency' => 'USD', 'compareAtMinorAmount' => 500]);
+});
+
+it('combines default currency price filtering with search stock category and tenant visibility', function (): void {
+    $tenant = currentTestTenant();
+    app()->instance(CurrencyResolver::class, new class implements CurrencyResolver
+    {
+        public function available(): bool
+        {
+            return true;
+        }
+
+        public function defaultCode(): string
+        {
+            return 'JPY';
+        }
+
+        public function options(): array
+        {
+            return ['JPY' => 'Japanese Yen', 'USD' => 'US Dollar'];
+        }
+
+        public function activeCodes(): array
+        {
+            return ['JPY', 'USD'];
+        }
+    });
+    $currency = ProductPrice::defaultCurrencyCode();
+    $locale = app()->getLocale();
+    $group = ProductCategoryFactory::new()->active()->create();
+    $factory = ProductFactory::new()->forCategory($group);
+    $attributes = ['name' => [$locale => 'Rose'], 'in_stock' => true];
+    $priceFactory = ProductPriceFactory::new()->forCurrencyCode($currency);
+    $visible = $factory->create($attributes);
+    $effective = $priceFactory->forProduct($visible)->create(['price' => 100]);
+    ProductPriceFactory::new()->forProduct($visible)->forCurrencyCode('USD')->create(['price' => 250]);
+    $priceFactory->forProduct($factory->create([...$attributes, 'in_stock' => false]))->create(['price' => 100]);
+    $priceFactory->forProduct($factory->create(['name' => [$locale => 'Tulip'], 'in_stock' => true]))->create(['price' => 100]);
+    $priceFactory->forProduct($factory->create($attributes))->create(['price' => 101]);
+    $deleted = $factory->create($attributes);
+    $priceFactory->forProduct($deleted)->create(['price' => 100]);
+    $deleted->delete();
+    $hidden = ProductFactory::new()->forCategory(ProductCategoryFactory::new()->inactive()->create())->create($attributes);
+    $priceFactory->forProduct($hidden)->create(['price' => 100]);
+    makeCurrentTestTenant();
+    $other = ProductFactory::new()->forCategory(ProductCategoryFactory::new()->active()->create())->create($attributes);
+    $priceFactory->forProduct($other)->create(['price' => 100]);
+    switchToTestTenant($tenant);
+
+    $headers = ['Accept' => 'application/ld+json', 'Accept-Language' => $locale];
+    $this->getJson('/api/catalog/products?minPriceMinor=100&maxPriceMinor=100', $headers)
+        ->assertOk()->assertJsonPath('totalItems', 3);
+    $this->getJson("/api/catalog/products?minPriceMinor=100&maxPriceMinor=100&categoryId={$group->id}&search=Rose&inStock=1", $headers)
+        ->assertOk()->assertJsonPath('totalItems', 1)->assertJsonPath('member.0.id', $visible->id)
+        ->assertJsonPath('member.0.effectiveProductPrice', "/api/catalog/product-prices/{$effective->id}");
+});
+
+it('rejects invalid effective price parameters', function (string $query): void {
+    $this->getJson('/api/catalog/products?'.$query, ['Accept' => 'application/ld+json'])->assertUnprocessable();
+})->with([
+    'negative' => 'minPriceMinor=-1',
+    'fraction' => 'maxPriceMinor=1.5',
+    'overflow' => 'maxPriceMinor=9223372036854775808',
+    'array' => 'minPriceMinor[]=1',
+    'empty' => 'maxPriceMinor=',
+    'inverted bounds' => 'minPriceMinor=5&maxPriceMinor=4',
+    'invalid currency' => 'currency=ZZZ',
+    'invalid sort' => 'sort[price]=random',
+    'conflicting sort' => 'sort[price]=asc&sort[id]=desc',
+]);
